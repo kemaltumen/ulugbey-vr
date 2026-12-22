@@ -176,10 +176,11 @@
       "role": "hero-instrument",
       "productionReady": false,
       "path": "public/models/m1/a09.glb",
-      "source": "tools/blender/m1/generate_m1_assets.py",
+      "source": "assets/source/m1.1-a09-review/a09.glb",
       "license": "original-project-generated",
-      "provenance": "Parametric educational astrolabe.",
-      "notes": "Not claimed as a historically exact instrument."
+      "provenance": "Unmodified M1.1 review-package astrolabe from UlugBey_A09_Asset_Review.zip. Original generated geometry and textures; no third-party assets.",
+      "notes": "Educational reconstruction. Calibration not claimed. SHA-256 60464548DECDEF6C475DE23528EF6A4BECB6C9D0025B03D1F82B9A94A383ABA4."
+
     },
     {
       "id": "m1_a10_manuscripts",

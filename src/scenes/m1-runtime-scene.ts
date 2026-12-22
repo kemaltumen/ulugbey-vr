@@ -92,6 +92,8 @@ async function waitForAstrolabe(world: World): Promise<Object3D> {
 }
 
 function bindMovableParts(world: World, astrolabe: Object3D): void {
+  const parentEntity = world.getSceneEntity('a09-astrolabe');
+  const parentObject = parentEntity?.object3D ?? astrolabe;
   const movables: Object3D[] = [];
   astrolabe.traverse((child) => {
     if (MOVABLE.includes(child.name as (typeof MOVABLE)[number])) {
@@ -99,13 +101,15 @@ function bindMovableParts(world: World, astrolabe: Object3D): void {
     }
   });
   for (const child of movables) {
-    const parent = child.parent;
     const localPosition = child.position.clone();
     const localQuaternion = child.quaternion.clone();
     const localScale = child.scale.clone();
-    const entity = world.createTransformEntity(child);
-    if (parent != null) {
-      parent.add(child);
+    const entity =
+      parentEntity != null
+        ? world.createTransformEntity(child, parentEntity)
+        : world.createTransformEntity(child);
+    if (child.parent !== parentObject) {
+      parentObject.add(child);
     }
     child.position.copy(localPosition);
     child.quaternion.copy(localQuaternion);

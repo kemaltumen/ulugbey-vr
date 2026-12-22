@@ -1,0 +1,38 @@
+{
+  "status": "PASS: GLB structure, embedded images, Blender reimport, node names, centred movable pivots",
+  "bytes": 4672812,
+  "triangles": 41184,
+  "meshes": 9,
+  "materials": 5,
+  "primitives": 21,
+  "textures": 5,
+  "bounding_box_blender_m": [
+    [
+      -0.1459999978542328,
+      0.1459999978542328
+    ],
+    [
+      -0.1459999978542328,
+      0.2029999941587448
+    ],
+    [
+      0.0,
+      0.04450000077486038
+    ]
+  ],
+  "required_nodes": [
+    "Alidade",
+    "Limb",
+    "LimbGraduations",
+    "Mater",
+    "Pivot",
+    "Plate",
+    "Rete",
+    "SuspensionRing",
+    "Throne"
+  ],
+  "physical_Quest": "NOT TESTED",
+  "WebXR_runtime": "NOT TESTED",
+  "calibration": "NOT CLAIMED",
+  "license": "Original generated geometry and textures; no third-party assets included"
+}

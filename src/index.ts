@@ -95,7 +95,7 @@ async function boot(): Promise<void> {
   setEnterEnabled(canEnter);
   if (canEnter) {
     setMessage(
-      'Hazir. Enter VR ile immersive-vr oturumu acin. Bu surum M1 inceleme yapisidir.',
+      'Hazir. Enter VR ile immersive-vr oturumu acin. Bu surum M1.1 inceleme yapisidir.',
       'ok',
     );
   } else {

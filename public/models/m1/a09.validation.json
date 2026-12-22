@@ -2,17 +2,20 @@
   "ok": true,
   "errors": [],
   "report": {
-    "path": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\public\\models\\m1\\a09.glb",
-    "bytes": 618856,
+    "path": "public/models/m1/a09.glb",
+    "bytes": 4672812,
+    "sha256": "60464548DECDEF6C475DE23528EF6A4BECB6C9D0025B03D1F82B9A94A383ABA4",
     "asset": {
-      "generator": "Khronos glTF Blender I/O v4.2.83",
+      "generator": "Khronos glTF Blender I/O v4.3.47",
       "version": "2.0"
     },
     "meshes": 9,
-    "materials": 1,
-    "images": 3,
-    "textures": 3,
+    "materials": 5,
+    "images": 5,
+    "textures": 5,
+    "triangles": 41184,
     "hasBin": true,
+    "embeddedImages": true,
     "nodes": [
       "Alidade",
       "Limb",
@@ -22,8 +25,11 @@
       "Plate",
       "Rete",
       "SuspensionRing",
-      "Throne"
+      "Throne",
+      "A09_Astrolabe"
     ],
-    "extensionsUsed": []
+    "extensionsUsed": [],
+    "sourcePackage": "assets/source/m1.1-a09-review/a09.glb",
+    "modified": false
   }
 }

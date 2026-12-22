@@ -43,7 +43,7 @@ jobs:
       - name: Production build
         env:
           GITHUB_PAGES_BASE: /ulugbey-vr/
-          ULUGBEY_MILESTONE: M1
+          ULUGBEY_MILESTONE: M1.1
         run: npm run build
 
       - name: Confirm Pages artifact

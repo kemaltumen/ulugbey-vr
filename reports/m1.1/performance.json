@@ -1,0 +1,31 @@
+{
+  "classification": "host-browser-diagnostic",
+  "note": "Desktop/managed-browser measurements. Not Quest performance.",
+  "a09BytesBefore": 618856,
+  "a09BytesAfter": 4672812,
+  "a09TrianglesAssetBefore": 11572,
+  "a09TrianglesAssetAfter": 41184,
+  "camera5": {
+    "before": { "drawCalls": 34, "renderedTriangles": 40830, "camera": [-1.18, 1.26, 0.92] },
+    "after": { "drawCalls": 46, "renderedTriangles": 70442, "camera": [-1.18, 1.26, 0.92] }
+  },
+  "camera6": {
+    "before": { "drawCalls": 37, "renderedTriangles": 37822, "camera": [-0.55, 1.38, 0.95] },
+    "after": { "drawCalls": 49, "renderedTriangles": 67434, "camera": [-0.55, 1.38, 0.95] }
+  },
+  "renderStatsAfterCamera5": {
+    "calls": 46,
+    "triangles": 70442,
+    "geometries": 56,
+    "textures": 67,
+    "a09MeshCount": 21
+  },
+  "desktopProfile": {
+    "mode": "rendering",
+    "durationMs": 18354,
+    "gpuRenderer": "ANGLE (Intel, Intel(R) HD Graphics 4000 Direct3D11)",
+    "frameTimeMs": { "p50": 16.7, "p95": 33.5, "max": 83.3, "sampleCount": 762, "droppedFrameCount": 296 },
+    "approxP50Fps": 59.9
+  },
+  "physicalQuest": "NOT TESTED"
+}
