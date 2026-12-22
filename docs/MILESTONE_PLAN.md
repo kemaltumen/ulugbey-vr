@@ -12,9 +12,9 @@ Delivered: environment audit, read-only reference audit, isolated IWSDK/TypeScri
 
 ## M0.1 — GitHub Pages deployment and remote VR testing
 
-Status: local deployment preparation complete. Public repository creation and Pages publish are blocked on `sevinctumen-wq` authentication.
+Status: deploying to the approved `kemaltumen/ulugbey-vr` repository.
 
-Intended review URL: `https://sevinctumen-wq.github.io/ulugbey-vr/`
+Review URL: `https://kemaltumen.github.io/ulugbey-vr/`
 
 Physical Quest validation remains NOT TESTED.
 

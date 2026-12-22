@@ -11,14 +11,14 @@ From M0.1 onward, physical Quest testing uses the public GitHub Pages HTTPS orig
 
 Intended URL:
 
-`https://sevinctumen-wq.github.io/ulugbey-vr/`
+`https://kemaltumen.github.io/ulugbey-vr/`
 
-This URL is valid only after the independent repository is created under `sevinctumen-wq` and the Pages workflow succeeds.
+This URL is valid after the Pages workflow succeeds on `kemaltumen/ulugbey-vr`.
 
 ### Steps
 
 1. Put on the Meta Quest and open Meta Quest Browser.
-2. Enter `https://sevinctumen-wq.github.io/ulugbey-vr/`.
+2. Enter `https://kemaltumen.github.io/ulugbey-vr/`.
 3. Confirm the launch screen shows a trusted HTTPS origin, a milestone/commit identity, and **Tanı GLB / yüklendi**.
 4. Press **Enter XR**.
 5. Verify stereo, head tracking, controller tracking, ray selection, Exit XR, and re-entry.

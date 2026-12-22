@@ -1,18 +1,13 @@
 # Deployment guide — GitHub Pages
 
-## Intended public origin
+## Public origin
 
-- Repository: `https://github.com/sevinctumen-wq/ulugbey-vr`
-- Pages URL: `https://sevinctumen-wq.github.io/ulugbey-vr/`
+- Repository: `https://github.com/kemaltumen/ulugbey-vr`
+- Pages URL: `https://kemaltumen.github.io/ulugbey-vr/`
 
 This is a project site, so the Vite base path is `/ulugbey-vr/` in CI.
 
-## Required GitHub identity
-
-The repository must be created and administered by `sevinctumen-wq`.
-A token for a different GitHub account cannot create or publish that repository.
-
-Never publish this project to `sevinctumen-wq/ulugbey_gokyuzu`.
+The original reference repository `sevinctumen-wq/ulugbey_gokyuzu` is not a deploy target.
 
 ## Workflow
 
@@ -28,6 +23,8 @@ On push to `main` or `master`, on milestone tags `m*`, and on manual dispatch, G
 6. Deploys to GitHub Pages only if the build job succeeds
 
 The workflow uses the automatic `GITHUB_TOKEN`. No personal token is stored in the repository.
+
+GitHub Pages source must be **GitHub Actions**.
 
 ## Subpath assets
 
@@ -63,15 +60,6 @@ npm run build
 The launch screen shows `milestone · commit`.
 Accepted milestone tags must be preserved. Do not replace an accepted review build with an unapproved development deploy.
 
-## First-time repository setup
+## Physical testing
 
-1. Sign in to GitHub as `sevinctumen-wq`.
-2. Create a public repository named `ulugbey-vr`. Do not initialize it with a README if the local history will be pushed.
-3. Push the preserved M0 history and the M0.1 commit.
-4. In repository Settings → Pages, set Source to **GitHub Actions**.
-5. Wait for the `Deploy GitHub Pages` workflow to succeed.
-6. Open `https://sevinctumen-wq.github.io/ulugbey-vr/` and verify HTTPS, assets, GLB, and WebXR.
-
-## Accidental repository
-
-An empty public repository `https://github.com/kemaltumen/ulugbey-vr` was created during the M0.1 authentication probe. It is not the intended project remote. Delete it from the `kemaltumen` account. The stored token can create repositories but does not have `delete_repo` scope.
+Open `https://kemaltumen.github.io/ulugbey-vr/` on the Quest. Localhost is not required for headset review.

@@ -20,8 +20,8 @@ Priorities:
 - Repository: https://github.com/sevinctumen-wq/ulugbey_gokyuzu
 - Policy: inspect read-only; never modify, overwrite, publish, or restructure the original project
 - New project name: UlugBeyVR
-- Intended independent repository: https://github.com/sevinctumen-wq/ulugbey-vr
-- Intended Pages URL: https://sevinctumen-wq.github.io/ulugbey-vr/
+- Independent repository: https://github.com/kemaltumen/ulugbey-vr
+- Pages URL: https://kemaltumen.github.io/ulugbey-vr/
 
 ## Mandatory stack
 

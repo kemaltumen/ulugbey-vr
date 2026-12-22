@@ -9,11 +9,11 @@ This repository is separate from the original web app:
 
 Do not modify the original project from this workspace.
 
-## Intended review URL
+## Review URL
 
-https://sevinctumen-wq.github.io/ulugbey-vr/
+https://kemaltumen.github.io/ulugbey-vr/
 
-That URL is the primary physical Quest testing environment after M0.1. It is not live until the `sevinctumen-wq` repository is created and the Pages workflow succeeds.
+That URL is the primary physical Quest testing environment after M0.1. It becomes live after the Pages workflow succeeds on `kemaltumen/ulugbey-vr`.
 
 ## Local engineering
 
