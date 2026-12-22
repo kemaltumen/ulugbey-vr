@@ -12,7 +12,7 @@ Delivered: environment audit, read-only reference audit, isolated IWSDK/TypeScri
 
 ## M0.1 — GitHub Pages deployment and remote VR testing
 
-Status: deploying to the approved `kemaltumen/ulugbey-vr` repository.
+Status: GitHub Pages is live at the approved `kemaltumen/ulugbey-vr` origin. Physical Quest validation remains NOT TESTED.
 
 Review URL: `https://kemaltumen.github.io/ulugbey-vr/`
 

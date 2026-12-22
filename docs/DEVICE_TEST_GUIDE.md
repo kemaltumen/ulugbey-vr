@@ -13,7 +13,7 @@ Intended URL:
 
 `https://kemaltumen.github.io/ulugbey-vr/`
 
-This URL is valid after the Pages workflow succeeds on `kemaltumen/ulugbey-vr`.
+The Pages workflow has published this origin. Physical Quest acceptance remains NOT TESTED until a headset session is observed.
 
 ### Steps
 

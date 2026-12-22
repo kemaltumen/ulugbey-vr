@@ -8,6 +8,8 @@ export default defineAssets({
     name: 'M0 Diagnostic PBR Token',
     type: AssetType.GLTF,
     url: publicAssetUrl('models/m0_diagnostic_pbr_token.glb'),
-    priority: 'critical',
+    // Lazy so World.create does not decode the Draco GLB with the IWSDK CDN
+    // fallback before configureLocalDecoders points at same-origin files.
+    priority: 'lazy',
   },
 });

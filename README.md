@@ -13,7 +13,7 @@ Do not modify the original project from this workspace.
 
 https://kemaltumen.github.io/ulugbey-vr/
 
-That URL is the primary physical Quest testing environment after M0.1. It becomes live after the Pages workflow succeeds on `kemaltumen/ulugbey-vr`.
+That URL is the primary physical Quest testing environment. Physical Quest acceptance remains NOT TESTED until a headset session is observed.
 
 ## Local engineering
 
