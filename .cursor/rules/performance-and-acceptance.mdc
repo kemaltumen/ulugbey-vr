@@ -1,0 +1,14 @@
+---
+description: Performance validation and honest acceptance reporting
+alwaysApply: true
+---
+
+# Performance and acceptance
+
+- Prefer GPU-batched stars, instancing, baked lighting, compressed textures/geometry, and quality profiles. Do not use one scene object per background star.
+- Quest 3/3S 90 Hz and Quest 2 72 Hz are targets, not measured results.
+- Never report FPS, thermal stability, stereo, tracking, or physical-device acceptance without actual measurements or device evidence.
+- Acceptance statuses are only PASS, FAIL, BLOCKED, or NOT TESTED.
+- Physical Quest launch, stereo, head tracking, controller tracking, and XR re-entry remain NOT TESTED until a headset session is observed.
+- Do not bypass browser security or certificate verification.
+- Do not publish, tunnel, or deploy externally without explicit user approval.

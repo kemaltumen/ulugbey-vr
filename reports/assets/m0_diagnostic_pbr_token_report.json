@@ -1,0 +1,107 @@
+{
+  "assetId": "m0_diagnostic_pbr_token",
+  "role": "diagnostic-pipeline-validation",
+  "productionReady": false,
+  "blender": "4.2.23 LTS",
+  "units": "meters",
+  "license": "original-project-generated",
+  "provenance": "Procedurally generated in-repo by tools/blender/generate_diagnostic_asset.py",
+  "glb": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\public\\models\\m0_diagnostic_pbr_token.glb",
+  "blend": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\assets\\source\\m0_diagnostic_pbr_token.blend",
+  "fileSizeBytes": 238832,
+  "meshes": [
+    {
+      "name": "diagnostic_stone_base",
+      "vertices": 96,
+      "triangles": 188,
+      "materials": [
+        "NaturalStone"
+      ]
+    },
+    {
+      "name": "diagnostic_brass_disk",
+      "vertices": 96,
+      "triangles": 188,
+      "materials": [
+        "AgedBrass"
+      ]
+    },
+    {
+      "name": "diagnostic_brass_ring",
+      "vertices": 768,
+      "triangles": 1536,
+      "materials": [
+        "AgedBrass"
+      ]
+    }
+  ],
+  "uv": [
+    {
+      "object": "diagnostic_stone_base",
+      "uv_loops": 288,
+      "u_range": [
+        0.005797345191240311,
+        0.9931983351707458
+      ],
+      "v_range": [
+        0.0057973419316112995,
+        0.994202733039856
+      ],
+      "loops_outside_0_1": 0,
+      "ok": true
+    },
+    {
+      "object": "diagnostic_brass_disk",
+      "uv_loops": 288,
+      "u_range": [
+        0.4222261607646942,
+        0.9509965181350708
+      ],
+      "v_range": [
+        0.0064246091060340405,
+        0.9657709002494812
+      ],
+      "loops_outside_0_1": 0,
+      "ok": true
+    },
+    {
+      "object": "diagnostic_brass_ring",
+      "uv_loops": 3072,
+      "u_range": [
+        0.42222610116004944,
+        0.9720218181610107
+      ],
+      "v_range": [
+        0.006424644961953163,
+        0.9845206141471863
+      ],
+      "loops_outside_0_1": 0,
+      "ok": true
+    }
+  ],
+  "textures": {
+    "stone": {
+      "albedo": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\assets\\generated\\textures\\stone_albedo.png",
+      "roughness": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\assets\\generated\\textures\\stone_roughness.png",
+      "normal": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\assets\\generated\\textures\\stone_normal.png"
+    },
+    "brass": {
+      "albedo": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\assets\\generated\\textures\\brass_albedo.png",
+      "roughness": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\assets\\generated\\textures\\brass_roughness.png",
+      "normal": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\assets\\generated\\textures\\brass_normal.png"
+    }
+  },
+  "previews": [
+    "C:\\Users\\Miray\\Documents\\UlugBeyVR\\reports\\assets\\m0_diagnostic_pbr_token_front.png",
+    "C:\\Users\\Miray\\Documents\\UlugBeyVR\\reports\\assets\\m0_diagnostic_pbr_token_three_quarter.png",
+    "C:\\Users\\Miray\\Documents\\UlugBeyVR\\reports\\assets\\m0_diagnostic_pbr_token_side.png",
+    "C:\\Users\\Miray\\Documents\\UlugBeyVR\\reports\\assets\\m0_diagnostic_pbr_token_top.png"
+  ],
+  "contactSheet": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\reports\\assets\\m0_diagnostic_pbr_token_contact_sheet.png",
+  "triangleTotal": 1912,
+  "notes": [
+    "Diagnostic geometry only. Not a historical instrument.",
+    "KTX2/Basis conversion was not applied in M0 because no toktx/basisu toolchain was present.",
+    "Mesh Draco compression was requested from the Blender glTF exporter when supported."
+  ]
+}

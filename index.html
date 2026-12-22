@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Uluğ Bey VR — M0 doğrulama</title>
+  </head>
+  <body>
+    <div id="scene-container"></div>
+    <main id="launch-screen" class="launch" aria-live="polite">
+      <p class="eyebrow">M0 teknik doğrulama · üretim sahnesi değil</p>
+      <h1>Uluğ Bey VR</h1>
+      <p class="lead">
+        Meta Quest için WebXR oturum, stereo çizim, baş/kontrolcü izleme ve GLB
+        yükleme doğrulaması. Bu ekran telefon veya Cardboard kipi sunmaz.
+      </p>
+      <dl class="status-grid">
+        <div>
+          <dt>Güvenli bağlam</dt>
+          <dd id="status-secure">kontrol ediliyor</dd>
+        </div>
+        <div>
+          <dt>WebXR immersive-vr</dt>
+          <dd id="status-webxr">kontrol ediliyor</dd>
+        </div>
+        <div>
+          <dt>Oturum</dt>
+          <dd id="status-session">kapalı</dd>
+        </div>
+        <div>
+          <dt>Tanı GLB</dt>
+          <dd id="status-glb">bekleniyor</dd>
+        </div>
+      </dl>
+      <p id="status-message" class="message">Uygulama başlatılıyor…</p>
+      <div class="actions">
+        <button id="enter-xr" type="button" disabled>Enter XR</button>
+        <button id="exit-xr" type="button" hidden>Exit XR</button>
+      </div>
+      <p class="hint">
+        Geliştirici masaüstü önizlemesi IWER ile çalışır. Fiziksel Quest testi
+        HTTPS ister. Ayrıntılar: docs/DEVICE_TEST_GUIDE.md
+      </p>
+    </main>
+    <script type="module" src="/src/index.ts"></script>
+  </body>
+</html>

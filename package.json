@@ -1,0 +1,50 @@
+{
+  "name": "ulugbey-vr",
+  "version": "0.0.0-m0",
+  "private": true,
+  "type": "module",
+  "description": "Uluğ Bey VR — Meta Quest immersive WebXR astronomy experience. M0 technical foundation.",
+  "scripts": {
+    "dev": "iwsdk dev restart --open --foreground",
+    "dev:https": "iwsdk dev up --no-open --foreground --ai-mode collaborate",
+    "dev:runtime": "vite",
+    "dev:down": "iwsdk dev down",
+    "dev:status": "iwsdk dev status",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "assets:diagnostic": "python tools/blender/run_pipeline.py",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@iwsdk/core": "1.2.0",
+    "@pmndrs/uikit": "1.0.78",
+    "@pmndrs/uikit-horizon": "1.0.78",
+    "@pmndrs/uikit-lucide": "1.0.78",
+    "three": "npm:super-three@0.185.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@iwsdk/cli": "1.2.0",
+    "@iwsdk/reference": "1.2.0",
+    "@iwsdk/vite-plugin-dev": "1.2.0",
+    "@types/node": "26.6.12",
+    "@types/three": "0.185.4",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "sharp": "0.35.5",
+    "three": "npm:super-three@0.185.0"
+  },
+  "engines": {
+    "node": ">=20.19.0 <21.0.0-0 || >=22.12.0 <23.0.0-0 || >=24.0.0"
+  }
+}

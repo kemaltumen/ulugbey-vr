@@ -1,0 +1,13 @@
+---
+description: Asset quality, provenance, and license compliance
+alwaysApply: true
+---
+
+# Asset quality and licenses
+
+- Never claim a model, texture, audio file, or AI asset exists unless the file is present and validated.
+- Record license and provenance in `assets/registry.json` before using an asset in a scene.
+- Do not purchase assets or call paid generation services without explicit user approval.
+- Do not copy unlicensed third-party sky photographs, Stellarium screenshots, or CDN demo models into production.
+- Hybrid strategy: parametric Blender models for instruments/architecture; verified licensed decorative assets; AI 3D only if externally supplied or explicitly authorized; custom GPU shaders for astronomy.
+- Diagnostic pipeline assets must remain marked `productionReady: false`.

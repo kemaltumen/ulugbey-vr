@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "errors": [],
+  "report": {
+    "path": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\public\\models\\m0_diagnostic_pbr_token.glb",
+    "bytes": 238832,
+    "asset": {
+      "generator": "Khronos glTF Blender I/O v4.2.83",
+      "version": "2.0"
+    },
+    "meshes": 3,
+    "materials": 2,
+    "images": 6,
+    "textures": 6,
+    "hasBin": true,
+    "nodes": [
+      "diagnostic_stone_base",
+      "diagnostic_brass_disk",
+      "diagnostic_brass_ring"
+    ],
+    "extensionsUsed": [
+      "KHR_draco_mesh_compression"
+    ]
+  }
+}

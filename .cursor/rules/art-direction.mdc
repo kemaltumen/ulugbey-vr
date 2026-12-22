@@ -1,0 +1,13 @@
+---
+description: Historical Cinematic Realism art direction for production scenes
+alwaysApply: true
+---
+
+# Art direction
+
+- Production style is Historical Cinematic Realism, not cartoon, low-poly, neon, or plastic.
+- Palette: night `#091321`, turquoise `#176B78`, stone `#C2A77D`, brass `#B58A49`, lantern `#F3C889`.
+- Use historically informed Timurid architecture, natural stone, glazed ceramic, aged brass, carved wood, subtle warm light, and dark skies.
+- Label incomplete reconstructions as reconstructed or interpretive.
+- Production scenes must not use placeholder cubes, primitive-only environments, generic mobile UI, unlicensed assets, or excessive bloom.
+- Temporary diagnostic geometry is permitted only in isolated development scenes such as M0 validation.

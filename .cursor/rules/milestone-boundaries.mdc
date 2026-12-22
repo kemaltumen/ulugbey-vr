@@ -1,0 +1,12 @@
+---
+description: Enforce M0–M6 milestone boundaries and approval gates
+alwaysApply: true
+---
+
+# Milestone boundaries
+
+- Work only inside the currently approved milestone. M0 is complete only after the acceptance report; do not start M1 without explicit user approval.
+- Each later milestone also requires explicit user approval before it starts.
+- Do not create final historical environments, production instruments, narration, or offline caching during M0.
+- Diagnostic geometry is allowed only in isolated development scenes and must never be labeled production-ready.
+- Report Engineering PASS and Visual PASS separately. M0 has no Visual PASS for production art.

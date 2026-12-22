@@ -1,0 +1,13 @@
+---
+description: Scientific and historical data integrity rules
+alwaysApply: true
+---
+
+# Scientific integrity
+
+- Never fabricate historical catalog values, coordinates, dates, or instrument measurements.
+- Distinguish historical catalog measurements, modern catalog measurements, modern data propagated to the historical epoch, and simulated apparent sky positions.
+- Do not compare coordinates from incompatible reference frames, epochs, or time scales.
+- Preserve provenance for every scientific dataset.
+- The original reference app values are inputs for audit, not automatic ground truth. Revalidate against Stellarium and documented catalogs before production use.
+- Do not treat the deployed `index.html` star table as equivalent to the secondary analysis file; the audit found they disagree.

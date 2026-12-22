@@ -1,0 +1,13 @@
+---
+description: Regression protection for the original app and M0 foundation
+alwaysApply: true
+---
+
+# Regression protection
+
+- Never modify, overwrite, publish, or restructure https://github.com/sevinctumen-wq/ulugbey_gokyuzu.
+- Keep UlugBeyVR isolated. Reuse only audited scientific content, not the original Cardboard/phone VR mode.
+- Pin verified dependency versions and keep `package-lock.json` committed.
+- Import Three.js through `@iwsdk/core` so the app and IWSDK share one `super-three` instance.
+- Before claiming a runtime works, run `npm run typecheck`, `npm run lint`, `npm run test`, and `npm run build`.
+- Do not implement phone/Cardboard, desktop production, camera, microphone, geolocation, accounts, or analytics modes.
