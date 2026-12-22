@@ -13,7 +13,7 @@ The original reference repository `sevinctumen-wq/ulugbey_gokyuzu` is not a depl
 
 File: `.github/workflows/pages.yml`
 
-On push to `main` or `master`, on milestone tags `m*`, and on manual dispatch, GitHub Actions:
+On push to `main`, on milestone tags `m*`, and on manual dispatch, GitHub Actions:
 
 1. Checks out the commit
 2. Installs dependencies with `npm ci` from `package-lock.json`

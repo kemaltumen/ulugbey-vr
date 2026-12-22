@@ -85,7 +85,7 @@ M0 did not ingest those tables as production sky data.
 
 ## User actions
 
-M0 engineering acceptance is recorded. Physical Quest testing uses `https://kemaltumen.github.io/ulugbey-vr/` after M0.1 Pages deployment. See `docs/DEVICE_TEST_GUIDE.md` and `reports/M0.1_DEPLOYMENT_REPORT.md`.
+M0 engineering acceptance is recorded. Physical Quest testing uses the live Pages URL `https://kemaltumen.github.io/ulugbey-vr/`. Physical Quest acceptance remains NOT TESTED. See `docs/DEVICE_TEST_GUIDE.md` and `reports/M0.1_DEPLOYMENT_REPORT.md`.
 
 ## M1 prerequisites
 

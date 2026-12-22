@@ -16,7 +16,7 @@ Status: GitHub Pages is live at the approved `kemaltumen/ulugbey-vr` origin. Phy
 
 Review URL: `https://kemaltumen.github.io/ulugbey-vr/`
 
-Physical Quest validation remains NOT TESTED.
+Physical Quest validation remains NOT TESTED. IWER cannot attach to the production Pages origin.
 
 ## M1 — Premium vertical slice
 
