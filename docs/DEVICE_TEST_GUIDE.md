@@ -1,67 +1,40 @@
 # Physical Meta Quest device test guide
 
-WebXR immersive sessions require a secure context. An HTTP LAN address such as `http://192.168.1.13:8081` is not sufficient.
+WebXR immersive sessions require a secure context. An HTTP LAN address is not sufficient.
 
-Do not bypass browser security or certificate verification on the headset.
-Do not publish the app to a public host without explicit user approval.
+Do not bypass browser security or certificate verification.
+Do not modify the original `ulugbey_gokyuzu` repository.
 
-## Fastest supported local method
+## Primary physical-device path: GitHub Pages
 
-Official IWSDK method: HTTPS development server on the same Wi-Fi as the Quest.
+From M0.1 onward, physical Quest testing uses the public GitHub Pages HTTPS origin. Localhost and LAN HTTPS are no longer required for headset review.
 
-Current machine URL observed during M0:
+Intended URL:
 
-- Local: `https://localhost:8081/`
-- Network: `https://192.168.1.13:8081/`
+`https://sevinctumen-wq.github.io/ulugbey-vr/`
 
-These URLs are valid only while the development server is running. Confirm with:
-
-```sh
-npx @iwsdk/cli dev status
-```
+This URL is valid only after the independent repository is created under `sevinctumen-wq` and the Pages workflow succeeds.
 
 ### Steps
 
-1. Put the development PC and the Meta Quest on the same Wi-Fi.
-2. Start the server:
+1. Put on the Meta Quest and open Meta Quest Browser.
+2. Enter `https://sevinctumen-wq.github.io/ulugbey-vr/`.
+3. Confirm the launch screen shows a trusted HTTPS origin, a milestone/commit identity, and **Tanı GLB / yüklendi**.
+4. Press **Enter XR**.
+5. Verify stereo, head tracking, controller tracking, ray selection, Exit XR, and re-entry.
+6. Record the headset model. Do not report FPS unless it was measured on that device.
 
-```sh
-npm run dev
-```
+GitHub Pages uses a publicly trusted certificate. No local certificate warning should appear.
 
-or, without opening the managed desktop browser:
+## Local development path
 
-```sh
-npm run dev:https
-```
+Local HTTPS remains available for engineering:
 
-3. Read the Network URL from the CLI status. It must start with `https://`.
-4. Put on the Quest and open Meta Quest Browser.
-5. Enter the HTTPS network URL, for example `https://192.168.1.13:8081/`.
-6. The IWSDK development certificate is untrusted. Quest Browser will show its normal certificate warning. Accept that warning to continue. This is the official local-dev path; it is not a certificate-store modification.
-7. Confirm the M0 launch screen loads, then press **Enter XR**.
-8. Verify stereo, head tracking, controller tracking, ray selection, Exit XR, and re-entry.
-9. Record the headset model. Do not report FPS unless it was measured on that device.
+- `https://localhost:8081/`
+- `https://192.168.1.13:8081/` while the development server is running
 
-Windows Firewall may need to allow Node.js on private networks. That is a local permission, not a certificate bypass.
+Local IWER emulation is a development tool. It is not physical Quest acceptance.
 
-## USB fallback
+## What remains untested
 
-If the LAN URL is blocked:
-
-1. Enable Quest developer mode.
-2. Connect USB.
-3. Use Chrome `chrome://inspect/#devices` port forwarding, or ADB reverse, so the headset can open `https://localhost:8081/`.
-4. Accept the certificate warning and enter XR.
-
-ADB was not required to prepare the HTTPS method. `adb` availability was not used as a PASS criterion.
-
-## What M0 did not test
-
-No physical Quest session was observed. Physical launch, stereo, tracking, and re-entry remain **NOT TESTED**.
-
-Desktop IWER evidence was collected on `https://localhost:8081/` in the managed IWSDK browser: immersive-vr entry, side-by-side stereo, headset and controller pose updates, ray select, exit, and re-entry. That evidence is development validation, not physical-headset acceptance.
-
-## Production hosting later
-
-Public Quest use requires a publicly trusted HTTPS origin. That deployment is out of M0 and needs user approval.
+Physical Quest launch, stereo, tracking, and re-entry remain **NOT TESTED** until a headset session is observed on the deployed Pages URL.

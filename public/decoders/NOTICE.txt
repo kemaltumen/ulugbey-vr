@@ -1,0 +1,14 @@
+Vendored runtime decoders for GitHub Pages subpath hosting.
+
+Draco decoder files:
+  Source: super-three@0.185.0 examples/jsm/libs/draco/gltf
+  Upstream: Google Draco, Apache License 2.0
+  https://github.com/google/draco
+
+Basis Universal transcoder files:
+  Source: super-three@0.185.0 examples/jsm/libs/basis
+  Upstream: Basis Universal, Apache License 2.0
+  https://github.com/BinomialLLC/basis_universal
+
+These files are runtime dependencies of the IWSDK/Three.js GLTF loader.
+They are not historical reconstruction assets.

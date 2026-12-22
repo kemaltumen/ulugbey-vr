@@ -14,6 +14,7 @@
     <div id="scene-container"></div>
     <main id="launch-screen" class="launch" aria-live="polite">
       <p class="eyebrow">M0 teknik doğrulama · üretim sahnesi değil</p>
+      <p class="build-id" id="status-build">sürüm yükleniyor</p>
       <h1>Uluğ Bey VR</h1>
       <p class="lead">
         Meta Quest için WebXR oturum, stereo çizim, baş/kontrolcü izleme ve GLB
@@ -43,8 +44,8 @@
         <button id="exit-xr" type="button" hidden>Exit XR</button>
       </div>
       <p class="hint">
-        Geliştirici masaüstü önizlemesi IWER ile çalışır. Fiziksel Quest testi
-        HTTPS ister. Ayrıntılar: docs/DEVICE_TEST_GUIDE.md
+        Fiziksel Quest testi GitHub Pages HTTPS adresinden yapılır. Yerel IWER
+        önizlemesi geliştirme içindir. Ayrıntılar: docs/DEVICE_TEST_GUIDE.md
       </p>
     </main>
     <script type="module" src="/src/index.ts"></script>

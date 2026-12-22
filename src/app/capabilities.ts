@@ -25,7 +25,7 @@ export async function probeCapabilities(): Promise<RuntimeCapabilities> {
   let immersiveVr = false;
   if (!webxrApi) {
     messages.push(
-      'navigator.xr is missing. Use Meta Quest Browser on a headset, or the IWSDK IWER desktop emulator on localhost.',
+      'navigator.xr is missing. Use Meta Quest Browser on the GitHub Pages HTTPS URL, or the IWSDK IWER desktop emulator during local development.',
     );
   } else if (navigator.xr) {
     try {
@@ -36,7 +36,7 @@ export async function probeCapabilities(): Promise<RuntimeCapabilities> {
     }
     if (!immersiveVr) {
       messages.push(
-        'This browser does not currently offer immersive-vr. On desktop, open the localhost URL so IWER can emulate a Quest. On Quest, use the headset browser over HTTPS.',
+        'This browser does not currently offer immersive-vr. On Quest, open the GitHub Pages HTTPS URL. Local IWER emulation remains available on the development server.',
       );
     }
   }

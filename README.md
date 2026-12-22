@@ -1,6 +1,6 @@
 # Uluğ Bey VR
 
-Meta Quest immersive WebXR astronomy experience. Current milestone: **M0 — technical foundation and reference audit**.
+Meta Quest immersive WebXR astronomy experience. Current milestone: **M0.1 — GitHub Pages deployment and remote VR testing**.
 
 This repository is separate from the original web app:
 
@@ -9,7 +9,13 @@ This repository is separate from the original web app:
 
 Do not modify the original project from this workspace.
 
-## M0 runtime
+## Intended review URL
+
+https://sevinctumen-wq.github.io/ulugbey-vr/
+
+That URL is the primary physical Quest testing environment after M0.1. It is not live until the `sevinctumen-wq` repository is created and the Pages workflow succeeds.
+
+## Local engineering
 
 The current scene is an isolated technical validation scene. It is not a production visual scene.
 
@@ -20,6 +26,7 @@ npm run check
 npm run dev
 ```
 
-Physical Quest testing requires HTTPS. See `docs/DEVICE_TEST_GUIDE.md`.
+Physical Quest testing: `docs/DEVICE_TEST_GUIDE.md`  
+Deployment: `docs/DEPLOYMENT_GUIDE.md`
 
 M1 has not started. Wait for explicit approval.

@@ -8,8 +8,16 @@
 import { iwsdkDev } from '@iwsdk/vite-plugin-dev';
 import { defineConfig } from 'vite';
 
+const pagesBase = process.env.GITHUB_PAGES_BASE;
+const milestone = process.env.ULUGBEY_MILESTONE ?? 'M0.1-dev';
+const commit = process.env.GITHUB_SHA ?? process.env.ULUGBEY_COMMIT ?? 'local';
+
 export default defineConfig({
   plugins: [iwsdkDev()],
+  define: {
+    __ULUGBEY_MILESTONE__: JSON.stringify(milestone),
+    __ULUGBEY_COMMIT__: JSON.stringify(commit),
+  },
   server: { host: '0.0.0.0', port: 8081, open: false },
   build: {
     outDir: 'dist',
@@ -41,5 +49,5 @@ export default defineConfig({
     esbuildOptions: { target: 'esnext' },
   },
   publicDir: 'public',
-  base: './',
+  base: pagesBase != null && pagesBase.length > 0 ? pagesBase : './',
 });

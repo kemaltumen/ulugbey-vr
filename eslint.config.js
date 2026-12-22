@@ -13,6 +13,7 @@ export default tseslint.config(
       '.claude/**',
       '.codex/**',
       '.cursor/**',
+      'public/decoders/**',
     ],
   },
   js.configs.recommended,

@@ -1,7 +1,10 @@
 import { VisibilityState, World } from '@iwsdk/core';
 import projectOptions from 'virtual:iwsdk-project';
 import './styles/launch.css';
+import assets from './assets.js';
+import { formatBuildId } from './app/build-id.js';
 import { probeCapabilities } from './app/capabilities.js';
+import { configureLocalDecoders } from './app/decoders.js';
 import {
   bindXrButtons,
   setEnterEnabled,
@@ -21,6 +24,7 @@ function container(): HTMLDivElement {
 }
 
 async function boot(): Promise<void> {
+  setText('status-build', formatBuildId());
   const capabilities = await probeCapabilities();
   setText('status-secure', capabilities.secureContext ? 'evet' : 'hayır');
   setText(
@@ -34,6 +38,7 @@ async function boot(): Promise<void> {
   }
 
   const world = await World.create(container(), projectOptions);
+  configureLocalDecoders(world, assets);
   world.registerSystem(DiagnosticSelectSystem);
 
   try {

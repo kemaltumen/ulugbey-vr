@@ -1,6 +1,6 @@
 # ULUĞ BEY VR — Master Development Specification
 
-This document records the approved product specification for the isolated UlugBeyVR project. M0 implements only the technical foundation and reference audit.
+This document records the approved product specification for the isolated UlugBeyVR project. M0 implements the technical foundation and reference audit. M0.1 prepares GitHub Pages as the primary remote review and physical Quest testing origin.
 
 ## Product intent
 
@@ -20,6 +20,8 @@ Priorities:
 - Repository: https://github.com/sevinctumen-wq/ulugbey_gokyuzu
 - Policy: inspect read-only; never modify, overwrite, publish, or restructure the original project
 - New project name: UlugBeyVR
+- Intended independent repository: https://github.com/sevinctumen-wq/ulugbey-vr
+- Intended Pages URL: https://sevinctumen-wq.github.io/ulugbey-vr/
 
 ## Mandatory stack
 
@@ -68,6 +70,7 @@ GPU batched stars, baked lighting, batching, instancing, culling, LOD, compressi
 ## Milestones
 
 - M0 Technical foundation and reference audit
+- M0.1 GitHub Pages deployment and remote VR testing
 - M1 Premium vertical slice
 - M2 Complete astronomy engine
 - M3 Historical environments and instruments

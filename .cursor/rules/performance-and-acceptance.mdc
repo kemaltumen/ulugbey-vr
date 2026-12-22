@@ -12,3 +12,5 @@ alwaysApply: true
 - Physical Quest launch, stereo, head tracking, controller tracking, and XR re-entry remain NOT TESTED until a headset session is observed.
 - Do not bypass browser security or certificate verification.
 - Do not publish, tunnel, or deploy externally without explicit user approval.
+- After M0.1 authorization, GitHub Pages is the primary remote review origin. Do not replace an accepted milestone deploy with an unapproved development build.
+

@@ -4,13 +4,19 @@ Each milestone starts only after explicit user approval.
 
 ## M0 — Technical foundation and reference audit
 
-Status: executed. Awaiting user review.
+Status: engineering foundation accepted. Physical Quest acceptance deferred.
 
-Delivered: environment audit, read-only reference audit, isolated IWSDK/TypeScript project, diagnostic XR scene, Blender GLB pipeline, HTTPS Quest test method, governance rules.
+Checkpoint: `848651d6f27d01df5c3343f7c486b880ac25be1a`
 
-Not delivered: production visuals, astronomy engine, physical Quest evidence.
+Delivered: environment audit, read-only reference audit, isolated IWSDK/TypeScript project, diagnostic XR scene, Blender GLB pipeline, local HTTPS method, governance rules.
 
-Desktop IWER WebXR validation was observed. Physical Quest acceptance remains NOT TESTED.
+## M0.1 — GitHub Pages deployment and remote VR testing
+
+Status: local deployment preparation complete. Public repository creation and Pages publish are blocked on `sevinctumen-wq` authentication.
+
+Intended review URL: `https://sevinctumen-wq.github.io/ulugbey-vr/`
+
+Physical Quest validation remains NOT TESTED.
 
 ## M1 — Premium vertical slice
 
@@ -25,6 +31,7 @@ Requires approval.
 M1 prerequisites:
 
 - User approval to start M1
+- Public Pages URL live
 - Physical Quest available, model recorded
 - Stellarium revalidation of the 1437 timestamp and sample stars
 - Decision on which reference star table, if any, is discarded
@@ -51,3 +58,5 @@ Turkish narration, jury path, Service Worker.
 Measured device performance, scientific review, approved HTTPS deployment.
 
 Engineering PASS and Visual PASS are always reported separately.
+
+GitHub Pages is the primary remote review and physical Quest testing environment after M0.1. Local development remains permitted for engineering.

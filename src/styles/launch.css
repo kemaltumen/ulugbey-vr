@@ -45,13 +45,20 @@ body {
   display: none;
 }
 
-.eyebrow {
+.eyebrow,
+.build-id {
   margin: 0 0 6px;
   color: var(--brass);
   font-family: 'Segoe UI', sans-serif;
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.build-id {
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--muted);
 }
 
 h1 {

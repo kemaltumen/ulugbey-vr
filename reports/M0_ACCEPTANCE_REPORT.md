@@ -2,8 +2,10 @@
 
 Date: 2026-12-22  
 Milestone: M0 — Technical foundation and reference audit  
-Engineering status: foundation complete; physical Quest gate open  
+Engineering status: foundation accepted; physical Quest gate deferred to the GitHub Pages review path  
 Visual PASS: not applicable. M0 produced a diagnostic validation scene only.
+
+M0.1 follow-up: public deployment is documented in `reports/M0.1_DEPLOYMENT_REPORT.md`. Localhost and LAN HTTPS are no longer the primary physical-device test path.
 
 Statuses used: PASS, FAIL, BLOCKED, NOT TESTED.
 
@@ -83,11 +85,7 @@ M0 did not ingest those tables as production sky data.
 
 ## User actions
 
-1. Put Quest and this PC on the same Wi-Fi.
-2. Keep the HTTPS server running, or start it with `npm run dev:https`.
-3. Open `https://192.168.1.13:8081/` in Meta Quest Browser and accept the development certificate warning.
-4. Press Enter XR. Record headset model, stereo, tracking, select, exit, and re-entry.
-5. Review this report. Approve M1 only after that review.
+M0 engineering acceptance is recorded. Physical Quest testing now waits for the M0.1 Pages URL. See `docs/DEVICE_TEST_GUIDE.md` and `reports/M0.1_DEPLOYMENT_REPORT.md`.
 
 ## M1 prerequisites
 
