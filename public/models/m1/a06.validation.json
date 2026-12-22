@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "errors": [],
+  "report": {
+    "path": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\public\\models\\m1\\a06.glb",
+    "bytes": 1547936,
+    "asset": {
+      "generator": "Khronos glTF Blender I/O v4.2.83",
+      "version": "2.0"
+    },
+    "meshes": 1,
+    "materials": 3,
+    "images": 9,
+    "textures": 9,
+    "hasBin": true,
+    "nodes": [
+      "A06_CarvedDoors"
+    ],
+    "extensionsUsed": []
+  }
+}

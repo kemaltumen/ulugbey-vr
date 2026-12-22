@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "errors": [],
+  "report": {
+    "path": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\public\\models\\m1\\a03.glb",
+    "bytes": 1228848,
+    "asset": {
+      "generator": "Khronos glTF Blender I/O v4.2.83",
+      "version": "2.0"
+    },
+    "meshes": 1,
+    "materials": 1,
+    "images": 3,
+    "textures": 3,
+    "hasBin": true,
+    "nodes": [
+      "A03_CeramicTiles"
+    ],
+    "extensionsUsed": []
+  }
+}

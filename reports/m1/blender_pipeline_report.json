@@ -1,0 +1,276 @@
+{
+  "pipeline": "tools/blender/m1/generate_m1_assets.py",
+  "blender": "4.2.23 LTS",
+  "assets": [
+    {
+      "assetId": "A01",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "provenance": "Parametric Blender geometry with project-generated PBR maps. Interpretive reconstruction.",
+      "license": "original-project-generated",
+      "dimensionsMeters": [
+        12.0,
+        8.0,
+        4.6
+      ],
+      "triangleCount": 972,
+      "materialCount": 4,
+      "textureResolution": "1024-2048",
+      "exportBytes": 2337600,
+      "preview": "reports/m1/visuals/A01_blender.png",
+      "glb": "public/models/m1/a01.glb",
+      "productionReady": false,
+      "visualAcceptance": "NOT TESTED",
+      "notes": "Engineering export complete. Premium visual acceptance belongs to the user.",
+      "lightmap": "public/lightmaps/m1/a01_ao.png",
+      "validation": "exported"
+    },
+    {
+      "assetId": "A02",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "provenance": "Parametric Blender geometry with project-generated PBR maps. Interpretive reconstruction.",
+      "license": "original-project-generated",
+      "dimensionsMeters": [
+        10.0,
+        0.5,
+        4.0
+      ],
+      "triangleCount": 1368,
+      "materialCount": 2,
+      "textureResolution": "1024-2048",
+      "exportBytes": 1975744,
+      "preview": "reports/m1/visuals/A02_blender.png",
+      "glb": "public/models/m1/a02.glb",
+      "productionReady": false,
+      "visualAcceptance": "NOT TESTED",
+      "notes": "Engineering export complete. Premium visual acceptance belongs to the user.",
+      "lightmap": "public/lightmaps/m1/a02_ao.png",
+      "validation": "exported"
+    },
+    {
+      "assetId": "A03",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "provenance": "Parametric Blender geometry with project-generated PBR maps. Interpretive reconstruction.",
+      "license": "original-project-generated",
+      "dimensionsMeters": [
+        11.2,
+        7.2,
+        1.2
+      ],
+      "triangleCount": 1188,
+      "materialCount": 1,
+      "textureResolution": "1024-2048",
+      "exportBytes": 1228848,
+      "preview": "reports/m1/visuals/A03_blender.png",
+      "glb": "public/models/m1/a03.glb",
+      "productionReady": false,
+      "visualAcceptance": "NOT TESTED",
+      "notes": "Engineering export complete. Premium visual acceptance belongs to the user.",
+      "lightmap": "public/lightmaps/m1/a03_ao.png",
+      "validation": "exported"
+    },
+    {
+      "assetId": "A04",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "provenance": "Parametric Blender geometry with project-generated PBR maps. Interpretive reconstruction.",
+      "license": "original-project-generated",
+      "dimensionsMeters": [
+        10.4,
+        6.6,
+        3.6
+      ],
+      "triangleCount": 5440,
+      "materialCount": 2,
+      "textureResolution": "1024-2048",
+      "exportBytes": 468924,
+      "preview": "reports/m1/visuals/A04_blender.png",
+      "glb": "public/models/m1/a04.glb",
+      "productionReady": false,
+      "visualAcceptance": "NOT TESTED",
+      "notes": "Engineering export complete. Premium visual acceptance belongs to the user.",
+      "lightmap": "public/lightmaps/m1/a04_ao.png",
+      "validation": "exported"
+    },
+    {
+      "assetId": "A05",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "provenance": "Parametric Blender geometry with project-generated PBR maps. Interpretive reconstruction.",
+      "license": "original-project-generated",
+      "dimensionsMeters": [
+        11.4,
+        0.3,
+        1.1
+      ],
+      "triangleCount": 7036,
+      "materialCount": 2,
+      "textureResolution": "1024-2048",
+      "exportBytes": 1101724,
+      "preview": "reports/m1/visuals/A05_blender.png",
+      "glb": "public/models/m1/a05.glb",
+      "productionReady": false,
+      "visualAcceptance": "NOT TESTED",
+      "notes": "Engineering export complete. Premium visual acceptance belongs to the user.",
+      "lightmap": "public/lightmaps/m1/a05_ao.png",
+      "validation": "exported"
+    },
+    {
+      "assetId": "A06",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "provenance": "Parametric Blender geometry with project-generated PBR maps. Interpretive reconstruction.",
+      "license": "original-project-generated",
+      "dimensionsMeters": [
+        3.1,
+        0.2,
+        2.7
+      ],
+      "triangleCount": 4120,
+      "materialCount": 3,
+      "textureResolution": "1024-2048",
+      "exportBytes": 1547936,
+      "preview": "reports/m1/visuals/A06_blender.png",
+      "glb": "public/models/m1/a06.glb",
+      "productionReady": false,
+      "visualAcceptance": "NOT TESTED",
+      "notes": "Engineering export complete. Premium visual acceptance belongs to the user.",
+      "lightmap": "public/lightmaps/m1/a06_ao.png",
+      "validation": "exported"
+    },
+    {
+      "assetId": "A07",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "provenance": "Parametric Blender geometry with project-generated PBR maps. Interpretive reconstruction.",
+      "license": "original-project-generated",
+      "dimensionsMeters": [
+        7.2,
+        3.8,
+        1.1
+      ],
+      "triangleCount": 5780,
+      "materialCount": 2,
+      "textureResolution": "1024-2048",
+      "exportBytes": 558384,
+      "preview": "reports/m1/visuals/A07_blender.png",
+      "glb": "public/models/m1/a07.glb",
+      "productionReady": false,
+      "visualAcceptance": "NOT TESTED",
+      "notes": "Engineering export complete. Premium visual acceptance belongs to the user.",
+      "lightmap": "public/lightmaps/m1/a07_ao.png",
+      "validation": "exported"
+    },
+    {
+      "assetId": "A08",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "provenance": "Parametric Blender geometry with project-generated PBR maps. Interpretive reconstruction.",
+      "license": "original-project-generated",
+      "dimensionsMeters": [
+        1.7,
+        0.85,
+        0.79
+      ],
+      "triangleCount": 648,
+      "materialCount": 1,
+      "textureResolution": "1024-2048",
+      "exportBytes": 450524,
+      "preview": "reports/m1/visuals/A08_blender.png",
+      "glb": "public/models/m1/a08.glb",
+      "productionReady": false,
+      "visualAcceptance": "NOT TESTED",
+      "notes": "Engineering export complete. Premium visual acceptance belongs to the user.",
+      "lightmap": "public/lightmaps/m1/a08_ao.png",
+      "validation": "exported"
+    },
+    {
+      "assetId": "A10",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "provenance": "Parametric Blender geometry with project-generated PBR maps. Interpretive reconstruction.",
+      "license": "original-project-generated",
+      "dimensionsMeters": [
+        0.9,
+        0.45,
+        0.06
+      ],
+      "triangleCount": 1550,
+      "materialCount": 2,
+      "textureResolution": "1024-2048",
+      "exportBytes": 565084,
+      "preview": "reports/m1/visuals/A10_blender.png",
+      "glb": "public/models/m1/a10.glb",
+      "productionReady": false,
+      "visualAcceptance": "NOT TESTED",
+      "notes": "Engineering export complete. Premium visual acceptance belongs to the user.",
+      "lightmap": "public/lightmaps/m1/a10_ao.png",
+      "validation": "exported"
+    },
+    {
+      "assetId": "A11",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "provenance": "Parametric Blender geometry with project-generated PBR maps. Interpretive reconstruction.",
+      "license": "original-project-generated",
+      "dimensionsMeters": [
+        42,
+        8,
+        12
+      ],
+      "triangleCount": 12244,
+      "materialCount": 4,
+      "textureResolution": "1024-2048",
+      "exportBytes": 2665124,
+      "preview": "reports/m1/visuals/A11_blender.png",
+      "glb": "public/models/m1/a11.glb",
+      "productionReady": false,
+      "visualAcceptance": "NOT TESTED",
+      "notes": "Engineering export complete. Premium visual acceptance belongs to the user.",
+      "lightmap": "public/lightmaps/m1/a11_ao.png",
+      "validation": "exported"
+    },
+    {
+      "assetId": "A09",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "provenance": "Parametric Blender geometry with project-generated PBR maps. Interpretive reconstruction.",
+      "license": "original-project-generated",
+      "dimensionsMeters": [
+        0.29,
+        0.29,
+        0.04
+      ],
+      "triangleCount": 11572,
+      "materialCount": 1,
+      "textureResolution": "1024-2048",
+      "exportBytes": 618856,
+      "preview": "reports/m1/visuals/A09_blender.png",
+      "glb": "public/models/m1/a09.glb",
+      "productionReady": false,
+      "visualAcceptance": "NOT TESTED",
+      "notes": "Educational brass astrolabe reconstruction. Not claimed as a measured historical instrument.",
+      "namedNodes": [
+        "Mater",
+        "Limb",
+        "Plate",
+        "Rete",
+        "Alidade",
+        "Pivot",
+        "SuspensionRing",
+        "Throne",
+        "LimbGraduations"
+      ],
+      "validation": "exported"
+    }
+  ],
+  "lightmaps": {
+    "A01": true,
+    "A02": true,
+    "A03": true,
+    "A04": true,
+    "A05": true,
+    "A06": true,
+    "A07": true,
+    "A08": true,
+    "A10": true,
+    "A11": true
+  },
+  "beauty": [
+    "reports/m1/visuals/m1_environment_blender.png",
+    "reports/m1/visuals/m1_observation_blender.png"
+  ],
+  "ktx2": "unavailable; PNG maps retained",
+  "productionReady": false
+}

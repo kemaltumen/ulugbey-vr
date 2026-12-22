@@ -19,9 +19,9 @@ The Pages workflow has published this origin. Physical Quest acceptance remains 
 
 1. Put on the Meta Quest and open Meta Quest Browser.
 2. Enter `https://kemaltumen.github.io/ulugbey-vr/`.
-3. Confirm the launch screen shows a trusted HTTPS origin, a milestone/commit identity, and **Tanı GLB / yüklendi**.
+3. Confirm the launch screen shows a trusted HTTPS origin, a milestone/commit identity, and **M1 varliklari sahnede**.
 4. Press **Enter XR**.
-5. Verify stereo, head tracking, controller tracking, ray selection, Exit XR, and re-entry.
+5. Verify stereo, head tracking, controller tracking, astrolabe grab, teleport, snap turn, ray selection, Exit XR, and re-entry.
 6. Record the headset model. Do not report FPS unless it was measured on that device.
 
 GitHub Pages uses a publicly trusted certificate. No local certificate warning should appear.

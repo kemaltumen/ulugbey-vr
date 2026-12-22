@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "errors": [],
+  "report": {
+    "path": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\public\\models\\m1\\a04.glb",
+    "bytes": 468924,
+    "asset": {
+      "generator": "Khronos glTF Blender I/O v4.2.83",
+      "version": "2.0"
+    },
+    "meshes": 1,
+    "materials": 2,
+    "images": 6,
+    "textures": 6,
+    "hasBin": true,
+    "nodes": [
+      "A04_StoneColumns"
+    ],
+    "extensionsUsed": []
+  }
+}

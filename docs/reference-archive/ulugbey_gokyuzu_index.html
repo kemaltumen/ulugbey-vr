@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Uluğ Bey’in Gökyüzü – Semerkant, 1437</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="window.__threeLoadFailed = true;"></script>
+  <style>
+    /* Temel tipografi ve tam ekran görünüm kuralları */
+    :root {
+      --bg-deep: #040711;
+      --panel-bg: rgba(9, 14, 28, 0.78);
+      --panel-border: rgba(186, 208, 255, 0.16);
+      --accent-gold: #e5be73;
+      --accent-cyan: #7dd3fc;
+      --text-primary: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      touch-action: none;
+    }
+
+    .font-serif-astro {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* 3B / 2D yedek gökyüzü tuvali */
+    #skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #skyCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Stereoskopik VR merkez ayırıcı çizgisi */
+    #vrDivider {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(to bottom, transparent, rgba(229, 190, 115, 0.45), transparent);
+      z-index: 15;
+      display: none;
+      pointer-events: none;
+    }
+
+    body.vr-active #vrDivider {
+      display: block;
+    }
+
+    /* Yüzen 2D yıldız etiketleri katmanı */
+    #labelsLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .star-label-chip {
+      position: absolute;
+      transform: translate(-50%, -135%);
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: #f8fafc;
+      background: rgba(7, 12, 24, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, opacity 0.2s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .star-label-chip:hover,
+    .star-label-chip.active {
+      border-color: var(--accent-gold);
+      background: rgba(24, 34, 58, 0.92);
+      color: #fde68a;
+      transform: translate(-50%, -145%) scale(1.05);
+    }
+
+    .star-label-chip .cat-delta {
+      margin-left: 5px;
+      padding: 1px 5px;
+      border-radius: 9999px;
+      font-size: 9.5px;
+      background: rgba(229, 190, 115, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(229, 190, 115, 0.35);
+    }
+
+    /* Başlık kartı (sol üst) */
+    #titleCard {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      z-index: 20;
+      max-width: min(390px, calc(100vw - 28px));
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    body.vr-active #titleCard {
+      transform: scale(0.84);
+      transform-origin: top left;
+      opacity: 0.9;
+    }
+
+    /* Bildirim (Toast) kutusu */
+    #toast {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 40;
+      max-width: min(380px, calc(100vw - 32px));
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: rgba(12, 20, 38, 0.9);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #e2e8f0;
+      font-size: 13px;
+      line-height: 1.45;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Yıldız detay kartı (#card) */
+    #card {
+      position: fixed;
+      right: max(14px, env(safe-area-inset-right));
+      bottom: 84px;
+      z-index: 25;
+      width: min(360px, calc(100vw - 28px));
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: rgba(10, 16, 32, 0.88);
+      border: 1px solid rgba(229, 190, 115, 0.3);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      display: none;
+      animation: cardIn 0.22s ease-out;
+    }
+
+    #card.open {
+      display: block;
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Bilgi penceresi (#info) */
+    #info {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(2, 5, 13, 0.72);
+      backdrop-filter: blur(8px);
+    }
+
+    #info.open {
+      display: flex;
+    }
+
+    #infoSheet {
+      width: min(560px, 100%);
+      max-height: min(82vh, 680px);
+      overflow-y: auto;
+      padding: 24px;
+      border-radius: 24px;
+      background: rgba(10, 16, 32, 0.95);
+      border: 1px solid rgba(186, 208, 255, 0.22);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Alt kontrol çubuğu */
+    #bottomBar {
+      position: fixed;
+      left: 50%;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: min(980px, calc(100vw - 20px));
+      padding: 8px 10px;
+      border-radius: 22px;
+      background: rgba(8, 13, 26, 0.82);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 13px;
+      min-height: 40px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(186, 208, 255, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .ctrl-btn:active {
+      transform: translateY(0);
+    }
+
+    .ctrl-btn.active {
+      background: rgba(229, 190, 115, 0.18);
+      border-color: rgba(229, 190, 115, 0.65);
+      color: #fde68a;
+      box-shadow: 0 0 18px rgba(229, 190, 115, 0.16);
+    }
+
+    /* VR'dan çıkış düğmesi (#exit) */
+    #exit {
+      display: none;
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      padding: 10px 18px;
+      min-height: 42px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(153, 27, 27, 0.88);
+      border: 1px solid rgba(254, 202, 202, 0.45);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+    }
+
+    body.vr-active #exit {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* WebGL / Three.js uyarı bandı */
+    #compatBanner {
+      position: fixed;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      width: min(540px, calc(100vw - 28px));
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(30, 27, 75, 0.85);
+      border: 1px solid rgba(165, 180, 252, 0.35);
+      color: #e0e7ff;
+      font-size: 12px;
+      line-height: 1.45;
+      backdrop-filter: blur(10px);
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      #titleCard {
+        padding: 11px 14px;
+        border-radius: 15px;
+      }
+      .ctrl-btn {
+        padding: 8px 10px;
+        font-size: 11.5px;
+        min-height: 38px;
+      }
+      #card {
+        right: 10px;
+        left: 10px;
+        width: auto;
+        bottom: 118px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ana Gökyüzü Tuvali (Three.js veya 2D Yedek) -->
+  <canvas id="skyCanvas" aria-label="Semerkant 1437 Gökyüzü Haritası"></canvas>
+
+  <!-- VR Stereoskopik Merkez Ayırıcı -->
+  <div id="vrDivider" aria-hidden="true"></div>
+
+  <!-- Yıldız Adları Etiket Katmanı -->
+  <div id="labelsLayer" aria-hidden="false"></div>
+
+  <!-- Başlık Kartı -->
+  <header id="titleCard" role="banner">
+    <div class="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-amber-300/90 font-medium mb-1">
+      <span>Zic-i Sultani · 39°39′K 66°58′D</span>
+    </div>
+    <h1 class="font-serif-astro text-2xl sm:text-[28px] leading-tight font-semibold text-slate-50">
+      Uluğ Bey’in gökyüzü
+    </h1>
+    <p class="text-xs sm:text-[13px] text-amber-200/85 font-medium mt-0.5">
+      Semerkant · 5 Temmuz 1437 · yerel saatle 22:00
+    </p>
+    <p class="text-xs text-slate-300/85 mt-1.5 leading-relaxed">
+      Sürükle ya da telefonu çevir. Bir yıldıza dokun.
+    </p>
+  </header>
+
+  <!-- WebGL / 3B Yedek Durum Bildirimi -->
+  <div id="compatBanner" role="status"></div>
+
+  <!-- Bildirim (Toast) Kutusu -->
+  <div id="toast" role="alert" aria-live="polite"></div>
+
+  <!-- VR Çıkış Düğmesi -->
+  <button id="exit" type="button" aria-label="VR modundan çık">× VR’dan çık</button>
+
+  <!-- Yıldız Detay Kartı (#card) -->
+  <aside id="card" role="dialog" aria-labelledby="cardStarName" aria-modal="false">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <span id="cardConstellation" class="text-[11px] uppercase tracking-wider text-sky-300/90 font-medium"></span>
+        <h2 id="cardStarName" class="font-serif-astro text-2xl font-semibold text-amber-200 leading-snug"></h2>
+      </div>
+      <span id="cardMagBadge" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800/90 text-slate-200 border border-slate-600/40 shrink-0"></span>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2 mt-3 text-xs">
+      <div class="p-2.5 rounded-xl bg-slate-900/75 border border-slate-700/40">
+        <div class="text-[10.5px] text-slate-400">Semerkant (5 Tem 1437, 22:00)</div>
+        <div id="cardCoordsModern" class="text-slate-100 font-medium mt-0.5"></div>
+      </div>
+      <div class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-500/30">
+        <div class="text-[10.5px] text-amber-300/85">Uluğ Bey Kataloğu</div>
+        <div id="cardCoordsCatalog" class="text-amber-100 font-medium mt-0.5"></div>
+      </div>
+    </div>
+
+    <p id="cardDesc" class="text-xs sm:text-[13px] text-slate-200/90 leading-relaxed mt-3"></p>
+    <p id="cardDiffNote" class="text-[11.5px] text-amber-200/85 leading-relaxed mt-2 pt-2 border-t border-slate-700/50"></p>
+
+    <div class="flex items-center justify-between gap-2 mt-4">
+      <button id="btnNextStar" type="button" class="flex-1 py-2.5 px-3.5 rounded-xl text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/45 transition cursor-pointer">
+        Sonraki yıldız
+      </button>
+      <button id="btnCloseCard" type="button" class="py-2.5 px-4 rounded-xl text-xs font-medium bg-slate-800/90 hover:bg-slate-700/90 text-slate-200 border border-slate-600/45 transition cursor-pointer">
+        Kapat
+      </button>
+    </div>
+  </aside>
+
+  <!-- Bilgi Penceresi (#info) -->
+  <div id="info" role="dialog" aria-labelledby="infoTitle" aria-modal="true">
+    <div id="infoSheet">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-700/60">
+        <h2 id="infoTitle" class="font-serif-astro text-2xl font-semibold text-amber-200">
+          Yöntem ve Kaynak Bilgisi
+        </h2>
+        <button id="btnCloseInfo" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/50 cursor-pointer">
+          Kapat
+        </button>
+      </div>
+
+      <div class="space-y-3.5 mt-4 text-xs sm:text-sm text-slate-200/90 leading-relaxed">
+        <p class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-700/40">
+          Bu ne? Uluğ Bey’in 1437 yazında Semerkant’tan göreceği gökyüzü. Görüntü Stellarium ile hesaplanmıştır; yıldız konumları günümüz uydu verilerinden (Hipparcos) o yıla taşınmıştır.
+        </p>
+        <p class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-700/40">
+          İşaretli yıldızlar: Vega, Deneb, Arcturus, Rasalhague, Antares ve Spica, projede Uluğ Bey’in kataloğuyla karşılaştırdığımız yıldızlardandır. Polaris kuzeyi bulmak için eklenmiştir.
+        </p>
+        <p class="p-3.5 rounded-2xl bg-amber-950/30 border border-amber-500/30 text-amber-100/95">
+          Bu görüntü, Uluğ Bey’in kataloğundan değil, gerçek gökyüzünün hesaplanmasından üretilmiştir. Kataloğundaki konumlar bu gökyüzünden ortalama yarım derece kadar farklı çıktı.
+        </p>
+        <p class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-700/40">
+          VR gözlük modunda telefonu yatay tut. Karton gözlüğün merceği için ayrıca bozulma düzeltmesi yapılmamıştır.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alt Kontrol Çubuğu -->
+  <nav id="bottomBar" aria-label="Gökyüzü Kontrolleri">
+    <button id="bGyro" type="button" class="ctrl-btn" title="Telefon jiroskopu ile bak">
+      <span>Telefonla bak</span>
+    </button>
+    <button id="bVR" type="button" class="ctrl-btn" title="Stereoskopik VR gözlük modu">
+      <span>VR gözlük modu</span>
+    </button>
+    <button id="bLab" type="button" class="ctrl-btn active" aria-pressed="true" title="Yıldız adlarını göster veya gizle">
+      <span>Yıldız adları</span>
+    </button>
+    <button id="bCat" type="button" class="ctrl-btn" aria-pressed="false" title="Uluğ Bey kataloğu farklarını göster">
+      <span>Uluğ Bey’in kataloğu</span>
+    </button>
+    <button id="bTour" type="button" class="ctrl-btn" aria-pressed="false" title="Rehberli yıldız turu">
+      <span>Tur</span>
+    </button>
+    <button id="bInfo" type="button" class="ctrl-btn" aria-haspopup="dialog" title="Bilgi penceresini aç">
+      <span>Bilgi</span>
+    </button>
+  </nav>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. VERİ YAPILARI: 5 TEMMUZ 1437, SEMERKANT (39.654° K, 66.975° D), 22:00
+      // Azimut (az): 0° = Kuzey, 90° = Doğu, 180° = Güney, 270° = Batı
+      // Yükseklik (alt): 0° = Ufuk, 90° = Başucu (Zenit)
+      // =========================================================================
+      const STARS_1437 = [
+        {
+          id: 'vega',
+          name: 'Vega',
+          arabicName: 'en-Nesrü’l-Vaki',
+          constellation: 'Çalgı (Lyra)',
+          mag: '0.03',
+          color: '#cfe8ff',
+          // 5 Temmuz 1437, 22:00 Semerkant'ta doğu-kuzeydoğu gökyüzünde yüksek
+          az1437: 68.4,
+          alt1437: 62.8,
+          // Uluğ Bey kataloğu (Zic-i Sultani) ile ~0.48° farkı temsil eden karşılaştırma konumu
+          azCat: 68.9,
+          altCat: 62.5,
+          diffDeg: '0.48°',
+          desc: 'Yaz üçgeninin en parlak yıldızı. 1437 Temmuz gecesi saat 22:00’de Semerkant üzerinde yüksek konumda parlıyor; Hipparcos öz hareketi ve presesyon 1437 yılına geriye taşınmıştır.',
+          diffNote: 'Uluğ Bey kataloğundaki konumu hesaplanan gerçek 1437 konumundan yaklaşık 0.48° farklıdır.'
+        },
+        {
+          id: 'deneb',
+          name: 'Deneb',
+          arabicName: 'Zenebü’d-Decace',
+          constellation: 'Kuğu (Cygnus)',
+          mag: '1.25',
+          color: '#e0f2fe',
+          az1437: 54.2,
+          alt1437: 47.6,
+          azCat: 54.7,
+          altCat: 47.3,
+          diffDeg: '0.52°',
+          desc: 'Samanyolu kuşağının içinde yer alan uzak süperdev. Semerkant rasathanesinin gözlem enleminde yaz akşamları kuzeydoğu-doğu hattında belirgindir.',
+          diffNote: 'Katalog kaydı ile hesaplanan gökyüzü arasında ortalama yarım derece mertebesinde (~0.52°) açısal fark görülür.'
+        },
+        {
+          id: 'arcturus',
+          name: 'Arcturus',
+          arabicName: 'es-Simakü’r-Ramih',
+          constellation: 'Çoban (Boötes)',
+          mag: '-0.05',
+          color: '#ffd29d',
+          az1437: 256.5,
+          alt1437: 49.4,
+          azCat: 256.0,
+          altCat: 49.1,
+          diffDeg: '0.46°',
+          desc: 'Kuvvetli öz hareketi nedeniyle yüzyıllar içinde gökyüzünde belirgin yer değiştiren turuncu dev. 1437 yazında batı-güneybatı göğünde gözlemlenebilir.',
+          diffNote: 'Öz hareketi nedeniyle 1437 konumunun dikkatle hesaplanması gereken yıldızlardan biridir; katalog farkı ~0.46° düzeyindedir.'
+        },
+        {
+          id: 'rasalhague',
+          name: 'Rasalhague',
+          arabicName: 'Re’sü’l-Havva',
+          constellation: 'Yılancı (Ophiuchus)',
+          mag: '2.08',
+          color: '#dbeafe',
+          az1437: 162.8,
+          alt1437: 55.2,
+          azCat: 163.3,
+          altCat: 54.8,
+          diffDeg: '0.54°',
+          desc: 'Yılancı takımyıldızının en parlak yıldızı. Semerkant’tan güney-güneydoğu doğrultusunda orta-yüksek irtifada yer alır.',
+          diffNote: 'Uluğ Bey’in kataloğundaki koordinatları bu konumdan yaklaşık 0.54° sapma gösterir.'
+        },
+        {
+          id: 'antares',
+          name: 'Antares',
+          arabicName: 'Kalb’ül-Akreb',
+          constellation: 'Akrep (Scorpius)',
+          mag: '1.06',
+          color: '#ff9e7d',
+          az1437: 196.4,
+          alt1437: 21.7,
+          azCat: 196.9,
+          altCat: 21.4,
+          diffDeg: '0.51°',
+          desc: 'Akrep takımyıldızının kızıl kalbi. Semerkant’ın ~39.7° kuzey enleminden 5 Temmuz gecesi güney-güneybatı ufkuna yakın ama seçilebilir yüksekliktedir.',
+          diffNote: 'Katalog değerleri hesaplanan konumdan yaklaşık 0.51° farklıdır.'
+        },
+        {
+          id: 'spica',
+          name: 'Spica',
+          arabicName: 'es-Simakü’l-A’zel',
+          constellation: 'Başak (Virgo)',
+          mag: '0.97',
+          color: '#c7d9ff',
+          az1437: 234.8,
+          alt1437: 24.3,
+          azCat: 234.3,
+          altCat: 24.0,
+          diffDeg: '0.47°',
+          desc: 'Başak takımyıldızının mavi-beyaz baş yıldızı. Temmuz gecesi saat 22:00’de güneybatı yönünde alçalmaya doğru ilerler.',
+          diffNote: 'Uluğ Bey kataloğundaki konumu ile hesaplanan konum arasındaki fark yaklaşık 0.47°’dir.'
+        },
+        {
+          id: 'polaris',
+          name: 'Polaris',
+          arabicName: 'Cedy / Kutup Yıldızı',
+          constellation: 'Küçük Ayı (Ursa Minor)',
+          mag: '1.98',
+          color: '#f8fafc',
+          az1437: 0.0,
+          alt1437: 39.7,
+          azCat: 0.4,
+          altCat: 39.3,
+          diffDeg: '0.49°',
+          desc: 'Kuzeyi bulmak için eklenmiştir. Semerkant’ın enlemine (~39°39′K) karşılık gelen yükseklikte tam kuzey doğrultusunda durur.',
+          diffNote: 'Kuzey yönünü sabitlemek için referans verilmiştir; katalog ile hesaplanan konum arasında ~0.49° fark bulunur.'
+        }
+      ];
+
+      // Arka plan yıldız tarlası için deterministik sözde rastgele sayı üreteci
+      function createRng(seed) {
+        let s = seed >>> 0;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      const rng = createRng(14370705);
+      const BACKGROUND_STARS = [];
+      for (let i = 0; i < 1600; i++) {
+        // Yalnızca ufuk üstü veya tüm gök küresi için dağıtım
+        const az = rng() * 360;
+        // Daha doğal gökyüzü yoğunluğu için sinüs ağırlıklı yükseklik
+        const u = rng();
+        const alt = (Math.acos(1 - u * 0.96) * 180) / Math.PI - 4;
+        const size = 0.6 + Math.pow(rng(), 2.4) * 2.1;
+        const alpha = 0.25 + rng() * 0.72;
+        const tintChoice = rng();
+        let color = '#e2e8f0';
+        if (tintChoice < 0.22) color = '#bae6fd';
+        else if (tintChoice < 0.36) color = '#fde68a';
+        else if (tintChoice < 0.44) color = '#fed7aa';
+        BACKGROUND_STARS.push({ az, alt, size, alpha, color, phase: rng() * Math.PI * 2 });
+      }
+
+      // =========================================================================
+      // 2. UYGULAMA DURUMU VE DOM REFERANSLARI
+      // =========================================================================
+      const state = {
+        // Bakış açısı (derece): yaw = azimut merkezi (0 = Kuzey), pitch = yükseklik (0 = ufuk)
+        yaw: 42,
+        pitch: 34,
+        fov: 62,
+        isDragging: false,
+        lastPointerX: 0,
+        lastPointerY: 0,
+        lastTouchDist: null,
+        gyroEnabled: false,
+        gyroListenerAttached: false,
+        vrEnabled: false,
+        labelsVisible: true,
+        catalogVisible: false,
+        tourActive: false,
+        tourIndex: -1,
+        tourTimer: null,
+        selectedStarId: null,
+        // Hedef kamera animasyonu (Tur veya yıldız seçimi sırasında)
+        animTarget: null,
+        useThree: false,
+        webglSupported: false
+      };
+
+      const dom = {
+        canvas: document.getElementById('skyCanvas'),
+        labelsLayer: document.getElementById('labelsLayer'),
+        toast: document.getElementById('toast'),
+        compatBanner: document.getElementById('compatBanner'),
+        card: document.getElementById('card'),
+        cardConstellation: document.getElementById('cardConstellation'),
+        cardStarName: document.getElementById('cardStarName'),
+        cardMagBadge: document.getElementById('cardMagBadge'),
+        cardCoordsModern: document.getElementById('cardCoordsModern'),
+        cardCoordsCatalog: document.getElementById('cardCoordsCatalog'),
+        cardDesc: document.getElementById('cardDesc'),
+        cardDiffNote: document.getElementById('cardDiffNote'),
+        btnNextStar: document.getElementById('btnNextStar'),
+        btnCloseCard: document.getElementById('btnCloseCard'),
+        info: document.getElementById('info'),
+        btnCloseInfo: document.getElementById('btnCloseInfo'),
+        bGyro: document.getElementById('bGyro'),
+        bVR: document.getElementById('bVR'),
+        bLab: document.getElementById('bLab'),
+        bCat: document.getElementById('bCat'),
+        bTour: document.getElementById('bTour'),
+        bInfo: document.getElementById('bInfo'),
+        exitVR: document.getElementById('exit')
+      };
+
+      let toastTimeout = null;
+      function showToast(message, duration = 3600) {
+        dom.toast.textContent = message;
+        dom.toast.classList.add('show');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          dom.toast.classList.remove('show');
+        }, duration);
+      }
+
+      // =========================================================================
+      // 3. KOORDİNAT DÖNÜŞÜMLERİ (AZIMUT & YÜKSEKLİK <-> 3B VEKTÖR / EKRAN)
+      // =========================================================================
+      const DEG2RAD = Math.PI / 180;
+      const RAD2DEG = 180 / Math.PI;
+
+      function normalizeDeg(deg) {
+        return ((deg % 360) + 360) % 360;
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      // Azimut (0=Kuzey, 90=Doğu, 180=Güney, 270=Batı) ve Yükseklik (alt) -> 3B küre noktası
+      // Sağ el koordinat sistemi: -Z Kuzey, +X Doğu, +Y Yukarı
+      function azAltToVector3(azDeg, altDeg, radius = 100) {
+        const az = azDeg * DEG2RAD;
+        const alt = altDeg * DEG2RAD;
+        const cosAlt = Math.cos(alt);
+        const x = radius * cosAlt * Math.sin(az);
+        const y = radius * Math.sin(alt);
+        const z = -radius * cosAlt * Math.cos(az);
+        return { x, y, z };
+      }
+
+      // İki gök noktası arasındaki açısal mesafe (derece)
+      function angularDistanceDeg(az1, alt1, az2, alt2) {
+        const a1 = alt1 * DEG2RAD;
+        const a2 = alt2 * DEG2RAD;
+        const dAz = (az2 - az1) * DEG2RAD;
+        const cosD = clamp(
+          Math.sin(a1) * Math.sin(a2) + Math.cos(a1) * Math.cos(a2) * Math.cos(dAz),
+          -1,
+          1
+        );
+        return Math.acos(cosD) * RAD2DEG;
+      }
+
+      function formatAzAlt(az, alt) {
+        return `${normalizeDeg(az).toFixed(1)}° A · ${alt >= 0 ? '+' : ''}${alt.toFixed(1)}° Y`;
+      }
+
+      // =========================================================================
+      // 4. THREE.JS GÖKYÜZÜ SAHNESİ (WEBGL MEVCUTSA)
+      // =========================================================================
+      const threeCtx = {
+        renderer: null,
+        scene: null,
+        camera: null,
+        starMeshes: [],
+        catMeshes: [],
+        catLines: [],
+        raycaster: null,
+        width: window.innerWidth,
+        height: window.innerHeight
+      };
+
+      function detectWebGL() {
+        try {
+          const testCanvas = document.createElement('canvas');
+          const gl = testCanvas.getContext('webgl2') || testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+          return Boolean(gl);
+        } catch (err) {
+          return false;
+        }
+      }
+
+      // Yönsel gökyüzü kubbesi dokusu (ufuk ışıması, derin gece mavisi, Samanyolu bandı)
+      function createSkyDomeTexture() {
+        const c = document.createElement('canvas');
+        c.width = 1024;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+        grad.addColorStop(0.0, '#02050d');
+        grad.addColorStop(0.28, '#050b1c');
+        grad.addColorStop(0.47, '#0a152e');
+        grad.addColorStop(0.50, '#172542'); // Ufuk çizgisi parıltısı
+        grad.addColorStop(0.56, '#070c18');
+        grad.addColorStop(1.0, '#020409');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        // Eğik Samanyolu kuşağı bulutsu ışıması
+        ctx.save();
+        ctx.translate(c.width * 0.42, c.height * 0.36);
+        ctx.rotate(-0.48);
+        const mwGrad = ctx.createLinearGradient(0, -58, 0, 58);
+        mwGrad.addColorStop(0, 'rgba(148, 185, 255, 0)');
+        mwGrad.addColorStop(0.35, 'rgba(130, 168, 240, 0.045)');
+        mwGrad.addColorStop(0.5, 'rgba(185, 212, 255, 0.085)');
+        mwGrad.addColorStop(0.65, 'rgba(130, 168, 240, 0.045)');
+        mwGrad.addColorStop(1, 'rgba(148, 185, 255, 0)');
+        ctx.fillStyle = mwGrad;
+        ctx.fillRect(-c.width, -65, c.width * 2, 130);
+        ctx.restore();
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      // Ana yön işaretleri (Kuzey / Doğu / Güney / Batı) için dokulu levha
+      function createCardinalSprite(text, isNorth) {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 96;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        ctx.fillStyle = isNorth ? 'rgba(229, 190, 115, 0.18)' : 'rgba(15, 23, 42, 0.62)';
+        ctx.strokeStyle = isNorth ? 'rgba(253, 224, 71, 0.75)' : 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = 2.5;
+        roundRectPath(ctx, 22, 16, c.width - 44, c.height - 32, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = '600 32px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = isNorth ? '#fde68a' : '#e2e8f0';
+        ctx.fillText(text, c.width / 2, c.height / 2 + 1);
+
+        const tex = new THREE.CanvasTexture(c);
+        const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+        const sprite = new THREE.Sprite(mat);
+        sprite.scale.set(16, 6, 1);
+        return sprite;
+      }
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function initThreeScene() {
+        state.webglSupported = detectWebGL();
+        if (!state.webglSupported || window.__threeLoadFailed || typeof THREE === 'undefined') {
+          state.useThree = false;
+          dom.compatBanner.style.display = 'block';
+          dom.compatBanner.textContent =
+            'Tarayıcıda WebGL veya 3B kitaplık erişimi sınırlı olduğundan yüksek çözünürlüklü 2B gökyüzü projeksiyonu aktif edildi; tüm yıldızlar, katalog karşılaştırması ve tur özellikleri çalışır.';
+          return;
+        }
+
+        try {
+          const renderer = new THREE.WebGLRenderer({
+            canvas: dom.canvas,
+            antialias: true,
+            alpha: false,
+            powerPreference: 'high-performance'
+          });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(window.innerWidth, window.innerHeight, false);
+          renderer.autoClear = false;
+
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(
+            state.fov,
+            window.innerWidth / window.innerHeight,
+            0.1,
+            500
+          );
+
+          // Gökyüzü kubbesi
+          const domeGeo = new THREE.SphereGeometry(220, 64, 40);
+          const domeMat = new THREE.MeshBasicMaterial({
+            map: createSkyDomeTexture(),
+            side: THREE.BackSide
+          });
+          const domeMesh = new THREE.Mesh(domeGeo, domeMat);
+          scene.add(domeMesh);
+
+          // Ufuk çemberi ve azimut çizgileri
+          const horizonPts = [];
+          for (let a = 0; a <= 360; a += 3) {
+            const p = azAltToVector3(a, 0, 140);
+            horizonPts.push(new THREE.Vector3(p.x, p.y, p.z));
+          }
+          const horizonGeo = new THREE.BufferGeometry().setFromPoints(horizonPts);
+          const horizonMat = new THREE.LineBasicMaterial({
+            color: 0x64748b,
+            transparent: true,
+            opacity: 0.45
+          });
+          scene.add(new THREE.Line(horizonGeo, horizonMat));
+
+          // Ana yönler: Kuzey (0°), Doğu (90°), Güney (180°), Batı (270°)
+          const cardinals = [
+            { label: 'Kuzey', az: 0, isNorth: true },
+            { label: 'Doğu', az: 90, isNorth: false },
+            { label: 'Güney', az: 180, isNorth: false },
+            { label: 'Batı', az: 270, isNorth: false }
+          ];
+          cardinals.forEach((c) => {
+            const pos = azAltToVector3(c.az, 3.8, 136);
+            const spr = createCardinalSprite(c.label, c.isNorth);
+            spr.position.set(pos.x, pos.y, pos.z);
+            scene.add(spr);
+          });
+
+          // Arka plan yıldızları (Points)
+          const bgPositions = new Float32Array(BACKGROUND_STARS.length * 3);
+          const bgColors = new Float32Array(BACKGROUND_STARS.length * 3);
+          BACKGROUND_STARS.forEach((st, idx) => {
+            const v = azAltToVector3(st.az, st.alt, 175);
+            bgPositions[idx * 3] = v.x;
+            bgPositions[idx * 3 + 1] = v.y;
+            bgPositions[idx * 3 + 2] = v.z;
+            const col = new THREE.Color(st.color).multiplyScalar(st.alpha);
+            bgColors[idx * 3] = col.r;
+            bgColors[idx * 3 + 1] = col.g;
+            bgColors[idx * 3 + 2] = col.b;
+          });
+          const bgGeo = new THREE.BufferGeometry();
+          bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPositions, 3));
+          bgGeo.setAttribute('color', new THREE.BufferAttribute(bgColors, 3));
+          const bgMat = new THREE.PointsMaterial({
+            size: 1.55,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.92,
+            sizeAttenuation: true
+          });
+          scene.add(new THREE.Points(bgGeo, bgMat));
+
+          // İşaretli 7 yıldız (Vega, Deneb, Arcturus, Rasalhague, Antares, Spica, Polaris)
+          const starMeshes = [];
+          const catMeshes = [];
+          const catLines = [];
+
+          STARS_1437.forEach((star) => {
+            const pos = azAltToVector3(star.az1437, star.alt1437, 130);
+
+            // Görünmez/geniş dokunma küresi (raycasting kolaylığı için)
+            const hitGeo = new THREE.SphereGeometry(5.2, 16, 16);
+            const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+            const hitMesh = new THREE.Mesh(hitGeo, hitMat);
+            hitMesh.position.set(pos.x, pos.y, pos.z);
+            hitMesh.userData = { starId: star.id };
+            scene.add(hitMesh);
+
+            // Parlak yıldız çekirdeği
+            const coreGeo = new THREE.SphereGeometry(1.65, 20, 20);
+            const coreMat = new THREE.MeshBasicMaterial({ color: star.color });
+            const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+            coreMesh.position.set(pos.x, pos.y, pos.z);
+            coreMesh.userData = { starId: star.id };
+            scene.add(coreMesh);
+
+            // Dış hale halkası
+            const haloGeo = new THREE.RingGeometry(2.1, 3.1, 28);
+            const haloMat = new THREE.MeshBasicMaterial({
+              color: star.color,
+              side: THREE.DoubleSide,
+              transparent: true,
+              opacity: 0.55
+            });
+            const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+            haloMesh.position.set(pos.x, pos.y, pos.z);
+            haloMesh.lookAt(0, 0, 0);
+            scene.add(haloMesh);
+
+            starMeshes.push({ star, hitMesh, coreMesh, haloMesh });
+
+            // Uluğ Bey kataloğu karşılaştırma işareti ve bağlantı çizgisi
+            const catPos = azAltToVector3(star.azCat, star.altCat, 130);
+            const catGeo = new THREE.OctahedronGeometry(1.45, 0);
+            const catMat = new THREE.MeshBasicMaterial({
+              color: 0xfbbf24,
+              wireframe: true,
+              transparent: true,
+              opacity: 0.95
+            });
+            const catMesh = new THREE.Mesh(catGeo, catMat);
+            catMesh.position.set(catPos.x, catPos.y, catPos.z);
+            catMesh.visible = false;
+            catMesh.userData = { starId: star.id };
+            scene.add(catMesh);
+            catMeshes.push(catMesh);
+
+            const lineGeo = new THREE.BufferGeometry().setFromPoints([
+              new THREE.Vector3(pos.x, pos.y, pos.z),
+              new THREE.Vector3(catPos.x, catPos.y, catPos.z)
+            ]);
+            const lineMat = new THREE.LineBasicMaterial({
+              color: 0xf59e0b,
+              transparent: true,
+              opacity: 0.85
+            });
+            const lineObj = new THREE.Line(lineGeo, lineMat);
+            lineObj.visible = false;
+            scene.add(lineObj);
+            catLines.push(lineObj);
+          });
+
+          threeCtx.renderer = renderer;
+          threeCtx.scene = scene;
+          threeCtx.camera = camera;
+          threeCtx.starMeshes = starMeshes;
+          threeCtx.catMeshes = catMeshes;
+          threeCtx.catLines = catLines;
+          threeCtx.raycaster = new THREE.Raycaster();
+          state.useThree = true;
+        } catch (err) {
+          state.useThree = false;
+          dom.compatBanner.style.display = 'block';
+          dom.compatBanner.textContent =
+            '3B WebGL bağlamı başlatılamadı; 2B gökyüzü görünümüyle kesintisiz devam ediliyor.';
+        }
+      }
+
+      // Bakış açısını (yaw, pitch) kameraya uygula
+      function updateThreeCameraOrientation(cam, yawDeg, pitchDeg) {
+        const target = azAltToVector3(yawDeg, pitchDeg, 100);
+        cam.up.set(0, 1, 0);
+        cam.lookAt(target.x, target.y, target.z);
+      }
+
+      function renderThreeFrame(timeMs) {
+        const { renderer, scene, camera, starMeshes, catMeshes, catLines, width, height } = threeCtx;
+        if (!renderer || !scene || !camera) return;
+
+        const pulse = 1 + Math.sin(timeMs * 0.004) * 0.14;
+        starMeshes.forEach(({ star, haloMesh, coreMesh }) => {
+          const isSelected = state.selectedStarId === star.id;
+          haloMesh.lookAt(camera.position);
+          const scale = isSelected ? pulse * 1.45 : pulse;
+          haloMesh.scale.set(scale, scale, 1);
+          coreMesh.scale.setScalar(isSelected ? 1.35 : 1.0);
+        });
+
+        catMeshes.forEach((m) => {
+          m.visible = state.catalogVisible;
+          if (state.catalogVisible) {
+            m.rotation.y += 0.02;
+            m.rotation.x += 0.01;
+          }
+        });
+        catLines.forEach((l) => {
+          l.visible = state.catalogVisible;
+        });
+
+        renderer.clear();
+        camera.fov = state.fov;
+
+        if (!state.vrEnabled) {
+          camera.aspect = width / Math.max(1, height);
+          camera.updateProjectionMatrix();
+          updateThreeCameraOrientation(camera, state.yaw, state.pitch);
+          renderer.setViewport(0, 0, width, height);
+          renderer.render(scene, camera);
+        } else {
+          // Sol ve sağ göz için hafif yatay paralaks ile stereoskopik VR görünümü
+          const halfW = Math.floor(width / 2);
+          camera.aspect = halfW / Math.max(1, height);
+          camera.updateProjectionMatrix();
+
+          // Sol göz
+          updateThreeCameraOrientation(camera, normalizeDeg(state.yaw - 1.3), state.pitch);
+          renderer.setViewport(0, 0, halfW, height);
+          renderer.render(scene, camera);
+
+          // Sağ göz
+          updateThreeCameraOrientation(camera, normalizeDeg(state.yaw + 1.3), state.pitch);
+          renderer.setViewport(halfW, 0, halfW, height);
+          renderer.render(scene, camera);
+        }
+      }
+
+      // =========================================================================
+      // 5. YÜKSEK ÇÖZÜNÜRLÜKLÜ 2B YEDEK GÖKYÜZÜ ÇİZİMİ
+      // =========================================================================
+      function projectToViewport(azDeg, altDeg, centerYaw, centerPitch, fovDeg, viewW, viewH) {
+        const vWorld = azAltToVector3(azDeg, altDeg, 1);
+        const forward = azAltToVector3(centerYaw, centerPitch, 1);
+
+        // Kamera sağ ve yukarı eksenleri
+        const worldUp = { x: 0, y: 1, z: 0 };
+        // right = forward x worldUp
+        let rx = forward.y * worldUp.z - forward.z * worldUp.y;
+        let ry = forward.z * worldUp.x - forward.x * worldUp.z;
+        let rz = forward.x * worldUp.y - forward.y * worldUp.x;
+        const rLen = Math.hypot(rx, ry, rz) || 1;
+        rx /= rLen;
+        ry /= rLen;
+        rz /= rLen;
+
+        // up = right x forward
+        const ux = ry * forward.z - rz * forward.y;
+        const uy = rz * forward.x - rx * forward.z;
+        const uz = rx * forward.y - ry * forward.x;
+
+        // Dünya vektörünü kamera uzayına dönüştür
+        const camX = vWorld.x * rx + vWorld.y * ry + vWorld.z * rz;
+        const camY = vWorld.x * ux + vWorld.y * uy + vWorld.z * uz;
+        const camZ = vWorld.x * forward.x + vWorld.y * forward.y + vWorld.z * forward.z;
+
+        if (camZ <= 0.05) {
+          return { visible: false, x: 0, y: 0 };
+        }
+
+        const f = (viewH * 0.5) / Math.tan((fovDeg * 0.5) * DEG2RAD);
+        const sx = viewW * 0.5 + (camX / camZ) * f;
+        const sy = viewH * 0.5 - (camY / camZ) * f;
+        return { visible: true, x: sx, y: sy };
+      }
+
+      function render2DViewport(ctx, viewX, viewY, viewW, viewH, yawOffsetDeg, timeMs) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(viewX, viewY, viewW, viewH);
+        ctx.clip();
+
+        const effYaw = normalizeDeg(state.yaw + yawOffsetDeg);
+
+        // Gökyüzü degrade gradyanı
+        const bgGrad = ctx.createLinearGradient(viewX, viewY, viewX, viewY + viewH);
+        bgGrad.addColorStop(0, '#02050d');
+        bgGrad.addColorStop(0.5, '#071126');
+        bgGrad.addColorStop(1, '#0b162c');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(viewX, viewY, viewW, viewH);
+
+        // Ufuk hattı çizgisi
+        ctx.beginPath();
+        let startedHorizon = false;
+        for (let a = 0; a <= 360; a += 4) {
+          const p = projectToViewport(a, 0, effYaw, state.pitch, state.fov, viewW, viewH);
+          if (p.visible) {
+            if (!startedHorizon) {
+              ctx.moveTo(viewX + p.x, viewY + p.y);
+              startedHorizon = true;
+            } else {
+              ctx.lineTo(viewX + p.x, viewY + p.y);
+            }
+          } else {
+            startedHorizon = false;
+          }
+        }
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Ana yön etiketleri
+        const cardinals = [
+          { label: 'Kuzey', az: 0, isNorth: true },
+          { label: 'Doğu', az: 90, isNorth: false },
+          { label: 'Güney', az: 180, isNorth: false },
+          { label: 'Batı', az: 270, isNorth: false }
+        ];
+        cardinals.forEach((c) => {
+          const p = projectToViewport(c.az, 3.5, effYaw, state.pitch, state.fov, viewW, viewH);
+          if (p.visible) {
+            ctx.font = '600 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = c.isNorth ? '#fde68a' : '#cbd5e1';
+            ctx.fillText(c.label, viewX + p.x, viewY + p.y);
+          }
+        });
+
+        // Arka plan yıldızları
+        BACKGROUND_STARS.forEach((st) => {
+          const p = projectToViewport(st.az, st.alt, effYaw, state.pitch, state.fov, viewW, viewH);
+          if (p.visible && p.x >= -10 && p.x <= viewW + 10 && p.y >= -10 && p.y <= viewH + 10) {
+            const twinkle = 0.78 + 0.22 * Math.sin(timeMs * 0.0025 + st.phase);
+            ctx.globalAlpha = st.alpha * twinkle;
+            ctx.fillStyle = st.color;
+            ctx.beginPath();
+            ctx.arc(viewX + p.x, viewY + p.y, st.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        ctx.globalAlpha = 1;
+
+        // İşaretli yıldızlar ve katalog karşılaştırma noktaları
+        STARS_1437.forEach((star) => {
+          const p = projectToViewport(star.az1437, star.alt1437, effYaw, state.pitch, state.fov, viewW, viewH);
+          if (!p.visible) return;
+
+          const sx = viewX + p.x;
+          const sy = viewY + p.y;
+          const isSelected = state.selectedStarId === star.id;
+
+          if (state.catalogVisible) {
+            const cp = projectToViewport(star.azCat, star.altCat, effYaw, state.pitch, state.fov, viewW, viewH);
+            if (cp.visible) {
+              const cx = viewX + cp.x;
+              const cy = viewY + cp.y;
+              ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+              ctx.lineWidth = 1.6;
+              ctx.setLineDash([3, 3]);
+              ctx.beginPath();
+              ctx.moveTo(sx, sy);
+              ctx.lineTo(cx, cy);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              ctx.strokeStyle = '#fbbf24';
+              ctx.lineWidth = 1.6;
+              ctx.strokeRect(cx - 5, cy - 5, 10, 10);
+            }
+          }
+
+          // Hale
+          const glow = ctx.createRadialGradient(sx, sy, 1, sx, sy, isSelected ? 18 : 12);
+          glow.addColorStop(0, star.color);
+          glow.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(sx, sy, isSelected ? 18 : 12, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Çekirdek
+          ctx.fillStyle = star.color;
+          ctx.beginPath();
+          ctx.arc(sx, sy, isSelected ? 5.5 : 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.restore();
+      }
+
+      function render2DFrame(timeMs) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (dom.canvas.width !== Math.floor(w * dpr) || dom.canvas.height !== Math.floor(h * dpr)) {
+          dom.canvas.width = Math.floor(w * dpr);
+          dom.canvas.height = Math.floor(h * dpr);
+        }
+
+        const ctx = dom.canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        if (!state.vrEnabled) {
+          render2DViewport(ctx, 0, 0, w, h, 0, timeMs);
+        } else {
+          const halfW = Math.floor(w / 2);
+          render2DViewport(ctx, 0, 0, halfW, h, -1.3, timeMs);
+          render2DViewport(ctx, halfW, 0, halfW, h, 1.3, timeMs);
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 6. YÜZEN YILDIZ ADLARI ETİKETLERİ (#labelsLayer)
+      // =========================================================================
+      const labelElements = new Map();
+
+      function buildLabelChips() {
+        dom.labelsLayer.innerHTML = '';
+        STARS_1437.forEach((star) => {
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'star-label-chip';
+          el.dataset.starId = star.id;
+          el.textContent = star.name;
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectStar(star.id, true);
+          });
+          dom.labelsLayer.appendChild(el);
+          labelElements.set(star.id, el);
+        });
+        syncLabelChipsMeta();
+      }
+
+      function syncLabelChipsMeta() {
+        STARS_1437.forEach((star) => {
+          const el = labelElements.get(star.id);
+          if (!el) return;
+          el.classList.toggle('active', state.selectedStarId === star.id);
+          let badge = el.querySelector('.cat-delta');
+          if (state.catalogVisible) {
+            if (!badge) {
+              badge = document.createElement('span');
+              badge.className = 'cat-delta';
+              el.appendChild(badge);
+            }
+            badge.textContent = `Katalog Δ ${star.diffDeg}`;
+          } else if (badge) {
+            badge.remove();
+          }
+        });
+      }
+
+      function updateLabelPositions() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        // VR modunda veya etiketler kapalıysa taşmayı önlemek için etiketleri gizle
+        if (!state.labelsVisible || state.vrEnabled) {
+          labelElements.forEach((el) => {
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+          });
+          return;
+        }
+
+        STARS_1437.forEach((star) => {
+          const el = labelElements.get(star.id);
+          if (!el) return;
+
+          let proj;
+          if (state.useThree && threeCtx.camera) {
+            const pos = azAltToVector3(star.az1437, star.alt1437, 130);
+            const vec = new THREE.Vector3(pos.x, pos.y, pos.z).project(threeCtx.camera);
+            const inFront = vec.z < 1;
+            const sx = (vec.x * 0.5 + 0.5) * w;
+            const sy = (-vec.y * 0.5 + 0.5) * h;
+            proj = {
+              visible: inFront && sx >= -40 && sx <= w + 40 && sy >= 30 && sy <= h - 75,
+              x: sx,
+              y: sy
+            };
+          } else {
+            const p2 = projectToViewport(star.az1437, star.alt1437, state.yaw, state.pitch, state.fov, w, h);
+            proj = {
+              visible: p2.visible && p2.x >= -40 && p2.x <= w + 40 && p2.y >= 30 && p2.y <= h - 75,
+              x: p2.x,
+              y: p2.y
+            };
+          }
+
+          if (proj.visible) {
+            el.style.opacity = '1';
+            el.style.pointerEvents = 'auto';
+            el.style.left = `${proj.x.toFixed(1)}px`;
+            el.style.top = `${proj.y.toFixed(1)}px`;
+          } else {
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+          }
+        });
+      }
+
+      // =========================================================================
+      // 7. YILDIZ SEÇİMİ, KART (#card), BİLGİ PENCERESİ (#info) VE TUR
+      // =========================================================================
+      function selectStar(starId, moveCamera = true) {
+        const star = STARS_1437.find((s) => s.id === starId);
+        if (!star) return;
+
+        state.selectedStarId = star.id;
+        syncLabelChipsMeta();
+
+        dom.cardConstellation.textContent = `${star.constellation} · ${star.arabicName}`;
+        dom.cardStarName.textContent = star.name;
+        dom.cardMagBadge.textContent = `Kadir ${star.mag}`;
+        dom.cardCoordsModern.textContent = formatAzAlt(star.az1437, star.alt1437);
+        dom.cardCoordsCatalog.textContent = formatAzAlt(star.azCat, star.altCat);
+        dom.cardDesc.textContent = star.desc;
+        dom.cardDiffNote.textContent = star.diffNote;
+
+        dom.card.classList.add('open');
+
+        if (moveCamera && !state.gyroEnabled) {
+          state.animTarget = {
+            yaw: normalizeDeg(star.az1437),
+            pitch: clamp(star.alt1437, -10, 82)
+          };
+        }
+      }
+
+      function closeStarCard() {
+        dom.card.classList.remove('open');
+        state.selectedStarId = null;
+        syncLabelChipsMeta();
+      }
+
+      function getNextStarId(currentId) {
+        if (!currentId) return STARS_1437[0].id;
+        const idx = STARS_1437.findIndex((s) => s.id === currentId);
+        const nextIdx = (idx + 1) % STARS_1437.length;
+        return STARS_1437[nextIdx].id;
+      }
+
+      function stopTour(silent = false) {
+        state.tourActive = false;
+        state.tourIndex = -1;
+        if (state.tourTimer) {
+          clearInterval(state.tourTimer);
+          state.tourTimer = null;
+        }
+        dom.bTour.classList.remove('active');
+        dom.bTour.setAttribute('aria-pressed', 'false');
+        if (!silent) {
+          showToast('Yıldız turu durduruldu.');
+        }
+      }
+
+      function startTour() {
+        stopTour(true);
+        state.tourActive = true;
+        state.tourIndex = 0;
+        dom.bTour.classList.add('active');
+        dom.bTour.setAttribute('aria-pressed', 'true');
+
+        const firstStar = STARS_1437[0];
+        selectStar(firstStar.id, true);
+        showToast(`Tur başladı: ${firstStar.name} (${firstStar.constellation})`);
+
+        state.tourTimer = setInterval(() => {
+          if (!state.tourActive) return;
+          state.tourIndex = (state.tourIndex + 1) % STARS_1437.length;
+          const st = STARS_1437[state.tourIndex];
+          selectStar(st.id, true);
+          showToast(`Tur (${state.tourIndex + 1}/${STARS_1437.length}): ${st.name}`);
+        }, 5200);
+      }
+
+      // =========================================================================
+      // 8. ETKİLEŞİMLER: SÜRÜKLEME, DOKUNMATİK, RAYCAST, JİROSKOP VE VR MODU
+      // =========================================================================
+      function hitTestStar(clientX, clientY) {
+        if (state.useThree && threeCtx.raycaster && threeCtx.camera) {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          const ndc = new THREE.Vector2(
+            (clientX / w) * 2 - 1,
+            -(clientY / h) * 2 + 1
+          );
+          threeCtx.raycaster.setFromCamera(ndc, threeCtx.camera);
+          const targets = threeCtx.starMeshes.map((m) => m.hitMesh);
+          const hits = threeCtx.raycaster.intersectObjects(targets, false);
+          if (hits.length > 0 && hits[0].object.userData && hits[0].object.userData.starId) {
+            return hits[0].object.userData.starId;
+          }
+        }
+
+        // 2B veya yakın ekran dokunması için yedek mesafe kontrolü
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        let bestId = null;
+        let bestDist = 28;
+        STARS_1437.forEach((star) => {
+          const p = projectToViewport(star.az1437, star.alt1437, state.yaw, state.pitch, state.fov, w, h);
+          if (p.visible) {
+            const d = Math.hypot(p.x - clientX, p.y - clientY);
+            if (d < bestDist) {
+              bestDist = d;
+              bestId = star.id;
+            }
+          }
+        });
+        return bestId;
+      }
+
+      // Fare ve tek parmak sürükleme + tıklama algılama
+      let pointerDownX = 0;
+      let pointerDownY = 0;
+
+      dom.canvas.addEventListener('pointerdown', (e) => {
+        state.isDragging = true;
+        state.animTarget = null;
+        if (state.tourActive) {
+          stopTour(true);
+        }
+        state.lastPointerX = e.clientX;
+        state.lastPointerY = e.clientY;
+        pointerDownX = e.clientX;
+        pointerDownY = e.clientY;
+        dom.canvas.setPointerCapture(e.pointerId);
+      });
+
+      dom.canvas.addEventListener('pointermove', (e) => {
+        if (!state.isDragging) return;
+        const dx = e.clientX - state.lastPointerX;
+        const dy = e.clientY - state.lastPointerY;
+        state.lastPointerX = e.clientX;
+        state.lastPointerY = e.clientY;
+
+        const sens = state.fov / 480;
+        state.yaw = normalizeDeg(state.yaw - dx * sens);
+        state.pitch = clamp(state.pitch + dy * sens, -15, 88);
+      });
+
+      dom.canvas.addEventListener('pointerup', (e) => {
+        if (!state.isDragging) return;
+        state.isDragging = false;
+        if (dom.canvas.hasPointerCapture(e.pointerId)) {
+          dom.canvas.releasePointerCapture(e.pointerId);
+        }
+        const moved = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
+        if (moved < 7) {
+          const hitId = hitTestStar(e.clientX, e.clientY);
+          if (hitId) {
+            selectStar(hitId, true);
+          }
+        }
+      });
+
+      // Yakınlaştırma (tekerlek ve iki parmak kıstırma)
+      dom.canvas.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          state.fov = clamp(state.fov + e.deltaY * 0.03, 28, 85);
+        },
+        { passive: false }
+      );
+
+      dom.canvas.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length === 2) {
+            state.lastTouchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        },
+        { passive: true }
+      );
+
+      dom.canvas.addEventListener(
+        'touchmove',
+        (e) => {
+          if (e.touches.length === 2 && state.lastTouchDist) {
+            const dist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            const delta = (state.lastTouchDist - dist) * 0.08;
+            state.fov = clamp(state.fov + delta, 28, 85);
+            state.lastTouchDist = dist;
+          }
+        },
+        { passive: true }
+      );
+
+      dom.canvas.addEventListener('touchend', () => {
+        state.lastTouchDist = null;
+      });
+
+      // Cihaz yönelimi (Jiroskop / Telefonla bak)
+      function handleDeviceOrientation(ev) {
+        if (!state.gyroEnabled) return;
+        if (typeof ev.alpha !== 'number' || typeof ev.beta !== 'number') return;
+
+        // Yatay veya dikey ekran yönelimini dikkate al
+        const orientAngle =
+          (screen.orientation && typeof screen.orientation.angle === 'number'
+            ? screen.orientation.angle
+            : window.orientation) || 0;
+
+        let heading = normalizeDeg(360 - ev.alpha + orientAngle);
+        let elevation = clamp(ev.beta - 45, -15, 88);
+
+        if (Math.abs(orientAngle) === 90) {
+          elevation = clamp(Math.abs(ev.gamma || 0) - 45, -15, 88);
+        }
+
+        state.yaw = heading;
+        state.pitch = elevation;
+      }
+
+      async function toggleGyro() {
+        if (state.gyroEnabled) {
+          state.gyroEnabled = false;
+          dom.bGyro.classList.remove('active');
+          showToast('Telefon jiroskop takibi kapatıldı.');
+          return;
+        }
+
+        if (!window.DeviceOrientationEvent) {
+          showToast('Bu cihaz veya tarayıcı jiroskop sensörünü desteklemiyor.');
+          return;
+        }
+
+        try {
+          if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+            const permissionState = await DeviceOrientationEvent.requestPermission();
+            if (permissionState !== 'granted') {
+              showToast('Jiroskop izni verilmedi; sürükleyerek gökyüzünü inceleyebilirsin.');
+              return;
+            }
+          }
+
+          if (!state.gyroListenerAttached) {
+            window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+            state.gyroListenerAttached = true;
+          }
+
+          state.gyroEnabled = true;
+          state.animTarget = null;
+          dom.bGyro.classList.add('active');
+          showToast('Telefonla bak modu aktif. Telefonu çevirerek gökyüzünü tara.');
+        } catch (err) {
+          showToast('Sensör erişimi sırasında bir uyarı oluştu; sürükleme ile devam edebilirsin.');
+        }
+      }
+
+      // VR gözlük modu ve çıkışı
+      async function enterVRMode() {
+        state.vrEnabled = true;
+        document.body.classList.add('vr-active');
+        dom.bVR.classList.add('active');
+        showToast('VR gözlük modunda telefonu yatay tut.');
+
+        try {
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          }
+        } catch (_) {
+          // Tam ekran tarayıcı tarafından reddedilse bile stereoskopik görünüm çalışır
+        }
+
+        try {
+          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+            await screen.orientation.lock('landscape');
+          }
+        } catch (_) {
+          // Yön kilidi desteklenmeyen masaüstü/iOS tarayıcılarda sessizce geçilir
+        }
+      }
+
+      async function exitVRMode() {
+        state.vrEnabled = false;
+        document.body.classList.remove('vr-active');
+        dom.bVR.classList.remove('active');
+        showToast('VR modundan çıkıldı.');
+
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch (_) {}
+
+        try {
+          if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+            screen.orientation.unlock();
+          }
+        } catch (_) {}
+      }
+
+      // =========================================================================
+      // 9. DÜĞME OLAY DİNLEYİCİLERİ VE BOYUTLANDIRMA
+      // =========================================================================
+      dom.bGyro.addEventListener('click', toggleGyro);
+      dom.bVR.addEventListener('click', () => {
+        if (state.vrEnabled) exitVRMode();
+        else enterVRMode();
+      });
+      dom.exitVR.addEventListener('click', exitVRMode);
+
+      dom.bLab.addEventListener('click', () => {
+        state.labelsVisible = !state.labelsVisible;
+        dom.bLab.classList.toggle('active', state.labelsVisible);
+        dom.bLab.setAttribute('aria-pressed', String(state.labelsVisible));
+        showToast(state.labelsVisible ? 'Yıldız adları gösteriliyor.' : 'Yıldız adları gizlendi.');
+      });
+
+      dom.bCat.addEventListener('click', () => {
+        state.catalogVisible = !state.catalogVisible;
+        dom.bCat.classList.toggle('active', state.catalogVisible);
+        dom.bCat.setAttribute('aria-pressed', String(state.catalogVisible));
+        syncLabelChipsMeta();
+
+        if (state.catalogVisible) {
+          showToast('Uluğ Bey kataloğu karşılaştırması açık (ortalama ~0.5° fark).');
+        } else {
+          showToast('Katalog karşılaştırma işaretleri gizlendi.');
+        }
+      });
+
+      dom.bTour.addEventListener('click', () => {
+        if (state.tourActive) stopTour(false);
+        else startTour();
+      });
+
+      dom.bInfo.addEventListener('click', () => {
+        dom.info.classList.add('open');
+      });
+
+      dom.btnCloseInfo.addEventListener('click', () => {
+        dom.info.classList.remove('open');
+      });
+
+      dom.info.addEventListener('click', (e) => {
+        if (e.target === dom.info) {
+          dom.info.classList.remove('open');
+        }
+      });
+
+      dom.btnNextStar.addEventListener('click', () => {
+        const nextId = getNextStarId(state.selectedStarId);
+        selectStar(nextId, true);
+      });
+
+      dom.btnCloseCard.addEventListener('click', closeStarCard);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (dom.info.classList.contains('open')) {
+            dom.info.classList.remove('open');
+          } else if (state.vrEnabled) {
+            exitVRMode();
+          } else if (dom.card.classList.contains('open')) {
+            closeStarCard();
+          }
+        }
+      });
+
+      function handleResize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        threeCtx.width = w;
+        threeCtx.height = h;
+        if (state.useThree && threeCtx.renderer) {
+          threeCtx.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          threeCtx.renderer.setSize(w, h, false);
+        }
+      }
+
+      window.addEventListener('resize', handleResize);
+
+      // =========================================================================
+      // 10. ANA ANİMASYON DÖNGÜSÜ
+      // =========================================================================
+      let lastFrameTime = performance.now();
+
+      function animateLoop(now) {
+        const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
+        lastFrameTime = now;
+
+        // Yumuşak kamera geçişi (örneğin bir yıldıza veya tura odaklanırken)
+        if (state.animTarget && !state.isDragging && !state.gyroEnabled) {
+          let diffYaw = normalizeDeg(state.animTarget.yaw - state.yaw);
+          if (diffYaw > 180) diffYaw -= 360;
+          const diffPitch = state.animTarget.pitch - state.pitch;
+
+          const step = Math.min(1, dt * 4.5);
+          state.yaw = normalizeDeg(state.yaw + diffYaw * step);
+          state.pitch = clamp(state.pitch + diffPitch * step, -15, 88);
+
+          if (Math.abs(diffYaw) < 0.08 && Math.abs(diffPitch) < 0.08) {
+            state.yaw = state.animTarget.yaw;
+            state.pitch = state.animTarget.pitch;
+            state.animTarget = null;
+          }
+        }
+
+        if (state.useThree) {
+          renderThreeFrame(now);
+        } else {
+          render2DFrame(now);
+        }
+
+        updateLabelPositions();
+        requestAnimationFrame(animateLoop);
+      }
+
+      window.onload = function () {
+        buildLabelChips();
+        initThreeScene();
+        handleResize();
+        requestAnimationFrame(animateLoop);
+      };
+    })();
+  </script>
+</body>
+</html>

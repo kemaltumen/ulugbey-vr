@@ -1,0 +1,41 @@
+{
+  "generator": "tools/blender/m1/make_textures.py",
+  "license": "original-project-generated",
+  "provenance": "Procedural PBR maps authored for UlugBeyVR M1. Not photographs of historical monuments.",
+  "files": [
+    "brass_albedo.png",
+    "brass_ao.png",
+    "brass_metalness.png",
+    "brass_normal.png",
+    "brass_roughness.png",
+    "brick_albedo.png",
+    "brick_ao.png",
+    "brick_normal.png",
+    "brick_roughness.png",
+    "ceramic_albedo.png",
+    "ceramic_ao.png",
+    "ceramic_metalness.png",
+    "ceramic_normal.png",
+    "ceramic_roughness.png",
+    "limestone_albedo.png",
+    "limestone_ao.png",
+    "limestone_normal.png",
+    "limestone_roughness.png",
+    "marble_albedo.png",
+    "marble_ao.png",
+    "marble_normal.png",
+    "marble_roughness.png",
+    "parchment_albedo.png",
+    "parchment_ao.png",
+    "parchment_normal.png",
+    "parchment_roughness.png",
+    "wood_albedo.png",
+    "wood_ao.png",
+    "wood_normal.png",
+    "wood_roughness.png"
+  ],
+  "resolutions": {
+    "ceramic": 2048,
+    "default": 1024
+  }
+}

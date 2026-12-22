@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "errors": [],
+  "report": {
+    "path": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\public\\models\\m1\\a11.glb",
+    "bytes": 2665124,
+    "asset": {
+      "generator": "Khronos glTF Blender I/O v4.2.83",
+      "version": "2.0"
+    },
+    "meshes": 1,
+    "materials": 4,
+    "images": 12,
+    "textures": 12,
+    "hasBin": true,
+    "nodes": [
+      "A11_DistantSkyline"
+    ],
+    "extensionsUsed": []
+  }
+}

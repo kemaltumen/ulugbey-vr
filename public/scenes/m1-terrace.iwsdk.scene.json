@@ -1,0 +1,215 @@
+{
+  "version": "iwsdk.scene.v1",
+  "units": "meters",
+  "components": {
+    "com.iwsdk.components.DomeGradient": {
+      "sky": [0.035, 0.075, 0.129, 1],
+      "equator": [0.05, 0.07, 0.11, 1],
+      "ground": [0.04, 0.035, 0.03, 1],
+      "elevationDeg": 8,
+      "azimuthDeg": 0,
+      "dither": true
+    },
+    "com.iwsdk.components.IBLGradient": {
+      "sky": [0.08, 0.1, 0.16, 1],
+      "equator": [0.12, 0.1, 0.08, 1],
+      "ground": [0.06, 0.05, 0.04, 1],
+      "intensity": 0.55
+    }
+  },
+  "environment": {
+    "toneMapping": "aces",
+    "exposure": 1.18,
+    "shadows": false
+  },
+  "resources": {},
+  "player": {
+    "transform": {
+      "position": [0, 0, 0.4],
+      "rotationDeg": [0, 180, 0]
+    }
+  },
+  "authoring": {
+    "views": [
+      {
+        "id": "hero",
+        "role": "hero",
+        "projection": "perspective",
+        "position": [6.4, 2.4, 7.2],
+        "target": [0, 1.4, 0.2],
+        "fov": 50
+      },
+      {
+        "id": "entrance",
+        "role": "diagnostic",
+        "projection": "perspective",
+        "position": [0, 1.7, -2.55],
+        "target": [0, 1.55, 1.1],
+        "fov": 55
+      },
+      {
+        "id": "observe",
+        "role": "diagnostic",
+        "projection": "perspective",
+        "position": [0, 1.65, 2.6],
+        "target": [0, 8, 18],
+        "fov": 60
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "a01-terrace",
+      "name": "A01 Observation terrace",
+      "content": { "type": "asset", "asset": "a01-terrace" },
+      "components": { "LocomotionEnvironment": {} }
+    },
+    {
+      "id": "a02-arches",
+      "name": "A02 Timurid pointed arches",
+      "content": { "type": "asset", "asset": "a02-arches" }
+    },
+    {
+      "id": "a03-tiles",
+      "name": "A03 Geometric ceramic tiles",
+      "content": { "type": "asset", "asset": "a03-tiles" }
+    },
+    {
+      "id": "a04-columns",
+      "name": "A04 Stone columns",
+      "content": { "type": "asset", "asset": "a04-columns" }
+    },
+    {
+      "id": "a05-balustrade",
+      "name": "A05 Stone balustrade",
+      "content": { "type": "asset", "asset": "a05-balustrade" }
+    },
+    {
+      "id": "a06-doors",
+      "name": "A06 Carved wooden doors",
+      "content": { "type": "asset", "asset": "a06-doors" }
+    },
+    {
+      "id": "a07-lanterns",
+      "name": "A07 Brass lanterns",
+      "content": { "type": "asset", "asset": "a07-lanterns" }
+    },
+    {
+      "id": "a08-table",
+      "name": "A08 Astronomer worktable",
+      "content": { "type": "asset", "asset": "a08-table" },
+      "transform": { "position": [-1.6, 0, 0.4], "rotationDeg": [0, 18, 0] }
+    },
+    {
+      "id": "a09-astrolabe",
+      "name": "A09 Interactive brass astrolabe",
+      "content": { "type": "asset", "asset": "a09-astrolabe" },
+      "transform": {
+        "position": [-1.6, 0.82, 0.4],
+        "rotationDeg": [-16, 18, 0]
+      },
+      "components": { "RayInteractable": {} }
+    },
+    {
+      "id": "a10-manuscripts",
+      "name": "A10 Manuscript objects",
+      "content": { "type": "asset", "asset": "a10-manuscripts" },
+      "transform": { "position": [-1.6, 0, 0.4], "rotationDeg": [0, 18, 0] }
+    },
+    {
+      "id": "a11-skyline",
+      "name": "A11 Distant Samarkand skyline",
+      "content": { "type": "asset", "asset": "a11-skyline" },
+      "transform": { "rotationDeg": [0, 180, 0] }
+    },
+    {
+      "id": "LaunchPanel",
+      "name": "Launch Panel",
+      "content": { "type": "asset", "asset": "m1-panel-launch" },
+      "transform": { "position": [0, 1.55, -2.1], "rotationDeg": [0, 180, 0] },
+      "components": { "RayInteractable": {}, "PokeInteractable": {} }
+    },
+    {
+      "id": "ObservePanel",
+      "name": "Observe Panel",
+      "content": { "type": "asset", "asset": "m1-panel-observe" },
+      "transform": { "position": [1.55, 1.35, 1.7], "rotationDeg": [0, 200, 0] },
+      "components": { "RayInteractable": {}, "PokeInteractable": {} }
+    },
+    {
+      "id": "moon-key",
+      "name": "Moon key",
+      "transform": { "position": [-4, 8, 6], "rotationDeg": [-50, -30, 0] },
+      "components": {
+        "DirectionalLight": {
+          "color": [0.55, 0.62, 0.78, 1],
+          "intensity": 0.35,
+          "castShadow": false
+        }
+      }
+    },
+    {
+      "id": "night-fill",
+      "name": "Night fill",
+      "components": {
+        "HemisphereLight": {
+          "skyColor": [0.12, 0.16, 0.24, 1],
+          "groundColor": [0.18, 0.14, 0.1, 1],
+          "intensity": 0.78
+        }
+      }
+    },
+    {
+      "id": "lantern-light-a",
+      "name": "Lantern light A",
+      "transform": { "position": [-3.6, 3.05, -2.4] },
+      "components": {
+        "PointLight": {
+          "color": [0.953, 0.784, 0.537, 1],
+          "intensity": 7.2,
+          "distance": 8,
+          "decay": 2
+        }
+      }
+    },
+    {
+      "id": "lantern-light-b",
+      "name": "Lantern light B",
+      "transform": { "position": [0, 3.05, -2.4] },
+      "components": {
+        "PointLight": {
+          "color": [0.953, 0.784, 0.537, 1],
+          "intensity": 7.2,
+          "distance": 8,
+          "decay": 2
+        }
+      }
+    },
+    {
+      "id": "lantern-light-c",
+      "name": "Lantern light C",
+      "transform": { "position": [3.6, 3.05, -2.4] },
+      "components": {
+        "PointLight": {
+          "color": [0.953, 0.784, 0.537, 1],
+          "intensity": 7.2,
+          "distance": 8,
+          "decay": 2
+        }
+      }
+    },
+    {
+      "id": "table-lantern",
+      "name": "Table lantern",
+      "transform": { "position": [-1.55, 1.55, 0.55] },
+      "components": {
+        "PointLight": {
+          "color": [0.953, 0.784, 0.537, 1],
+          "intensity": 3.4,
+          "distance": 3.6,
+          "decay": 2
+        }
+      }
+    }
+  ]
+}

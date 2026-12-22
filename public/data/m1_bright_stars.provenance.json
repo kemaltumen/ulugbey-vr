@@ -1,0 +1,100 @@
+{
+  "sourceName": "HYG Database v4.4",
+  "authors": "David Nash / Astronomy Nexus, compiled from Hipparcos, Yale Bright Star Catalog, and Gliese",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "sourceUrl": "https://codeberg.org/astronexus/hyg",
+  "downloadUrl": "https://codeberg.org/astronexus/hyg/media/branch/main/data/hyg/CURRENT/hyg_v44.csv.gz",
+  "downloadSha256": "00b349893b9a53106dd488d8371e8d2fa586043e500bb3cdb8bff3931682197d",
+  "epoch": "J2000.0",
+  "modifications": "Subset to visual magnitude <= 6.2 plus the seven named validation stars. Fields reduced to identity, J2000 position, proper motion, magnitude, and B-V color index.",
+  "namedStars": {
+    "Polaris": {
+      "id": 11734,
+      "hip": 11767,
+      "proper": "Polaris",
+      "bayer": "1Alp UMi",
+      "raHoursJ2000": 2.52975,
+      "decDegJ2000": 89.264109,
+      "pmRaMasYr": 44.22,
+      "pmDecMasYr": -11.74,
+      "mag": 1.97,
+      "colorIndexBV": 0.636
+    },
+    "Spica": {
+      "id": 65269,
+      "hip": 65474,
+      "proper": "Spica",
+      "bayer": "67Alp Vir",
+      "raHoursJ2000": 13.419883,
+      "decDegJ2000": -11.161322,
+      "pmRaMasYr": -42.5,
+      "pmDecMasYr": -31.73,
+      "mag": 0.98,
+      "colorIndexBV": -0.235
+    },
+    "Arcturus": {
+      "id": 69451,
+      "hip": 69673,
+      "proper": "Arcturus",
+      "bayer": "16Alp Boo",
+      "raHoursJ2000": 14.26103,
+      "decDegJ2000": 19.18241,
+      "pmRaMasYr": -1093.45,
+      "pmDecMasYr": -1999.4,
+      "mag": -0.05,
+      "colorIndexBV": 1.239
+    },
+    "Antares": {
+      "id": 80519,
+      "hip": 80763,
+      "proper": "Antares",
+      "bayer": "21Alp Sco",
+      "raHoursJ2000": 16.490128,
+      "decDegJ2000": -26.432002,
+      "pmRaMasYr": -10.16,
+      "pmDecMasYr": -23.21,
+      "mag": 1.06,
+      "colorIndexBV": 1.865
+    },
+    "Rasalhague": {
+      "id": 85769,
+      "hip": 86032,
+      "proper": "Rasalhague",
+      "bayer": "55Alp Oph",
+      "raHoursJ2000": 17.582241,
+      "decDegJ2000": 12.560035,
+      "pmRaMasYr": 110.08,
+      "pmDecMasYr": -222.61,
+      "mag": 2.08,
+      "colorIndexBV": 0.155
+    },
+    "Vega": {
+      "id": 90979,
+      "hip": 91262,
+      "proper": "Vega",
+      "bayer": "3Alp Lyr",
+      "raHoursJ2000": 18.61564,
+      "decDegJ2000": 38.783692,
+      "pmRaMasYr": 201.02,
+      "pmDecMasYr": 287.46,
+      "mag": 0.03,
+      "colorIndexBV": -0.001
+    },
+    "Deneb": {
+      "id": 101767,
+      "hip": 102098,
+      "proper": "Deneb",
+      "bayer": "50Alp Cyg",
+      "raHoursJ2000": 20.690532,
+      "decDegJ2000": 45.280338,
+      "pmRaMasYr": 1.56,
+      "pmDecMasYr": 1.55,
+      "mag": 1.25,
+      "colorIndexBV": 0.092
+    }
+  },
+  "count": 6318,
+  "output": "public/data/m1_bright_stars.json",
+  "credit": "Credit: ESA Hipparcos; HYG Database, David Nash, CC BY-SA 4.0."
+}

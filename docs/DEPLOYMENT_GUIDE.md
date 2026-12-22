@@ -32,7 +32,7 @@ CI sets:
 
 ```text
 GITHUB_PAGES_BASE=/ulugbey-vr/
-ULUGBEY_MILESTONE=M0.1
+ULUGBEY_MILESTONE=M1
 ```
 
 Runtime GLB, Draco decoder, and Basis transcoder URLs are built from `import.meta.env.BASE_URL`.
@@ -51,7 +51,7 @@ To rehearse the Pages base path:
 
 ```sh
 $env:GITHUB_PAGES_BASE='/ulugbey-vr/'
-$env:ULUGBEY_MILESTONE='M0.1'
+$env:ULUGBEY_MILESTONE='M1'
 npm run build
 ```
 

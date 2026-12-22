@@ -1,0 +1,32 @@
+<style>
+  .panel {
+    width: 92;
+    padding-top: 3.2;
+    padding-right: 3.4;
+    padding-bottom: 3.2;
+    padding-left: 3.4;
+    background-color: #091321ee;
+    border-color: #b58a49;
+    border-width: 0.35;
+    border-radius: 1.2;
+    flex-direction: column;
+    gap: 1.4;
+  }
+  .eyebrow {
+    font-size: 1.6;
+    color: #b58a49;
+  }
+  .title {
+    font-size: 3.4;
+    color: #f3c889;
+  }
+  .body {
+    font-size: 1.8;
+    color: #c2a77d;
+  }
+</style>
+<div class="panel" id="LaunchRoot">
+  <span class="eyebrow" id="LaunchEyebrow">M1 inceleme yapisi</span>
+  <span class="title" id="LaunchTitle">Ulug Bey VR</span>
+  <span class="body" id="LaunchBody">Semerkant gozlem terasi. Yeniden kurulmus, yorumlayici tarihi cevre. Enter VR ile oturumu acin.</span>
+</div>

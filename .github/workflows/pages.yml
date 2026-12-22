@@ -43,13 +43,16 @@ jobs:
       - name: Production build
         env:
           GITHUB_PAGES_BASE: /ulugbey-vr/
-          ULUGBEY_MILESTONE: M0.1
+          ULUGBEY_MILESTONE: M1
         run: npm run build
 
       - name: Confirm Pages artifact
         run: |
           test -f dist/index.html
           test -f dist/models/m0_diagnostic_pbr_token.glb
+          test -f dist/models/m1/a01.glb
+          test -f dist/models/m1/a09.glb
+          test -f dist/data/m1_bright_stars.json
           test -f dist/decoders/draco/gltf/draco_decoder.wasm
           test -f dist/decoders/basis/basis_transcoder.wasm
           test -f dist/.nojekyll

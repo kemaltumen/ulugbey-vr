@@ -1,0 +1,93 @@
+{
+  "epoch": {
+    "calendar": "julian",
+    "civilDate": "1437-07-05",
+    "localMeanTime": "22:00",
+    "longitudeDeg": 66.975,
+    "latitudeDeg": 39.654,
+    "utHours": 17.535,
+    "julianDayLmt": 2246108.4166666665,
+    "julianDayUt": 2246108.230625,
+    "yearsFromJ2000": -562.4552207392201
+  },
+  "namedStars": [
+    {
+      "proper": "Arcturus",
+      "hip": 69673,
+      "raDegDate": 207.51133930419618,
+      "decDegDate": 22.186261170630882,
+      "azDeg": 266.19474237517807,
+      "altDeg": 40.724328524390415,
+      "polarDistanceDeg": 67.81373882936911,
+      "mag": -0.05,
+      "colorIndexBV": 1.239
+    },
+    {
+      "proper": "Vega",
+      "hip": 91262,
+      "raDegDate": 274.47842019771974,
+      "decDegDate": 38.36583581667201,
+      "azDeg": 93.84513922409322,
+      "altDeg": 80.42822147585561,
+      "polarDistanceDeg": 51.63416418332799,
+      "mag": 0.03,
+      "colorIndexBV": -0.001
+    },
+    {
+      "proper": "Spica",
+      "hip": 65474,
+      "raDegDate": 193.9475828440157,
+      "decDegDate": -8.170164416017402,
+      "azDeg": 249.55869441920527,
+      "altDeg": 11.006044384181864,
+      "polarDistanceDeg": 98.1701644160174,
+      "mag": 0.98,
+      "colorIndexBV": -0.235
+    },
+    {
+      "proper": "Antares",
+      "hip": 80763,
+      "raDegDate": 238.81182872743747,
+      "decDegDate": -25.009432528521323,
+      "azDeg": 202.84516816829284,
+      "altDeg": 21.734506616585687,
+      "polarDistanceDeg": 115.00943252852133,
+      "mag": 1.06,
+      "colorIndexBV": 1.865
+    },
+    {
+      "proper": "Deneb",
+      "hip": 102098,
+      "raDegDate": 305.5744859782966,
+      "decDegDate": 43.352011939064866,
+      "azDeg": 69.058699533571,
+      "altDeg": 57.71820220553814,
+      "polarDistanceDeg": 46.647988060935134,
+      "mag": 1.25,
+      "colorIndexBV": 0.092
+    },
+    {
+      "proper": "Polaris",
+      "hip": 11767,
+      "raDegDate": 2.637053180945136,
+      "decDegDate": 86.23469686819273,
+      "azDeg": 4.759697796314262,
+      "altDeg": 38.87822345264803,
+      "polarDistanceDeg": 3.765303131807272,
+      "mag": 1.97,
+      "colorIndexBV": 0.636
+    },
+    {
+      "proper": "Rasalhague",
+      "hip": 86032,
+      "raDegDate": 257.2253905544282,
+      "decDegDate": 13.11384074176728,
+      "azDeg": 190.89051744237383,
+      "altDeg": 63.090928856361565,
+      "polarDistanceDeg": 76.88615925823272,
+      "mag": 2.08,
+      "colorIndexBV": 0.155
+    }
+  ],
+  "refraction": "none-geometric"
+}

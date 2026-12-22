@@ -1,0 +1,12 @@
+core.setObserverLocation(66.975, 39.654, 705, 0, "Samarkand", "Earth");
+core.setJDay(2451545.0);
+core.setTimeRate(0);
+core.wait(2);
+var info = core.getObjectInfo("Polaris");
+core.output("J2000wait JD=" + core.getJDay() + " dec=" + info.dec + " decJ2000=" + info.decJ2000 + " alt=" + info["altitude-geometric"] + " az=" + info["azimuth-geometric"] + " pd=" + info.pd);
+core.setJDay(2246108.230625);
+core.wait(2);
+info = core.getObjectInfo("Polaris");
+core.output("Y1437wait JD=" + core.getJDay() + " dec=" + info.dec + " alt=" + info["altitude-geometric"] + " az=" + info["azimuth-geometric"] + " pd=" + info.pd);
+info = core.getObjectInfo("Vega");
+core.output("Vega1437 alt=" + info["altitude-geometric"] + " az=" + info["azimuth-geometric"] + " dec=" + info.dec);

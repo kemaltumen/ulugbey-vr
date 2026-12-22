@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "errors": [],
+  "report": {
+    "path": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\public\\models\\m1\\a01.glb",
+    "bytes": 2337600,
+    "asset": {
+      "generator": "Khronos glTF Blender I/O v4.2.83",
+      "version": "2.0"
+    },
+    "meshes": 1,
+    "materials": 4,
+    "images": 12,
+    "textures": 12,
+    "hasBin": true,
+    "nodes": [
+      "A01_ObservationTerrace"
+    ],
+    "extensionsUsed": []
+  }
+}

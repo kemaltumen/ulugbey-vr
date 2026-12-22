@@ -1,9 +1,9 @@
 {
   "name": "ulugbey-vr",
-  "version": "0.0.1-m0.1",
+  "version": "0.0.1-m1",
   "private": true,
   "type": "module",
-  "description": "Uluğ Bey VR — Meta Quest immersive WebXR astronomy experience. M0.1 GitHub Pages review build.",
+  "description": "Uluğ Bey VR — Meta Quest immersive WebXR astronomy experience. M1 GitHub Pages review build.",
   "scripts": {
     "dev": "iwsdk dev restart --open --foreground",
     "dev:https": "iwsdk dev up --no-open --foreground --ai-mode collaborate",

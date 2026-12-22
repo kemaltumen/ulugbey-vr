@@ -1,0 +1,248 @@
+{
+  "before": {
+    "deviceName": "Meta Quest 3",
+    "isRuntimeInstalled": true,
+    "sessionActive": false,
+    "sessionOffered": true,
+    "sessionMode": null,
+    "enabledFeatures": [],
+    "visibilityState": "visible",
+    "runtimeKind": "emulated",
+    "browser": {
+      "lifecycle": {
+        "state": "running",
+        "policy": "eager",
+        "sessionId": "ada7f245-e582-4a07-aa3b-0afad7cf1367",
+        "browserEpoch": 1,
+        "revision": 25,
+        "stateEnteredAt": "2026-12-22T21:02:37.931Z",
+        "lastObservedAt": "2026-12-22T21:10:30.329Z",
+        "failures": 0,
+        "cleanupConfirmed": true,
+        "attemptLimit": 3,
+        "historyTruncated": false,
+        "retryEligible": false,
+        "nextAction": "Use runtime_list_targets to inspect endpoint readiness.",
+        "history": [
+          {
+            "revision": 1,
+            "state": "launching",
+            "at": "2026-12-22T21:02:34.050Z",
+            "reason": "launch"
+          },
+          {
+            "revision": 2,
+            "state": "launching",
+            "at": "2026-12-22T21:02:34.054Z",
+            "reason": "prepared"
+          },
+          {
+            "revision": 3,
+            "state": "running",
+            "at": "2026-12-22T21:02:37.931Z",
+            "reason": "running"
+          }
+        ],
+        "attemptId": "bfd58260-6efb-4dd9-8fc5-4d443631020f"
+      },
+      "status": "connected",
+      "clients": [
+        {
+          "commandReady": true,
+          "sessionId": "ada7f245-e582-4a07-aa3b-0afad7cf1367",
+          "browserEpoch": 1,
+          "deviceClass": "managed",
+          "pageId": "tab-mxz6xd21-e109gv",
+          "role": "app",
+          "tabGeneration": 7
+        },
+        {
+          "commandReady": true,
+          "sessionId": "ada7f245-e582-4a07-aa3b-0afad7cf1367",
+          "browserEpoch": 1,
+          "deviceClass": "managed",
+          "pageId": "tab-mxz6x1vg-s9b5dm",
+          "role": "editor",
+          "sceneSessionId": "scene-867kjnw2g2v",
+          "tabGeneration": 1
+        }
+      ],
+      "lastBridgeConnectedAt": "2026-12-22T21:10:30.192Z",
+      "lastCommandReadyAt": "2026-12-22T21:10:30.329Z",
+      "connected": true,
+      "commandReady": true,
+      "connectedClientCount": 2,
+      "lastTransitionAt": "2026-12-22T21:02:37.931Z",
+      "audioMuted": false,
+      "renderMode": "on-demand"
+    },
+    "browserConnected": true,
+    "browserCommandReady": true
+  },
+  "during": {
+    "deviceName": "Meta Quest 3",
+    "isRuntimeInstalled": true,
+    "sessionActive": true,
+    "sessionOffered": false,
+    "sessionMode": "immersive-vr",
+    "enabledFeatures": [
+      "local-floor",
+      "bounded-floor",
+      "hand-tracking",
+      "viewer",
+      "local"
+    ],
+    "visibilityState": "visible",
+    "runtimeKind": "emulated",
+    "browser": {
+      "lifecycle": {
+        "state": "running",
+        "policy": "eager",
+        "sessionId": "ada7f245-e582-4a07-aa3b-0afad7cf1367",
+        "browserEpoch": 1,
+        "revision": 25,
+        "stateEnteredAt": "2026-12-22T21:02:37.931Z",
+        "lastObservedAt": "2026-12-22T21:10:30.329Z",
+        "failures": 0,
+        "cleanupConfirmed": true,
+        "attemptLimit": 3,
+        "historyTruncated": false,
+        "retryEligible": false,
+        "nextAction": "Use runtime_list_targets to inspect endpoint readiness.",
+        "history": [
+          {
+            "revision": 1,
+            "state": "launching",
+            "at": "2026-12-22T21:02:34.050Z",
+            "reason": "launch"
+          },
+          {
+            "revision": 2,
+            "state": "launching",
+            "at": "2026-12-22T21:02:34.054Z",
+            "reason": "prepared"
+          },
+          {
+            "revision": 3,
+            "state": "running",
+            "at": "2026-12-22T21:02:37.931Z",
+            "reason": "running"
+          }
+        ],
+        "attemptId": "bfd58260-6efb-4dd9-8fc5-4d443631020f"
+      },
+      "status": "connected",
+      "clients": [
+        {
+          "commandReady": true,
+          "sessionId": "ada7f245-e582-4a07-aa3b-0afad7cf1367",
+          "browserEpoch": 1,
+          "deviceClass": "managed",
+          "pageId": "tab-mxz6xd21-e109gv",
+          "role": "app",
+          "tabGeneration": 7
+        },
+        {
+          "commandReady": true,
+          "sessionId": "ada7f245-e582-4a07-aa3b-0afad7cf1367",
+          "browserEpoch": 1,
+          "deviceClass": "managed",
+          "pageId": "tab-mxz6x1vg-s9b5dm",
+          "role": "editor",
+          "sceneSessionId": "scene-867kjnw2g2v",
+          "tabGeneration": 1
+        }
+      ],
+      "lastBridgeConnectedAt": "2026-12-22T21:10:30.192Z",
+      "lastCommandReadyAt": "2026-12-22T21:10:30.329Z",
+      "connected": true,
+      "commandReady": true,
+      "connectedClientCount": 2,
+      "lastTransitionAt": "2026-12-22T21:02:37.931Z",
+      "audioMuted": false,
+      "renderMode": "on-demand"
+    },
+    "browserConnected": true,
+    "browserCommandReady": true
+  },
+  "after": {
+    "deviceName": "Meta Quest 3",
+    "isRuntimeInstalled": true,
+    "sessionActive": false,
+    "sessionOffered": true,
+    "sessionMode": null,
+    "enabledFeatures": [],
+    "visibilityState": "visible",
+    "runtimeKind": "emulated",
+    "browser": {
+      "lifecycle": {
+        "state": "running",
+        "policy": "eager",
+        "sessionId": "ada7f245-e582-4a07-aa3b-0afad7cf1367",
+        "browserEpoch": 1,
+        "revision": 25,
+        "stateEnteredAt": "2026-12-22T21:02:37.931Z",
+        "lastObservedAt": "2026-12-22T21:10:30.329Z",
+        "failures": 0,
+        "cleanupConfirmed": true,
+        "attemptLimit": 3,
+        "historyTruncated": false,
+        "retryEligible": false,
+        "nextAction": "Use runtime_list_targets to inspect endpoint readiness.",
+        "history": [
+          {
+            "revision": 1,
+            "state": "launching",
+            "at": "2026-12-22T21:02:34.050Z",
+            "reason": "launch"
+          },
+          {
+            "revision": 2,
+            "state": "launching",
+            "at": "2026-12-22T21:02:34.054Z",
+            "reason": "prepared"
+          },
+          {
+            "revision": 3,
+            "state": "running",
+            "at": "2026-12-22T21:02:37.931Z",
+            "reason": "running"
+          }
+        ],
+        "attemptId": "bfd58260-6efb-4dd9-8fc5-4d443631020f"
+      },
+      "status": "connected",
+      "clients": [
+        {
+          "commandReady": true,
+          "sessionId": "ada7f245-e582-4a07-aa3b-0afad7cf1367",
+          "browserEpoch": 1,
+          "deviceClass": "managed",
+          "pageId": "tab-mxz6xd21-e109gv",
+          "role": "app",
+          "tabGeneration": 7
+        },
+        {
+          "commandReady": true,
+          "sessionId": "ada7f245-e582-4a07-aa3b-0afad7cf1367",
+          "browserEpoch": 1,
+          "deviceClass": "managed",
+          "pageId": "tab-mxz6x1vg-s9b5dm",
+          "role": "editor",
+          "sceneSessionId": "scene-867kjnw2g2v",
+          "tabGeneration": 1
+        }
+      ],
+      "lastBridgeConnectedAt": "2026-12-22T21:10:30.192Z",
+      "lastCommandReadyAt": "2026-12-22T21:10:30.329Z",
+      "connected": true,
+      "commandReady": true,
+      "connectedClientCount": 2,
+      "lastTransitionAt": "2026-12-22T21:02:37.931Z",
+      "audioMuted": false,
+      "renderMode": "on-demand"
+    },
+    "browserConnected": true,
+    "browserCommandReady": true
+  }
+}

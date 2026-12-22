@@ -30,6 +30,186 @@
       "license": "Apache-2.0",
       "provenance": "Vendored from the installed super-three package for future KTX2 assets.",
       "notes": "Not used by the M0 diagnostic GLB. Included so later compressed textures do not depend on a CDN."
+    },
+    {
+      "id": "hyg_4_4_m1_subset",
+      "role": "scientific-catalog",
+      "productionReady": false,
+      "path": "public/data/m1_bright_stars.json",
+      "source": "HYG Database v4.4",
+      "license": "CC BY-SA 4.0",
+      "provenance": "Subset derived by tools/ingest_hyg.py from the HYG 4.4 catalog. Credit ESA Hipparcos and David Nash.",
+      "notes": "Production M1 sky data. Original reference-app tables are archived and unused."
+    },
+    {
+      "id": "polyhaven_marble_01",
+      "role": "pbr-texture",
+      "productionReady": false,
+      "path": "public/textures/m1/external/marble_01_Diffuse.jpg",
+      "source": "https://polyhaven.com/a/marble_01",
+      "license": "CC0-1.0",
+      "provenance": "Downloaded from Poly Haven on 2026-12-22.",
+      "notes": "Used as terrace paving. Visual acceptance remains with the user."
+    },
+    {
+      "id": "polyhaven_sandstone_blocks_05",
+      "role": "pbr-texture",
+      "productionReady": false,
+      "path": "public/textures/m1/external/sandstone_blocks_05_Diffuse.jpg",
+      "source": "https://polyhaven.com/a/sandstone_blocks_05",
+      "license": "CC0-1.0",
+      "provenance": "Downloaded from Poly Haven on 2026-12-22.",
+      "notes": "Used as weathered masonry for walls and arches."
+    },
+    {
+      "id": "polyhaven_wood_table_worn",
+      "role": "pbr-texture",
+      "productionReady": false,
+      "path": "public/textures/m1/external/wood_table_worn_Diffuse.jpg",
+      "source": "https://polyhaven.com/a/wood_table_worn",
+      "license": "CC0-1.0",
+      "provenance": "Downloaded from Poly Haven on 2026-12-22.",
+      "notes": "Used for doors and the astronomer worktable."
+    },
+    {
+      "id": "m1_project_pbr_maps",
+      "role": "pbr-texture",
+      "productionReady": false,
+      "path": "public/textures/m1/",
+      "source": "tools/blender/m1/make_textures.py",
+      "license": "original-project-generated",
+      "provenance": "Procedural limestone, marble, brick, wood, brass, ceramic, and parchment maps.",
+      "notes": "Interpretive materials. Ceramic pattern is original, not a tracing of a specific Samarkand panel."
+    },
+    {
+      "id": "noto_serif_regular",
+      "role": "ui-font",
+      "productionReady": false,
+      "path": "public/fonts/NotoSerif-Regular.ttf",
+      "source": "Noto Project",
+      "license": "OFL-1.1",
+      "provenance": "Local copy with public/fonts/OFL.txt.",
+      "notes": "Available for later UIKit wiring. Launch HTML uses system serif fallbacks that include Turkish glyphs."
+    },
+    {
+      "id": "m1_a01_terrace",
+      "role": "production-environment",
+      "productionReady": false,
+      "path": "public/models/m1/a01.glb",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "license": "original-project-generated",
+      "provenance": "Parametric Blender terrace with CC0 and project PBR maps.",
+      "notes": "Interpretive reconstruction. Not a surveyed observatory interior."
+    },
+    {
+      "id": "m1_a02_arches",
+      "role": "production-environment",
+      "productionReady": false,
+      "path": "public/models/m1/a02.glb",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "license": "original-project-generated",
+      "provenance": "Parametric pointed arches with ceramic inner rings.",
+      "notes": "Interpretive Timurid-inspired silhouette."
+    },
+    {
+      "id": "m1_a03_tiles",
+      "role": "production-environment",
+      "productionReady": false,
+      "path": "public/models/m1/a03.glb",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "license": "original-project-generated",
+      "provenance": "Parametric ceramic wall panels using project-generated maps.",
+      "notes": "Repeating interpretive pattern. Not a surveyed tile panel."
+    },
+    {
+      "id": "m1_a04_columns",
+      "role": "production-environment",
+      "productionReady": false,
+      "path": "public/models/m1/a04.glb",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "license": "original-project-generated",
+      "provenance": "Lathed stone columns with marble bases and capitals.",
+      "notes": "Simplified shafts. Premium carved capitals would need external production."
+    },
+    {
+      "id": "m1_a05_balustrade",
+      "role": "production-environment",
+      "productionReady": false,
+      "path": "public/models/m1/a05.glb",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "license": "original-project-generated",
+      "provenance": "Parametric stone balustrade.",
+      "notes": "Turned balusters are simplified."
+    },
+    {
+      "id": "m1_a06_doors",
+      "role": "production-environment",
+      "productionReady": false,
+      "path": "public/models/m1/a06.glb",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "license": "original-project-generated",
+      "provenance": "Parametric wooden doors with brass fittings.",
+      "notes": "Carving is simplified."
+    },
+    {
+      "id": "m1_a07_lanterns",
+      "role": "production-environment",
+      "productionReady": false,
+      "path": "public/models/m1/a07.glb",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "license": "original-project-generated",
+      "provenance": "Parametric brass lanterns.",
+      "notes": "Night lighting is interpretive. Isolated Blender preview is underexposed."
+    },
+    {
+      "id": "m1_a08_table",
+      "role": "production-prop",
+      "productionReady": false,
+      "path": "public/models/m1/a08.glb",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "license": "original-project-generated",
+      "provenance": "Parametric astronomer worktable.",
+      "notes": "Scholarly furnishing, not a surviving observatory table."
+    },
+    {
+      "id": "m1_a09_astrolabe",
+      "role": "hero-instrument",
+      "productionReady": false,
+      "path": "public/models/m1/a09.glb",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "license": "original-project-generated",
+      "provenance": "Parametric educational astrolabe.",
+      "notes": "Not claimed as a historically exact instrument."
+    },
+    {
+      "id": "m1_a10_manuscripts",
+      "role": "production-prop",
+      "productionReady": false,
+      "path": "public/models/m1/a10.glb",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "license": "original-project-generated",
+      "provenance": "Parametric manuscript volumes and a simplified quill.",
+      "notes": "Pages have ruled lines only. No historical calligraphy is claimed."
+    },
+    {
+      "id": "m1_a11_skyline",
+      "role": "production-environment",
+      "productionReady": false,
+      "path": "public/models/m1/a11.glb",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "license": "original-project-generated",
+      "provenance": "Interpretive distant domes and minarets.",
+      "notes": "Depth cue only. Not a surveyed Samarkand city model. Scene yaw places it beyond the open balustrade."
+    },
+    {
+      "id": "m1_lightmaps",
+      "role": "baked-ao",
+      "productionReady": false,
+      "path": "public/lightmaps/m1/",
+      "source": "tools/blender/m1/generate_m1_assets.py",
+      "license": "original-project-generated",
+      "provenance": "Blender clay AO bakes for A01-A08, A10, and A11.",
+      "notes": "Applied at runtime as aoMap on TEXCOORD_1."
     }
   ]
 }

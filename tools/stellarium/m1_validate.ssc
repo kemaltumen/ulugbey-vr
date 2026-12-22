@@ -1,0 +1,25 @@
+core.setObserverLocation(66.975, 39.654, 705, 0, "Samarkand", "Earth");
+core.setJDay(2246108.230625);
+core.setTimeRate(0);
+core.wait(2);
+var names = ["Polaris", "Vega", "Deneb", "Arcturus", "Rasalhague", "Antares", "Spica"];
+var lines = [];
+lines.push("JD=" + core.getJDay());
+lines.push("dateLocal=" + core.getDate("local"));
+lines.push("dateUtc=" + core.getDate("utc"));
+lines.push("stellarium=26.3");
+lines.push("refraction=report-both-apparent-and-geometric");
+for (var i = 0; i < names.length; i++) {
+    var info = core.getObjectInfo(names[i]);
+    lines.push(
+        names[i] +
+        " azG=" + info["azimuth-geometric"] +
+        " altG=" + info["altitude-geometric"] +
+        " azA=" + info.azimuth +
+        " altA=" + info.altitude +
+        " ra=" + info.ra +
+        " dec=" + info.dec +
+        " pd=" + info.pd
+    );
+}
+core.output(lines.join("\n"));

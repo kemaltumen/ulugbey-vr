@@ -1,0 +1,38 @@
+{
+  "milestone": "M1",
+  "productionReady": false,
+  "visualAcceptance": "NOT TESTED",
+  "glbTotalBytes": 13518748,
+  "triangleTotal": 51918,
+  "lightmaps": [
+    "public/lightmaps/m1/a01_ao.png",
+    "public/lightmaps/m1/a02_ao.png",
+    "public/lightmaps/m1/a03_ao.png",
+    "public/lightmaps/m1/a04_ao.png",
+    "public/lightmaps/m1/a05_ao.png",
+    "public/lightmaps/m1/a06_ao.png",
+    "public/lightmaps/m1/a07_ao.png",
+    "public/lightmaps/m1/a08_ao.png",
+    "public/lightmaps/m1/a10_ao.png",
+    "public/lightmaps/m1/a11_ao.png"
+  ],
+  "assets": [
+    {"id": "A01", "path": "public/models/m1/a01.glb", "bytes": 2337600, "triangles": 972, "license": "original-project-generated", "role": "terrace"},
+    {"id": "A02", "path": "public/models/m1/a02.glb", "bytes": 1975744, "triangles": 1368, "license": "original-project-generated", "role": "arches"},
+    {"id": "A03", "path": "public/models/m1/a03.glb", "bytes": 1228848, "triangles": 1188, "license": "original-project-generated", "role": "ceramic-panels"},
+    {"id": "A04", "path": "public/models/m1/a04.glb", "bytes": 468924, "triangles": 5440, "license": "original-project-generated", "role": "columns"},
+    {"id": "A05", "path": "public/models/m1/a05.glb", "bytes": 1101724, "triangles": 7036, "license": "original-project-generated", "role": "balustrade"},
+    {"id": "A06", "path": "public/models/m1/a06.glb", "bytes": 1547936, "triangles": 4120, "license": "original-project-generated", "role": "doors"},
+    {"id": "A07", "path": "public/models/m1/a07.glb", "bytes": 558384, "triangles": 5780, "license": "original-project-generated", "role": "lanterns"},
+    {"id": "A08", "path": "public/models/m1/a08.glb", "bytes": 450524, "triangles": 648, "license": "original-project-generated", "role": "worktable"},
+    {"id": "A09", "path": "public/models/m1/a09.glb", "bytes": 618856, "triangles": 11572, "license": "original-project-generated", "role": "astrolabe"},
+    {"id": "A10", "path": "public/models/m1/a10.glb", "bytes": 565084, "triangles": 1550, "license": "original-project-generated", "role": "manuscripts"},
+    {"id": "A11", "path": "public/models/m1/a11.glb", "bytes": 2665124, "triangles": 12244, "license": "original-project-generated", "role": "skyline"}
+  ],
+  "external": [
+    {"id": "marble_01", "license": "CC0-1.0", "source": "https://polyhaven.com/a/marble_01"},
+    {"id": "sandstone_blocks_05", "license": "CC0-1.0", "source": "https://polyhaven.com/a/sandstone_blocks_05"},
+    {"id": "wood_table_worn", "license": "CC0-1.0", "source": "https://polyhaven.com/a/wood_table_worn"},
+    {"id": "HYG-4.4", "license": "CC BY-SA 4.0", "source": "https://codeberg.org/astronexus/hyg"}
+  ]
+}

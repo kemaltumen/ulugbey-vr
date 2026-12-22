@@ -5,6 +5,7 @@ import assets from './assets.js';
 import { formatBuildId } from './app/build-id.js';
 import { probeCapabilities } from './app/capabilities.js';
 import { configureLocalDecoders } from './app/decoders.js';
+import { enableReviewMode, isReviewMode } from './app/review-mode.js';
 import {
   bindXrButtons,
   setEnterEnabled,
@@ -13,7 +14,13 @@ import {
   setText,
 } from './app/status.js';
 import { buildM0ValidationScene } from './scenes/m0-validation-scene.js';
+import { prepareM1Runtime } from './scenes/m1-runtime-scene.js';
 import { DiagnosticSelectSystem } from './systems/diagnostic-select-system.js';
+import { M1AstrolabeSystem } from './systems/m1-astrolabe-system.js';
+import { M1ComfortSystem } from './systems/m1-comfort-system.js';
+import { M1SelectSystem } from './systems/m1-select-system.js';
+import { M1SkySystem } from './systems/m1-sky-system.js';
+import { M1UiSystem } from './systems/m1-ui-system.js';
 
 function container(): HTMLDivElement {
   const element = document.getElementById('scene-container');
@@ -23,13 +30,17 @@ function container(): HTMLDivElement {
   return element;
 }
 
+function isM0Diagnostic(): boolean {
+  return new URLSearchParams(window.location.search).has('m0');
+}
+
 async function boot(): Promise<void> {
   setText('status-build', formatBuildId());
   const capabilities = await probeCapabilities();
-  setText('status-secure', capabilities.secureContext ? 'evet' : 'hayır');
+  setText('status-secure', capabilities.secureContext ? 'evet' : 'hayir');
   setText(
     'status-webxr',
-    capabilities.immersiveVr ? 'destekleniyor' : 'yok / emülatör gerekli',
+    capabilities.immersiveVr ? 'destekleniyor' : 'yok / emulator gerekli',
   );
 
   if (!capabilities.webgl2) {
@@ -39,23 +50,52 @@ async function boot(): Promise<void> {
 
   const world = await World.create(container(), projectOptions);
   configureLocalDecoders(world, assets);
-  world.registerSystem(DiagnosticSelectSystem);
 
-  try {
-    await buildM0ValidationScene(world);
-    setText('status-glb', 'yüklendi');
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
-    setText('status-glb', 'başarısız');
-    setMessage(detail, 'error');
-    return;
+  if (isM0Diagnostic()) {
+    world.registerSystem(DiagnosticSelectSystem);
+    try {
+      await buildM0ValidationScene(world);
+      setText('status-glb', 'M0 tani GLB yuklendi');
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      setText('status-glb', 'basarisiz');
+      setMessage(detail, 'error');
+      return;
+    }
+  } else {
+    world.registerSystem(M1SkySystem);
+    world.registerSystem(M1AstrolabeSystem);
+    world.registerSystem(M1UiSystem);
+    world.registerSystem(M1SelectSystem);
+    world.registerSystem(M1ComfortSystem);
+    try {
+      await prepareM1Runtime(world);
+      setText('status-glb', 'M1 varliklari sahnede');
+      document.title = 'M1 hazir';
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      setText('status-glb', 'basarisiz');
+      setMessage(detail, 'error');
+      const heading = document.querySelector('h1');
+      if (heading != null) {
+        heading.textContent = detail;
+      }
+      return;
+    }
+    if (isReviewMode()) {
+      const launch = document.getElementById('launch-screen');
+      if (launch != null) {
+        launch.dataset.immersive = 'true';
+      }
+      enableReviewMode(world);
+    }
   }
 
   const canEnter = capabilities.secureContext && capabilities.immersiveVr;
   setEnterEnabled(canEnter);
   if (canEnter) {
     setMessage(
-      'Hazır. Enter XR ile immersive-vr oturumu açın. Kontrolcü ışını ile işaretçilere bakıp tetikleyin.',
+      'Hazir. Enter VR ile immersive-vr oturumu acin. Bu surum M1 inceleme yapisidir.',
       'ok',
     );
   } else {
@@ -68,7 +108,7 @@ async function boot(): Promise<void> {
         world.launchXR();
       } catch (error) {
         const detail = error instanceof Error ? error.message : String(error);
-        setMessage(`XR oturumu başlatılamadı: ${detail}`, 'error');
+        setMessage(`XR oturumu baslatilamadi: ${detail}`, 'error');
       }
     },
     () => {
@@ -79,7 +119,7 @@ async function boot(): Promise<void> {
   world.visibilityState.subscribe((state) => {
     const immersive = state !== VisibilityState.NonImmersive;
     setImmersiveUi(immersive);
-    setText('status-session', immersive ? `açık (${state})` : 'kapalı');
+    setText('status-session', immersive ? `acik (${state})` : 'kapali');
   });
 
   window.addEventListener('pagehide', () => {
@@ -91,5 +131,5 @@ async function boot(): Promise<void> {
 
 boot().catch((error: unknown) => {
   const detail = error instanceof Error ? error.message : String(error);
-  setMessage(`Başlatma hatası: ${detail}`, 'error');
+  setMessage(`Baslatma hatasi: ${detail}`, 'error');
 });

@@ -1,0 +1,24 @@
+{
+  "source": "Poly Haven",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "retrieved": "2026-12-22",
+  "assets": [
+    {
+      "id": "marble_01",
+      "use": "floor paving and marble accents",
+      "url": "https://polyhaven.com/a/marble_01"
+    },
+    {
+      "id": "sandstone_blocks_05",
+      "use": "weathered limestone/sandstone masonry",
+      "url": "https://polyhaven.com/a/sandstone_blocks_05"
+    },
+    {
+      "id": "wood_table_worn",
+      "use": "carved wood doors and astronomer table",
+      "url": "https://polyhaven.com/a/wood_table_worn"
+    }
+  ],
+  "notes": "metal_plate was downloaded during search and rejected because it reads as industrial diamond plate, not aged brass. Brass remains project-generated."
+}

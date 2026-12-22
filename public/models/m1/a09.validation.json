@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "errors": [],
+  "report": {
+    "path": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\public\\models\\m1\\a09.glb",
+    "bytes": 618856,
+    "asset": {
+      "generator": "Khronos glTF Blender I/O v4.2.83",
+      "version": "2.0"
+    },
+    "meshes": 9,
+    "materials": 1,
+    "images": 3,
+    "textures": 3,
+    "hasBin": true,
+    "nodes": [
+      "Alidade",
+      "Limb",
+      "LimbGraduations",
+      "Mater",
+      "Pivot",
+      "Plate",
+      "Rete",
+      "SuspensionRing",
+      "Throne"
+    ],
+    "extensionsUsed": []
+  }
+}

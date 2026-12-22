@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "errors": [],
+  "report": {
+    "path": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\public\\models\\m1\\a07.glb",
+    "bytes": 558384,
+    "asset": {
+      "generator": "Khronos glTF Blender I/O v4.2.83",
+      "version": "2.0"
+    },
+    "meshes": 1,
+    "materials": 2,
+    "images": 4,
+    "textures": 6,
+    "hasBin": true,
+    "nodes": [
+      "A07_BrassLanterns"
+    ],
+    "extensionsUsed": [
+      "KHR_materials_emissive_strength"
+    ]
+  }
+}

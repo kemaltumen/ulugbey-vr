@@ -9,7 +9,7 @@ import { iwsdkDev } from '@iwsdk/vite-plugin-dev';
 import { defineConfig } from 'vite';
 
 const pagesBase = process.env.GITHUB_PAGES_BASE;
-const milestone = process.env.ULUGBEY_MILESTONE ?? 'M0.1-dev';
+const milestone = process.env.ULUGBEY_MILESTONE ?? 'M1-dev';
 const commit = process.env.GITHUB_SHA ?? process.env.ULUGBEY_COMMIT ?? 'local';
 
 export default defineConfig({

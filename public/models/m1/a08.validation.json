@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "errors": [],
+  "report": {
+    "path": "C:\\Users\\Miray\\Documents\\UlugBeyVR\\public\\models\\m1\\a08.glb",
+    "bytes": 450524,
+    "asset": {
+      "generator": "Khronos glTF Blender I/O v4.2.83",
+      "version": "2.0"
+    },
+    "meshes": 1,
+    "materials": 1,
+    "images": 3,
+    "textures": 3,
+    "hasBin": true,
+    "nodes": [
+      "A08_Worktable"
+    ],
+    "extensionsUsed": []
+  }
+}

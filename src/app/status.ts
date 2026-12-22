@@ -28,7 +28,8 @@ export function setMessage(value: string, kind: StatusKind = 'info'): void {
 
 export function setImmersiveUi(immersive: boolean): void {
   const launch = requireElement('launch-screen');
-  launch.dataset.immersive = immersive ? 'true' : 'false';
+  const review = new URLSearchParams(window.location.search).has('review');
+  launch.dataset.immersive = immersive || review ? 'true' : 'false';
   const enter = requireButton('enter-xr');
   const exit = requireButton('exit-xr');
   enter.hidden = immersive;
