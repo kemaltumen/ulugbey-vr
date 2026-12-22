@@ -20,7 +20,7 @@ Physical Quest validation remains NOT TESTED. IWER cannot attach to the producti
 
 ## M1 — Premium vertical slice
 
-Status: review build in progress for user approval. Physical Quest validation and user visual acceptance remain NOT TESTED. M2 has not started.
+Status: review build deployed to GitHub Pages for user approval. Physical Quest validation and user visual acceptance remain NOT TESTED. M2 has not started.
 
 - Visually polished observation terrace
 - Scientifically grounded starfield

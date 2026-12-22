@@ -37,8 +37,8 @@ The original repository `https://github.com/sevinctumen-wq/ulugbey_gokyuzu` was 
 | Licensing | PASS | `assets/registry.json` records original, CC0, CC BY-SA 4.0, Apache-2.0, and OFL assets. |
 | Production build | PASS | `tsc`, lint, 14 tests, Pages-base Vite build succeeded locally. |
 | Automated tests | PASS | 14 tests passed, including M1 sky and GLB checks. |
-| Pages deploy | BLOCKED | Waiting for the M1 review tag push and GitHub Pages workflow. |
-| Remote asset loading | BLOCKED | Depends on the Pages deploy. |
+| Pages deploy | PASS | Tag `m1-review` was rejected by github-pages environment protection. Fast-forward of `main` to `925cf14` deployed successfully: https://github.com/kemaltumen/ulugbey-vr/actions/runs/51173259847 |
+| Remote asset loading | PASS | Live origin returned M1 GLBs, catalog, lightmap, scene JSON, UI, and Draco decoder. Launch UI: `M1 · 925cf14`, `M1 varliklari sahnede`. Review URL `?review=1` showed the terrace and camera 5 showed the astrolabe. `?m0=1` still reported `M0 tani GLB yuklendi`. |
 | Physical Quest launch | NOT TESTED | No headset session observed. |
 | Physical Quest stereo | NOT TESTED | No headset session observed. |
 | Physical Quest controllers | NOT TESTED | No headset session observed. |
