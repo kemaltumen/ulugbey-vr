@@ -1,0 +1,7 @@
+{
+  "from": { "x": -11, "y": 0.008365754969418049, "z": -4, "floorId": "roof", "observationPoint": "west" },
+  "requested": "terrace-center",
+  "observationPointAfter": "terrace-center",
+  "lastSafeAfter": { "x": -11, "y": 0.008365754969418049, "z": -4 },
+  "note": "Same-floor named teleport from west to terrace-center was requested. Comfort recorded lastPoint as terrace-center even though the player remained at west, so a retry of the same observation point did not run."
+}

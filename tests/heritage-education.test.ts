@@ -134,7 +134,9 @@ describe('heritage education package', () => {
         b.floorId === 'gallery' && b.x === 1 && b.z === 5,
     };
     const guard = new NavigationGuard(adapter, { x: 1, y: 0, z: 1, floorId: 'roof' });
-    expect(guard.move({ x: 2.5, y: 0, z: 1, floorId: 'roof' }).x).toBe(1);
+    const blocked = guard.move({ x: 2.5, y: 0, z: 1, floorId: 'roof' });
+    expect(blocked.x).toBeGreaterThanOrEqual(1);
+    expect(blocked.x).toBeLessThan(2);
     expect(guard.move({ x: 1, y: -10, z: 1, floorId: 'gallery' }).floorId).toBe('roof');
     expect(guard.recover({ x: 1, y: -1000, z: 1, floorId: 'roof' }).y).toBe(0);
     expect(guard.teleport({ x: 3.5, y: -10, z: 3.5, floorId: 'gallery' }).floorId).toBe('roof');

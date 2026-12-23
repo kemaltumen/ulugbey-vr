@@ -1,0 +1,50 @@
+{
+  "session": "IWER Meta Quest 3 emulated immersive-vr",
+  "build": "a124820 with temporary nav-trace only",
+  "axisMapping": {
+    "cliThumbstick": "index 0 = X, index 1 = Y",
+    "webxrGamepadAxes": "index 2 = X, index 3 = Y; indices 0 and 1 were null",
+    "leftYNegative": "forward along current facing",
+    "leftYPositive": "back",
+    "terraceYaw180LeftXPositive": "world -X",
+    "terraceYaw180LeftXNegative": "world +X"
+  },
+  "openField": {
+    "forward2sAppliedDeltaM": { "z": 5.833 },
+    "freeAcceptedSpeedMps": { "p50": 2.7379, "p95": 3.6259 },
+    "configuredSlidingSpeed": "unset; installed IWSDK default 5 m/s"
+  },
+  "fullLockReproduced": true,
+  "lockCause": "LocomotionSystem grounded the rig onto authored nav triangles whose Y left the NavigationGuard floor band. poseIsSafe requires abs(y - floorY) <= 0.45. After Y crossed that band, every candidate including reverse, strafe, and diagonal was rejected because the old guard required the entire candidate pose to be safe. The stick still produced candidate XZ motion; acceptedM stayed 0; setPlayerPosition restored the last in-band pose; the locomotor immediately proposed another out-of-band Y.",
+  "examples": [
+    {
+      "id": "terrace-south-edge",
+      "trace": "reports/nav/baseline/wall-forward-hold-reverse.json",
+      "lockPose": { "x": 11, "y": -0.4448, "z": 18.125 },
+      "reverseAccepted": false
+    },
+    {
+      "id": "study-table",
+      "trace": "reports/nav/baseline/study-table.json",
+      "lockPose": { "x": 12, "y": -10.449, "z": 4.905 },
+      "reverseAccepted": false
+    },
+    {
+      "id": "meridian",
+      "trace": "reports/nav/baseline/meridian.json",
+      "lockPose": { "x": 4.503, "y": -20.449, "z": 3.3 },
+      "reverseAccepted": false
+    }
+  ],
+  "partialWallLock": {
+    "id": "interior-west",
+    "trace": "reports/nav/baseline/interior-west-wall.json",
+    "note": "Capsule/wall rejection at y=-0.039 blocked further -X motion, but reverse later succeeded once Y returned inside the floor band. This is distinct from the four-direction Y-band lock."
+  },
+  "teleport": {
+    "sameFloorWestToTerrace": "FAIL on baseline: player remained at west while observationPoint became terrace-center",
+    "crossFloorNamedPoints": "PASS for entrance, table, meridian"
+  },
+  "hmdVsRig": "Headset +0.35 m XR X moved head world X by -0.35 m while rig stayed put.",
+  "sdkWriters": "LocomotionEnvironment is registered on heritage-nav-roof and heritage-nav-galleries only. Walls are custom guard geometry. useWorker default true. setPlayerPosition copies player.position and calls locomotor.teleport when initialized."
+}

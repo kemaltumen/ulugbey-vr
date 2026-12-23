@@ -153,6 +153,34 @@ function capsuleHitsWalls(world: CollisionWorld, p: FootPose): boolean {
   return false;
 }
 
+/** Contact normal near the last validated capsule; never changes capsule radius. */
+export function wallSlideNormal(world: CollisionWorld, from: FootPose, to: FootPose): { x: number; z: number } | null {
+  const limit = CAPSULE_RADIUS_M + Math.min(0.3, Math.hypot(to.x - from.x, to.z - from.z)) + 0.03;
+  let best = limit * limit;
+  let normal: { x: number; z: number } | null = null;
+  for (const height of [0.35, 0.9, 1.45]) {
+    const py = from.y + height;
+    for (const tri of world.walls) {
+      if (py < Math.min(tri.ay, tri.by, tri.cy) - limit || py > Math.max(tri.ay, tri.by, tri.cy) + limit) continue;
+      if (from.x < Math.min(tri.ax, tri.bx, tri.cx) - limit || from.x > Math.max(tri.ax, tri.bx, tri.cx) + limit ||
+          from.z < Math.min(tri.az, tri.bz, tri.cz) - limit || from.z > Math.max(tri.az, tri.bz, tri.cz) + limit) continue;
+      const [cx, cy, cz] = closestPointOnTriangle(from.x, py, from.z, tri);
+      const dx = from.x - cx;
+      const dy = py - cy;
+      const dz = from.z - cz;
+      const distance = dx * dx + dy * dy + dz * dz;
+      const horizontal = Math.hypot(dx, dz);
+      if (distance >= best || horizontal < 1e-6) continue;
+      const nx = dx / horizontal;
+      const nz = dz / horizontal;
+      if ((to.x - from.x) * nx + (to.z - from.z) * nz >= 0) continue;
+      best = distance;
+      normal = { x: nx, z: nz };
+    }
+  }
+  return normal;
+}
+
 export function poseIsSafe(world: CollisionWorld, p: FootPose): boolean {
   if (!finitePose(p) || world.floors.length === 0) return false;
   const expected = expectedFloorY(p.floorId);
@@ -192,8 +220,8 @@ export function isTeleportTarget(p: FootPose): boolean {
 
 export function transitionIsSafe(world: CollisionWorld, from: FootPose, to: FootPose): boolean {
   if (!poseIsSafe(world, to)) return false;
-  if (from.floorId === to.floorId) return sweepIsSafe(world, from, to);
-  return isTeleportTarget(to);
+  if (isTeleportTarget(to)) return true; // explicit named safe destination, even across a same-floor wall
+  return from.floorId === to.floorId && sweepIsSafe(world, from, to);
 }
 
 export function headNearWall(world: CollisionWorld, x: number, y: number, z: number): boolean {

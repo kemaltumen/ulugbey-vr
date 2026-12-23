@@ -6,6 +6,7 @@ import {
   poseIsSafe,
   sweepIsSafe,
   transitionIsSafe,
+  wallSlideNormal,
   type CollisionWorld,
   type Triangle,
 } from './observatory-collision.js';
@@ -121,6 +122,10 @@ export class ObservatoryPhysics implements PhysicsAdapter {
 
   public sweep(from: FootPose, to: FootPose): boolean {
     return this.ready && sweepIsSafe(this.worldData, from, to);
+  }
+
+  public slideNormal(from: FootPose, to: FootPose): { x: number; z: number } | null {
+    return this.ready ? wallSlideNormal(this.worldData, from, to) : null;
   }
 
   public transition(from: FootPose, to: FootPose): boolean {

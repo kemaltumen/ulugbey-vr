@@ -5,8 +5,9 @@ import { M1SafetySystem } from './m1-safety-system.js';
 export { OBSERVATION_POINTS, type ObservationPointId };
 export class M1ComfortSystem extends createSystem({state:{required:[M1ExperienceState]}}){
   private lastPoint='';
+  private failedPoint='';
   private readonly target=new Vector3();
-  public teleportToPoint(world:World,id:ObservationPointId, options?: { rotateRig?: boolean }):void {
+  public teleportToPoint(world:World,id:ObservationPointId, options?: { rotateRig?: boolean }):boolean {
     const p=OBSERVATION_POINTS[id];
     const rotateRig = options?.rotateRig !== false;
     const safety = world.getSystem(M1SafetySystem);
@@ -18,6 +19,7 @@ export class M1ComfortSystem extends createSystem({state:{required:[M1Experience
         if(locomotion)locomotion.setPlayerPosition(this.target);else world.player.position.copy(this.target);
       }
     }
+    if (!accepted && safety?.physicsAdapter().isReady() === true) return false;
     if (rotateRig) {
       world.player.rotation.set(0,p.yaw,0);
       // In XR headset pose is controlled by the headset, never by camera forcing.
@@ -28,13 +30,21 @@ export class M1ComfortSystem extends createSystem({state:{required:[M1Experience
       panel.position.set(p.panel[0], p.panel[1], p.panel[2]);
       panel.rotation.set(0,p.panelYaw*Math.PI/180,0);
     }
+    return accepted || safety?.physicsAdapter().isReady() !== true;
   }
   public override update():void {
     const state=this.queries.state.entities.values().next().value;
     const p=state?.getValue(M1ExperienceState,'observationPoint')??'';
-    if(p.length===0||p===this.lastPoint||!(p in OBSERVATION_POINTS))return;
+    if(p.length===0||!(p in OBSERVATION_POINTS))return;
+    if(p!==this.failedPoint)this.failedPoint='';
+    if(p===this.lastPoint||p===this.failedPoint)return;
     const tour = state?.getValue(M1ExperienceState,'experienceMode')==='tour';
-    this.teleportToPoint(this.world,p as ObservationPointId, { rotateRig: !tour });
-    this.lastPoint=p;
+    const accepted=this.teleportToPoint(this.world,p as ObservationPointId, { rotateRig: !tour });
+    if(accepted){
+      this.lastPoint=p;
+      this.failedPoint='';
+    }else{
+      this.failedPoint=p;
+    }
   }
 }

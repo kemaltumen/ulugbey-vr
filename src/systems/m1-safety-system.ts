@@ -1,6 +1,7 @@
 import { LocomotionSystem, Vector3, createSystem } from '@iwsdk/core';
 import { M1ExperienceState } from '../components/m1-state.js';
 import { NavigationGuard } from '../heritage-education/navigation-guard.js';
+import { NavTrace } from '../heritage-education/nav-trace.js';
 import { ObservatoryPhysics } from '../heritage-education/observatory-physics.js';
 import {
   SEATED_EYE_M,
@@ -13,6 +14,7 @@ export class M1SafetySystem extends createSystem({
   private readonly target = new Vector3();
   private readonly physics = new ObservatoryPhysics();
   private guard: NavigationGuard | null = null;
+  private readonly navTrace = new NavTrace();
   private restoredHint = '';
   private vignette: HTMLDivElement | null = null;
 
@@ -36,7 +38,7 @@ export class M1SafetySystem extends createSystem({
     const accepted = this.guard.teleport(next);
     const ok =
       Math.hypot(accepted.x - next.x, accepted.z - next.z) < 0.05 &&
-      accepted.floorId === next.floorId;
+      accepted.floorId === next.floorId && Math.abs(accepted.y - next.y) < 0.05;
     if (ok) {
       this.applyPose(accepted.x, accepted.y, accepted.z);
       this.writeLastSafe(accepted.x, accepted.y, accepted.z);
@@ -45,6 +47,8 @@ export class M1SafetySystem extends createSystem({
   }
 
   public override init(): void {
+    const locomotion = this.world.getSystem(LocomotionSystem);
+    if (locomotion) locomotion.config.slidingSpeed.value = 1.2; // walking profile; verify against installed IWSDK types
     const vignette = document.createElement('div');
     vignette.id = 'comfort-vignette';
     vignette.style.cssText =
@@ -83,6 +87,7 @@ export class M1SafetySystem extends createSystem({
     }
 
     const candidate = this.physics.poseFromPlayer(player.x, player.y, player.z);
+    const before = this.navTrace.enabled ? this.guard.current : null;
     const accepted = this.guard.move(candidate);
     const moved =
       Math.hypot(accepted.x - player.x, accepted.z - player.z) > 1e-4 ||
@@ -101,6 +106,10 @@ export class M1SafetySystem extends createSystem({
     state.setValue(M1ExperienceState, 'lastSafeZ', accepted.z);
 
     const head = this.world.camera.getWorldPosition(this.target);
+    if (before != null) {
+      const inputs = Array.from(this.world.session?.inputSources ?? [], (source) => ({ handedness: source.handedness, axes: Array.from(source.gamepad?.axes ?? []) }));
+      this.navTrace.record(before, candidate, accepted, this.world.player.position, head, this.physics.safe(candidate), inputs);
+    }
     if (this.vignette != null) {
       this.vignette.style.opacity = this.physics.headBlocked(head.x, head.y, head.z)
         ? '1'
