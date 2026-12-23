@@ -22,10 +22,18 @@
     "render": {
       "fov": 70,
       "near": 0.05,
-      "far": 220,
+      "far": 2500,
       "camera": {
-        "position": [0, 1.6, 0.4],
-        "lookAt": [0, 1.4, 4]
+        "position": [
+          11,
+          1.6,
+          4
+        ],
+        "lookAt": [
+          11,
+          1.4,
+          30
+        ]
       }
     },
     "features": {

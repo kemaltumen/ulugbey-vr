@@ -1,0 +1,114 @@
+[
+  {
+    "id": "1",
+    "name": "Rasathane dis gorunus",
+    "position": [
+      78,
+      26,
+      -83
+    ],
+    "target": [
+      0,
+      -11,
+      0
+    ]
+  },
+  {
+    "id": "2",
+    "name": "Acik gozlem catisi",
+    "position": [
+      11,
+      1.66,
+      -10
+    ],
+    "target": [
+      -7,
+      1.2,
+      42
+    ]
+  },
+  {
+    "id": "3",
+    "name": "Meridyen yayi",
+    "position": [
+      2.9,
+      -31.7,
+      -11
+    ],
+    "target": [
+      0,
+      -16.5,
+      12
+    ]
+  },
+  {
+    "id": "4",
+    "name": "Calisma galerisi",
+    "position": [
+      10.4,
+      -8.35,
+      7
+    ],
+    "target": [
+      12,
+      -9.15,
+      4.8
+    ]
+  },
+  {
+    "id": "5",
+    "name": "Usturlab",
+    "position": [
+      12,
+      -8.65,
+      5.77
+    ],
+    "target": [
+      12,
+      -9.14,
+      5
+    ]
+  },
+  {
+    "id": "6",
+    "name": "Kent panoramasi",
+    "position": [
+      -12,
+      1.7,
+      15
+    ],
+    "target": [
+      -276,
+      -43,
+      268
+    ]
+  },
+  {
+    "id": "7",
+    "name": "Gokyuzu",
+    "position": [
+      11,
+      1.66,
+      4
+    ],
+    "target": [
+      11,
+      17,
+      28
+    ]
+  },
+  {
+    "id": "8",
+    "name": "Bilim paneli",
+    "position": [
+      12,
+      1.5,
+      4.2
+    ],
+    "target": [
+      13,
+      1.15,
+      5.75
+    ]
+  }
+]

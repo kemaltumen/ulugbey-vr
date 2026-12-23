@@ -6,4 +6,5 @@ export const M1ExperienceState = createComponent('M1ExperienceState', {
   astrolabeResetToken: { type: Types.Int32, default: 0 },
   observationPoint: { type: Types.String, default: 'terrace-center' },
   reviewMode: { type: Types.Boolean, default: false },
+  skyOnly: { type: Types.Boolean, default: false },
 });

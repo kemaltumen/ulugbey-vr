@@ -1,0 +1,22 @@
+Approved A09 SHA: baseline mismatch; dry-run only
+WRITE src/assets.ts
+WRITE src/scenes/m1-runtime-scene.ts
+WRITE src/systems/m1-sky-system.ts
+WRITE src/systems/m1-select-system.ts
+WRITE src/systems/m1-comfort-system.ts
+WRITE src/systems/m1-ui-system.ts
+WRITE src/systems/heritage-layout.ts
+WRITE src/app/review-mode.ts
+WRITE public/ui/m1-observe.uikitml
+WRITE public/ui/m1-launch.uikitml
+WRITE src/science/epoch-comparison.ts
+WRITE src/science/meridian-instrument.ts
+WRITE src/science/zij-comparison.ts
+WRITE tests/epoch-comparison.test.ts
+WRITE tests/meridian-instrument.test.ts
+WRITE public/scenes/m1-terrace.iwsdk.scene.json
+WRITE iwsdk.config.json
+WRITE src/index.ts
+WRITE .github/workflows/pages.yml
+WRITE tests/heritage-assets.test.ts
+Dry-run completed; no project files changed.

@@ -1,46 +1,28 @@
 import { LocomotionSystem, Vector3, createSystem, type World } from '@iwsdk/core';
 import { M1ExperienceState } from '../components/m1-state.js';
-
-export const OBSERVATION_POINTS = {
-  'terrace-center': { position: [0, 0, 0.4] as const, yaw: Math.PI },
-  entrance: { position: [0, 0, -2.4] as const, yaw: Math.PI },
-  observe: { position: [0, 0, 2.6] as const, yaw: Math.PI },
-  table: { position: [-1.15, 0, 0.85] as const, yaw: Math.PI / 4 },
-} as const;
-
-export type ObservationPointId = keyof typeof OBSERVATION_POINTS;
-
-export class M1ComfortSystem extends createSystem({
-  state: { required: [M1ExperienceState] },
-}) {
-  private lastPoint = '';
-  private readonly teleportTarget = new Vector3();
-
-  public teleportToPoint(world: World, id: ObservationPointId): void {
-    const point = OBSERVATION_POINTS[id];
-    this.teleportTarget.set(point.position[0], point.position[1], point.position[2]);
-    const locomotion = world.getSystem(LocomotionSystem);
-    if (locomotion != null) {
-      locomotion.setPlayerPosition(this.teleportTarget);
-    } else {
-      world.player.position.copy(this.teleportTarget);
+import { OBSERVATION_POINTS, type ObservationPointId } from './heritage-layout.js';
+export { OBSERVATION_POINTS, type ObservationPointId };
+export class M1ComfortSystem extends createSystem({state:{required:[M1ExperienceState]}}){
+  private lastPoint='';
+  private readonly target=new Vector3();
+  public teleportToPoint(world:World,id:ObservationPointId):void {
+    const p=OBSERVATION_POINTS[id];
+    this.target.set(p.position[0], p.position[1], p.position[2]);
+    const locomotion=world.getSystem(LocomotionSystem);
+    if(locomotion)locomotion.setPlayerPosition(this.target);else world.player.position.copy(this.target);
+    world.player.rotation.set(0,p.yaw,0);
+    // In XR headset pose is controlled by the headset, never by camera forcing.
+    if(!world.session)world.camera.rotation.set(0,p.yaw,0);
+    const panel=world.getSceneObject('ObservePanel');
+    if(panel){
+      panel.position.set(p.panel[0], p.panel[1], p.panel[2]);
+      panel.rotation.set(0,p.panelYaw*Math.PI/180,0);
     }
-    world.player.rotation.set(0, point.yaw, 0);
-    world.camera.rotation.set(0, point.yaw, 0);
   }
-
-  public override update(): void {
-    const entity = this.queries.state.entities.values().next().value;
-    if (entity == null) {
-      return;
-    }
-    const point = entity.getValue(M1ExperienceState, 'observationPoint') ?? '';
-    if (point.length === 0 || point === this.lastPoint) {
-      return;
-    }
-    if (point in OBSERVATION_POINTS) {
-      this.teleportToPoint(this.world, point as ObservationPointId);
-      this.lastPoint = point;
-    }
+  public override update():void {
+    const state=this.queries.state.entities.values().next().value;
+    const p=state?.getValue(M1ExperienceState,'observationPoint')??'';
+    if(p.length===0||p===this.lastPoint||!(p in OBSERVATION_POINTS))return;
+    this.teleportToPoint(this.world,p as ObservationPointId);this.lastPoint=p;
   }
 }

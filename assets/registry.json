@@ -93,13 +93,13 @@
     },
     {
       "id": "m1_a01_terrace",
-      "role": "production-environment",
+      "role": "rollback-archive",
       "productionReady": false,
       "path": "public/models/m1/a01.glb",
       "source": "tools/blender/m1/generate_m1_assets.py",
       "license": "original-project-generated",
       "provenance": "Parametric Blender terrace with CC0 and project PBR maps.",
-      "notes": "Interpretive reconstruction. Not a surveyed observatory interior."
+      "notes": "M1 representative terrace archive. Not loaded by the M1.2 heritage scene."
     },
     {
       "id": "m1_a02_arches",
@@ -210,7 +210,27 @@
       "source": "tools/blender/m1/generate_m1_assets.py",
       "license": "original-project-generated",
       "provenance": "Blender clay AO bakes for A01-A08, A10, and A11.",
-      "notes": "Applied at runtime as aoMap on TEXCOORD_1."
+      "notes": "M1 archive. Heritage scene uses embedded PBR and does not apply these maps."
+    },
+    {
+      "id": "heritage_observatory_pack",
+      "role": "production-environment",
+      "productionReady": false,
+      "path": "public/models/heritage/",
+      "source": "assets/source/heritage-vr-package/UlugBey_Heritage_VR/assets/",
+      "license": "original-project-generated",
+      "provenance": "Unmodified GLBs from UlugBey_Heritage_VR_Package.zip. Original meshes and embedded PBR. No third-party photographs.",
+      "notes": "Approximate source-based reconstruction, not a surveyed replica. Nav meshes are transparent walk surfaces. Visual acceptance remains with the user."
+    },
+    {
+      "id": "ulughbeg_zij_verbunt_van_gent_2012",
+      "role": "scientific-catalog",
+      "productionReady": false,
+      "path": "public/data/ulughbeg-zij.json",
+      "source": "VizieR J/A+A/544/A31/ulughbeg",
+      "license": "VizieR scientific use with citation; CDS DOI 10.26093/cds/vizier",
+      "provenance": "Imported from the verified VizieR TSV export of Verbunt and van Gent 2012, A&A 544 A31. 1018 published rows. HIP matches, identity flags, and Ptolemaios transfer flag preserved.",
+      "notes": "Not Ulugh Beg manuscript measurements re-derived by this project. Comparison uses published catalogue coordinates."
     }
   ]
 }

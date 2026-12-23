@@ -1,0 +1,50 @@
+{
+  "package": "UlugBey Heritage VR M1.2",
+  "root": "public/models/heritage",
+  "modelMap": {
+    "a01-terrace": "walkable_levels.glb",
+    "a02-arches": "observatory_cylinder.glb",
+    "heritage-interior": "interior_galleries.glb",
+    "heritage-meridian": "meridian_arc.glb",
+    "heritage-cart": "meridian_cart.glb",
+    "a08-table": "scholar_room.glb",
+    "heritage-roof-instruments": "roof_instruments.glb",
+    "heritage-terrain": "kuhak_terrain.glb",
+    "a11-skyline": "timurid_samarkand.glb",
+    "heritage-nav-roof": "nav_roof.glb",
+    "heritage-nav-galleries": "nav_galleries.glb"
+  },
+  "preserveA09": {
+    "id": "a09-astrolabe",
+    "path": "public/models/m1/a09.glb",
+    "sha256": "60464548decdef6c475de23528ef6a4becb6c9d0025b03d1f82b9a94a383aba4",
+    "bytes": 4672812,
+    "position": [
+      12,
+      -9.18,
+      5
+    ],
+    "rotationDeg": [
+      0,
+      0,
+      0
+    ]
+  },
+  "obsoleteIds": [
+    "a03-tiles",
+    "a04-columns",
+    "a05-balustrade",
+    "a06-doors",
+    "a07-lanterns",
+    "a10-manuscripts"
+  ],
+  "scale": 1,
+  "north": "-Z",
+  "roofY": 0,
+  "groundAtBuildingY": -30,
+  "cityGroundY": -55,
+  "cameraFar": 2500,
+  "science": "Existing m1-observation/m1-sky unchanged. Added epoch/meridian/Zij modules. No fabricated data.",
+  "galleryNotes": "No teleport on arc, cart, city or terrain. Conservative transparent nav meshes; verify SDK respects alpha-transparent raycast. Fixed destination buttons retained.",
+  "cityNote": "Visually compressed and interpretative city layout; no representation of later Sher-Dor/Tilla-Kari."
+}

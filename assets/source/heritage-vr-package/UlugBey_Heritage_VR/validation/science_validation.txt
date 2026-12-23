@@ -1,0 +1,28 @@
+Bugun: 2026-12-23, Semerkant 22:00 LMT [
+  [ 'Arcturus', '131.203' ],
+  [ 'Vega', '99.487' ],
+  [ 'Spica', '146.262' ],
+  [ 'Antares', '121.413' ],
+  [ 'Deneb', '88.527' ],
+  [ 'Polaris', '4.076' ],
+  [ 'Rasalhague', '143.054' ]
+]
+Ayni mevsimsel tarih: 2026-07-14, Semerkant 22:00 LMT [
+  [ 'Arcturus', '6.740' ],
+  [ 'Vega', '3.659' ],
+  [ 'Spica', '7.905' ],
+  [ 'Antares', '7.896' ],
+  [ 'Deneb', '3.907' ],
+  [ 'Polaris', '3.341' ],
+  [ 'Rasalhague', '6.346' ]
+]
+Ayni yildiz zamani: 2026-07-14 21:58 LMT [
+  [ 'Arcturus', '7.018' ],
+  [ 'Vega', '3.918' ],
+  [ 'Spica', '8.209' ],
+  [ 'Antares', '8.192' ],
+  [ 'Deneb', '4.113' ],
+  [ 'Polaris', '3.343' ],
+  [ 'Rasalhague', '6.670' ]
+]
+PASS: all 6318 historical positions unchanged, calendar + LMT + sidereal alignment, 7 reference stars in 3 modern modes, metric cart and transit, synthetic Zij calculation only.

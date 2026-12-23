@@ -1,14 +1,118 @@
 import { Vector3, type World } from '@iwsdk/core';
 
 export const REVIEW_PRESETS = [
-  { id: '1', name: 'Giris', position: [0, 1.7, -2.35], target: [0, 1.45, 8] },
-  { id: '2', name: 'Panorama', position: [4.6, 2.5, -2.8], target: [-0.4, 1.5, 1.6] },
-  { id: '3', name: 'Gozlem', position: [0, 1.65, 2.45], target: [0, 1.4, 14] },
-  { id: '4', name: 'Mimari', position: [0.0, 1.72, -1.35], target: [0.0, 2.4, -3.6] },
-  { id: '5', name: 'Usturlab', position: [-1.18, 1.26, 0.92], target: [-1.6, 0.86, 0.4] },
-  { id: '6', name: 'Masa', position: [-0.55, 1.38, 0.95], target: [-1.55, 0.82, 0.4] },
-  { id: '7', name: 'Gokyuzu', position: [0, 1.7, 2.55], target: [0, 9.5, 10] },
-  { id: '8', name: 'Arayuz', position: [1.15, 1.4, 0.85], target: [1.55, 1.35, 1.7] },
+  {
+    "id": "1",
+    "name": "Rasathane dis gorunus",
+    "position": [
+      78,
+      26,
+      -83
+    ],
+    "target": [
+      0,
+      -11,
+      0
+    ]
+  },
+  {
+    "id": "2",
+    "name": "Acik gozlem catisi",
+    "position": [
+      11,
+      1.66,
+      -10
+    ],
+    "target": [
+      -7,
+      1.2,
+      42
+    ]
+  },
+  {
+    "id": "3",
+    "name": "Meridyen yayi",
+    "position": [
+      2.9,
+      -31.7,
+      -11
+    ],
+    "target": [
+      0,
+      -16.5,
+      12
+    ]
+  },
+  {
+    "id": "4",
+    "name": "Calisma galerisi",
+    "position": [
+      10.4,
+      -8.35,
+      7
+    ],
+    "target": [
+      12,
+      -9.15,
+      4.8
+    ]
+  },
+  {
+    "id": "5",
+    "name": "Usturlab",
+    "position": [
+      12,
+      -8.65,
+      5.77
+    ],
+    "target": [
+      12,
+      -9.14,
+      5
+    ]
+  },
+  {
+    "id": "6",
+    "name": "Kent panoramasi",
+    "position": [
+      -12,
+      1.7,
+      15
+    ],
+    "target": [
+      -276,
+      -43,
+      268
+    ]
+  },
+  {
+    "id": "7",
+    "name": "Gokyuzu",
+    "position": [
+      11,
+      1.66,
+      4
+    ],
+    "target": [
+      11,
+      17,
+      28
+    ]
+  },
+  {
+    "id": "8",
+    "name": "Bilim paneli",
+    "position": [
+      12,
+      1.5,
+      4.2
+    ],
+    "target": [
+      13,
+      1.15,
+      5.75
+    ]
+  }
 ] as const;
 
 let activePreset = 0;
@@ -113,7 +217,7 @@ export function enableReviewMode(world: World): void {
       lookAt(world, preset.position, preset.target);
     }
     if (diagnostics) {
-      diag.textContent = `${rendererStats(world)}. Varliklar: A01-A11, HYG 4.4, yerel dekoderler.`;
+      diag.textContent = `${rendererStats(world)}. Heritage VR, HYG 4.4, yerel varliklar.`;
     }
     window.requestAnimationFrame(tick);
   };

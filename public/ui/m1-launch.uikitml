@@ -26,7 +26,7 @@
   }
 </style>
 <div class="panel" id="LaunchRoot">
-  <span class="eyebrow" id="LaunchEyebrow">M1 inceleme yapisi</span>
+  <span class="eyebrow" id="LaunchEyebrow">M1.2 Rasathane</span>
   <span class="title" id="LaunchTitle">Ulug Bey VR</span>
-  <span class="body" id="LaunchBody">Semerkant gozlem terasi. Yeniden kurulmus, yorumlayici tarihi cevre. Enter VR ile oturumu acin.</span>
+  <span class="body" id="LaunchBody">1437 Semerkant rasathanesi. Kaynaklara dayali yaklasik rekonstruksiyon; gozlem catisina hos geldiniz.</span>
 </div>

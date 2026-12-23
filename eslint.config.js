@@ -15,6 +15,7 @@ export default tseslint.config(
       '.cursor/**',
       'public/decoders/**',
       'tools/**/*.mjs',
+      'assets/source/**',
     ],
   },
   js.configs.recommended,

@@ -1,0 +1,28 @@
+roof east
+0 degrees; 71 of 72 clear; blocked [145]
+5 degrees; 72 of 72 clear; blocked []
+10 degrees; 72 of 72 clear; blocked []
+15 degrees; 72 of 72 clear; blocked []
+30 degrees; 72 of 72 clear; blocked []
+45 degrees; 72 of 72 clear; blocked []
+60 degrees; 72 of 72 clear; blocked []
+80 degrees; 72 of 72 clear; blocked []
+90 degrees; 72 of 72 clear; blocked []
+roof west
+0 degrees; 72 of 72 clear; blocked []
+5 degrees; 72 of 72 clear; blocked []
+10 degrees; 72 of 72 clear; blocked []
+15 degrees; 72 of 72 clear; blocked []
+30 degrees; 72 of 72 clear; blocked []
+45 degrees; 72 of 72 clear; blocked []
+60 degrees; 72 of 72 clear; blocked []
+80 degrees; 72 of 72 clear; blocked []
+90 degrees; 72 of 72 clear; blocked []
+roof floor ray True (11.0, -4.0, 0.0) WalkableFloors_floor
+study floor ray True (12.0, -6.65, -10.0) WalkableFloors_floor
+meridian floor ray True (5.35, -3.3, -20.0) WalkableFloors_floor
+entrance floor ray True (-10.0, -15.0, -30.0) WalkableFloors_floor
+Blender 4.3.2
+Read blend: "/mnt/data/UlugBey_Heritage_VR/source/UlugBey_Heritage_Master.blend"
+
+Blender quit

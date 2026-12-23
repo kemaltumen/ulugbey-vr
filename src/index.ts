@@ -70,8 +70,8 @@ async function boot(): Promise<void> {
     world.registerSystem(M1ComfortSystem);
     try {
       await prepareM1Runtime(world);
-      setText('status-glb', 'M1 varliklari sahnede');
-      document.title = 'M1 hazir';
+      setText('status-glb', 'M1.2 rasathane sahnede');
+      document.title = 'M1.2 hazir';
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
       setText('status-glb', 'basarisiz');
@@ -95,7 +95,9 @@ async function boot(): Promise<void> {
   setEnterEnabled(canEnter);
   if (canEnter) {
     setMessage(
-      'Hazir. Enter VR ile immersive-vr oturumu acin. Bu surum M1.1 inceleme yapisidir.',
+      isM0Diagnostic()
+        ? 'Hazir. Enter VR ile immersive-vr oturumu acin. Bu surum M0 tani sahnesidir.'
+        : 'Hazir. Enter VR ile immersive-vr oturumu acin. Bu surum M1.2 rasathane incelemesidir.',
       'ok',
     );
   } else {

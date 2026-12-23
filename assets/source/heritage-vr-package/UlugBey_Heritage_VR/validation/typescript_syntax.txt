@@ -1,0 +1,1 @@
+PASS: 11 TypeScript sources parsed and transpiled with Node stripTypeScriptTypes; no full IWSDK typecheck.

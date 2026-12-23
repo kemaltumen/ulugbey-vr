@@ -1,44 +1,27 @@
 <style>
-  .panel {
-    width: 78;
-    padding-top: 2.6;
-    padding-right: 2.8;
-    padding-bottom: 2.6;
-    padding-left: 2.8;
-    background-color: #091321ee;
-    border-color: #b58a49;
-    border-width: 0.3;
-    border-radius: 1.1;
-    flex-direction: column;
-    gap: 1.1;
-  }
-  .title {
-    font-size: 2.4;
-    color: #f3c889;
-  }
-  .body {
-    font-size: 1.7;
-    color: #c2a77d;
-  }
-  .btn {
-    height: 5.2;
-    background-color: #122033;
-    border-color: #b58a49;
-    border-width: 0.2;
-    border-radius: 0.6;
-    color: #f4efe4;
-    font-size: 1.7;
-  }
+.panel { width: 80; padding-top: 2.4; padding-right: 2.8; padding-bottom: 2.4; padding-left: 2.8; background-color: #081321ee; border-color: #b58a49; border-width: 0.3; border-radius: 1.1; flex-direction: column; gap: .65; }
+.title { font-size: 2.3; color: #f3c889; }
+.body { font-size: 1.6; color: #e0cfad; }
+.btn { height: 4.0; background-color: #172a3c; border-color: #b58a49; border-width: .17; border-radius: .48; color: #f4efe4; font-size: 1.7; }
+.row { flex-direction: row; gap: .70; }
+.half { width: 36; }
 </style>
 <div class="panel" id="ObserveRoot">
-  <span class="title" id="StarTitle">Yildiz secilmedi</span>
-  <span class="body" id="StarInfo">Kontrolcu isini ile bir yildiza bakip tetikleyin.</span>
-  <span class="body" id="AstrolabeHint">Usturlabi tutup cevirin. Bu egitsel bir yeniden kurulumdur.</span>
-  <button class="btn" id="Btn_ResetAstrolabe">Usturlabi sifirla</button>
-  <button class="btn" id="Btn_ResetView">Bakis noktasini sifirla</button>
-  <button class="btn" id="Btn_Entrance">Giris noktasina git</button>
-  <button class="btn" id="Btn_Table">Masa noktasina git</button>
-  <button class="btn" id="Btn_Observe">Gozlem noktasina don</button>
-  <button class="btn" id="Btn_Sources">Bilimsel kaynaklar</button>
-  <span class="body" id="SourceInfo">HYG 4.4, CC BY-SA 4.0. Takvim: Julyen. Saat: yerel ortalama zaman.</span>
+<span class="title" id="EpochLabel">5 Temmuz 1437 | 22:00 LMT</span>
+<div class="row"><button class="btn half" id="Btn_Historical">1437</button><button class="btn half" id="Btn_Today">Bugun 22:00</button></div>
+<div class="row"><button class="btn half" id="Btn_Compare">Karsilastir</button><button class="btn half" id="Btn_Seasonal">Ayni mevsim</button></div>
+<div class="row"><button class="btn half" id="Btn_Sidereal">Ayni yildiz zamani</button><button class="btn half" id="Btn_SkyOnly">Saf gokyuzu</button></div>
+<div class="row"><button class="btn half" id="Btn_Grid">Gok koordinatlari</button><button class="btn half" id="Btn_Constellations">Takim yildizlari</button></div>
+<span class="title" id="StarTitle">Yildiz secilmedi</span>
+<span class="body" id="StarInfo">Yildiza bakip kontrolcu tetigini kullanin.</span>
+<div class="row"><button class="btn half" id="Btn_Observe">Cati / gozlem</button><button class="btn half" id="Btn_West">Bati / sehir</button></div>
+<div class="row"><button class="btn half" id="Btn_Table">Calisma odasi</button><button class="btn half" id="Btn_Meridian">Meridyen aleti</button></div>
+<div class="row"><button class="btn half" id="Btn_Entrance">Alt galeri</button><button class="btn half" id="Btn_ResetAstrolabe">Usturlabi sifirla</button></div>
+<span class="body" id="MeridianInfo">Meridyen: 44.0 derece</span>
+<div class="row"><button class="btn half" id="Btn_CartDown">Alet -1 derece</button><button class="btn half" id="Btn_CartUp">Alet +1 derece</button></div>
+<button class="btn" id="Btn_Transit">Secili yildizin meridyen gecisi</button>
+<div class="row"><button class="btn half" id="Btn_ResetView">Gozleme don</button><button class="btn half" id="Btn_Sources">Kaynaklar</button></div>
+<button class="btn" id="Btn_Zij">Zic katalog olcumu / karsilastir</button>
+<span class="body" id="ZijInfo">Belgeli veri varsa gosterilir.</span>
+<span class="body" id="SourceInfo">HYG 4.4 | Geometrik gok | Tarihsel yorum</span>
 </div>

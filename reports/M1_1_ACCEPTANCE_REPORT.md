@@ -103,7 +103,7 @@ Original repository `https://github.com/sevinctumen-wq/ulugbey_gokyuzu` HEAD rem
 | Reset | PASS | Hand press restored identity rotations |
 | Before/after screenshots | PASS | `reports/m1.1/before` and `reports/m1.1/after` |
 | Automated tests and build | PASS | 14 tests; Pages-base production build |
-| Live review deploy | PASS | See live URL after Pages publish |
+| Live review deploy | PASS | https://kemaltumen.github.io/ulugbey-vr/ serves M1.1; live `a09.glb` is 4,672,812 bytes and matches the supplied SHA-256. Actions: https://github.com/kemaltumen/ulugbey-vr/actions/runs/51184768161 |
 | User visual acceptance | NOT TESTED | Requires user review |
 | Physical Quest launch/stereo/controllers/performance | NOT TESTED | No headset session observed |
 
