@@ -231,6 +231,16 @@
       "license": "VizieR scientific use with citation; CDS DOI 10.26093/cds/vizier",
       "provenance": "Imported from the verified VizieR TSV export of Verbunt and van Gent 2012, A&A 544 A31. 1018 published rows. HIP matches, identity flags, and Ptolemaios transfer flag preserved.",
       "notes": "Not Ulugh Beg manuscript measurements re-derived by this project. Comparison uses published catalogue coordinates."
+    },
+    {
+      "id": "nasa_svs_4851_milky_way_2020",
+      "role": "scientific-sky-texture",
+      "productionReady": false,
+      "path": "public/textures/sky/nasa_milkyway_2020_celestial_4k.jpg",
+      "source": "https://svs.gsfc.nasa.gov/4851 Deep Star Maps 2020, celestial Milky Way background without bright Hipparcos/Tycho stars",
+      "license": "NASA SVS media with required attribution; Gaia DR2 ESA/Gaia/DPAC; Wikimedia Commons 3840px rendition of the NASA celestial JPEG",
+      "provenance": "Downloaded 2026-12-23 from the Wikimedia Commons 3840x1920 derivative of NASA/GSFC SVS visualization 4851. SHA-256 6eb620fff7e4742323b5e291a45844cdaff131c7755b3c8a386574db3febb6dc. Credit: NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC.",
+      "notes": "Visual Milky Way only. Catalog star positions remain HYG/Zic calculations and are not warped to the texture. productionReady stays false until visual acceptance."
     }
   ]
 }

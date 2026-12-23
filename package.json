@@ -15,7 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "assets:diagnostic": "python tools/blender/run_pipeline.py",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/write-service-worker.mjs dist scripts/sw.js.template",
     "preview": "vite preview --host 0.0.0.0",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },

@@ -1,7 +1,11 @@
 import {
+  AdditiveBlending,
+  AssetManager,
   BufferAttribute,
   BufferGeometry,
+  CanvasTexture,
   Color,
+  DoubleSide,
   Group,
   LineBasicMaterial,
   LineSegments,
@@ -11,11 +15,29 @@ import {
   RayInteractable,
   ShaderMaterial,
   SphereGeometry,
+  Sprite,
+  SpriteMaterial,
+  SRGBColorSpace,
   Vector3,
   createSystem,
+  type Texture,
 } from '@iwsdk/core';
-import { bvToRgb, horizontalToDirection, type CatalogStar, type PropagatedStar } from '../science/m1-sky.js';
+import { bvToRgb, equatorialToHorizontal, horizontalToDirection, precessJ2000, type CatalogStar, type PropagatedStar } from '../science/m1-sky.js';
 import { compareStar, HISTORICAL_EPOCH, propagateAtEpoch, REFERENCE_HIPS, sameSiderealEpoch, seasonalEpoch, todayEpoch, type Epoch, type SkyEpochMode } from '../science/epoch-comparison.js';
+import { solarSystemDirections } from '../science/ephemeris.js';
+import { epochWithHourOffset, interpolateHistoricalToToday } from '../science/sky-clock.js';
+import { raDecFromNasaCelestialUv } from '../science/milky-way.js';
+import {
+  CARDINAL_MARKS,
+  eclipticGridPoints,
+  equatorialGridPoints,
+  horizonPoints,
+  lstDeg,
+  meridianPoints,
+} from '../science/sky-frames.js';
+import { historicalCataloguePosition, loadZij, type ZijRow } from '../science/zij-comparison.js';
+import { FEATURED_STARS } from '../science/featured-stars.js';
+import { M1_OBSERVATION } from '../science/m1-observation.js';
 import { PICK_RADIUS, SKY_RADIUS } from './heritage-layout.js';
 
 interface CatalogFile { stars: CatalogStar[] }
@@ -58,8 +80,22 @@ export class M1SkySystem extends createSystem({}) {
   public selectedId: number | null = null;
   public showGrid = false;
   public showConstellations = false;
+  public showHistoricalSky = true;
+  public showModernSky = false;
+  public showZijSky = false;
+  public showStarNames = true;
+  public showAtmosphere = true;
+  public showMilkyWay = true;
+  public lightPollution = 0.15;
+  public magnifyDifferences = false;
+  public hourOffset = 0;
+  public precessionT = 0;
   private epoch: Epoch = HISTORICAL_EPOCH;
   private modern: Epoch = todayEpoch();
+  private zij: ZijRow[] = [];
+  private readonly nightColor = new Color(0x091321);
+  private readonly hazeColor = new Color(0x1a2740);
+  private readonly skyScratch = new Color();
   private catalog: CatalogStar[] = [];
   private full = new Map<number,PropagatedStar>();
   private infoCache = new Map<number,string>();
@@ -67,6 +103,9 @@ export class M1SkySystem extends createSystem({}) {
   private root = new Group();
   private center = new Vector3();
   private starPoints: Points | null = null;
+  private modernPoints: Points | null = null;
+  private milkyWay: Mesh | null = null;
+  private milkyTexture: Texture | null = null;
   private grid: LineSegments | null = null;
   private constellations: LineSegments | null = null;
   private comparisonRoot = new Group();
@@ -96,6 +135,15 @@ export class M1SkySystem extends createSystem({}) {
       this.pickMeshes.set(s.id,m);
     }
     this.rebuild();
+    void this.loadMilkyWay();
+    void loadZij()
+      .then((rows) => {
+        this.zij = rows;
+        this.rebuild();
+      })
+      .catch(() => {
+        this.zij = [];
+      });
   }
   public get ready():boolean{return this.catalog.length>0;}
   public get epochLabel():string{
@@ -106,6 +154,36 @@ export class M1SkySystem extends createSystem({}) {
     this.mode=mode;
     this.modern=mode==='seasonal'?seasonalEpoch():mode==='sidereal'?sameSiderealEpoch():todayEpoch();
     this.epoch=mode==='today'?this.modern:HISTORICAL_EPOCH;
+    this.showHistoricalSky = mode!=='today';
+    this.showModernSky = mode==='today' || mode==='compare' || mode==='seasonal' || mode==='sidereal';
+    if(this.ready)this.rebuild();
+  }
+  public setHourOffset(hours:number):void{
+    this.hourOffset=hours;
+    if(this.ready)this.rebuild();
+  }
+  public activeEpoch():Epoch{
+    const base=this.precessionT>0&&this.precessionT<1
+      ? interpolateHistoricalToToday(this.precessionT)
+      : this.precessionT>=1
+        ? todayEpoch()
+        : this.epoch;
+    return epochWithHourOffset(base, this.hourOffset);
+  }
+  public refreshLayers():void{
+    if(this.ready)this.rebuild();
+  }
+  public catalogStars():CatalogStar[]{
+    return this.catalog;
+  }
+  public findByName(query:string):CatalogStar|undefined{
+    const q=query.trim().toLowerCase();
+    if(q.length===0)return undefined;
+    return this.catalog.find(s => (s.proper??'').toLowerCase()===q || (s.bayer??'').toLowerCase()===q || String(s.hip)===q)
+      ?? this.catalog.find(s => (s.proper??'').toLowerCase().includes(q) || (s.bayer??'').toLowerCase().includes(q));
+  }
+  public setPrecessionT(t:number):void{
+    this.precessionT=Math.min(1,Math.max(0,t));
     if(this.ready)this.rebuild();
   }
   public setSelected(id:number):void{
@@ -120,16 +198,25 @@ export class M1SkySystem extends createSystem({}) {
     const s=this.catalog.find(c=>c.id===id);if(!s)return '';
     const c=compareStar(s,this.modern),h=c.historical,m=c.modern;
     const line=(p:PropagatedStar)=>`Az ${p.azDeg.toFixed(2)} / Yuks ${p.altDeg.toFixed(2)}${p.altDeg<0?' (ufuk alti)':''}`;
-    const info=this.mode==='historical'?`1437: ${line(h)} | kadir ${s.mag.toFixed(2)} | HYG`:
-      this.mode==='today'?`Bugun: ${line(m)} | kadir ${s.mag.toFixed(2)} | HYG`:
-      `1437: ${line(h)}
-Gunumuz: ${line(m)}
-Acisal fark ${c.separationDeg.toFixed(3)} derece | olcum hatasi degildir.`;
+    const sepMin=(c.separationDeg*60).toFixed(1);
+    const featured=FEATURED_STARS.find(item=>item.hip===s.hip);
+    const zij=s.hip==null?undefined:this.zij.find(row=>row.hip===s.hip);
+    const names=`${s.proper??'adsiz'} | ${s.bayer??'Bayer yok'}${featured?` | ${featured.constellationTr}`:''}`;
+    const zijLine=zij==null
+      ? 'Zic: bu HIP icin dogrulanmis satir yok.'
+      : `Zic U${zij.u} | ekliptik ${zij.longitudeDeg.toFixed(3)} / ${zij.latitudeDeg.toFixed(3)} | yayinlanan uzaklik ${zij.publishedDistanceArcmin??'yok'} yay-dakika | olcum artigi, donem farkindan ayridir.`;
+    const info=`${names}
+Kadir ${s.mag.toFixed(2)} | B-V ${s.colorIndexBV??'yok'} | HYG 4.4
+1437 hesap: ${line(h)}
+Gunumuz hesap: ${line(m)}
+Donem farki ${c.separationDeg.toFixed(3)} derece / ${sepMin} yay-dakika. Bu olcum hatasi degildir.
+${zijLine}${featured?` ${featured.historicalNote}`:''}`;
     this.infoCache.set(id,info);return info;
   }
   private rebuild():void{
     this.infoCache.clear();
-    this.full=new Map(this.catalog.map(s=>[s.id,propagateAtEpoch(s,this.epoch)]));
+    const epoch=this.activeEpoch();
+    this.full=new Map(this.catalog.map(s=>[s.id,propagateAtEpoch(s,epoch)]));
     this.stars=[...this.full.values()].filter(s=>s.altDeg>=0);
     const geo=new BufferGeometry(),n=this.stars.length;
     const pos=new Float32Array(n*3),rgb=new Float32Array(n*3),size=new Float32Array(n);
@@ -138,17 +225,257 @@ Acisal fark ${c.separationDeg.toFixed(3)} derece | olcum hatasi degildir.`;
       size[i]=Math.max(1.1,Math.min(5.3,4.0-s.catalog.mag*.46));
     });
     geo.setAttribute('position',new BufferAttribute(pos,3));geo.setAttribute('color',new BufferAttribute(rgb,3));geo.setAttribute('size',new BufferAttribute(size,1));
+    this.clearOverlay();
     if(this.starPoints){this.root.remove(this.starPoints);this.starPoints.geometry.dispose();(this.starPoints.material as ShaderMaterial).dispose();}
     this.starPoints=new Points(geo,new ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,transparent:true,depthWrite:false}));
     this.starPoints.frustumCulled=false;this.root.add(this.starPoints);
-    this.buildGrid();this.buildConstellations();this.updateComparison();
+    this.starPoints.visible=this.showHistoricalSky && this.mode!=='today';
+    this.buildModernLayer();
+    this.buildMilkyWay();
+    this.buildGrid();this.buildConstellations();this.updateComparison();this.buildBodies();this.buildZijLayer();this.buildNames();
+  }
+  private makeStarPoints(stars:PropagatedStar[], tint?:[number,number,number]):Points{
+    const n=stars.length;
+    const pos=new Float32Array(n*3),rgb=new Float32Array(n*3),size=new Float32Array(n);
+    stars.forEach((s,i)=>{
+      pos.set(direction(s).toArray(),i*3);
+      const color=tint??bvToRgb(s.catalog.colorIndexBV);
+      rgb.set(color,i*3);
+      size[i]=Math.max(1.1,Math.min(5.3,4.0-s.catalog.mag*.46));
+    });
+    const geo=new BufferGeometry();
+    geo.setAttribute('position',new BufferAttribute(pos,3));
+    geo.setAttribute('color',new BufferAttribute(rgb,3));
+    geo.setAttribute('size',new BufferAttribute(size,1));
+    const points=new Points(geo,new ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,transparent:true,depthWrite:false}));
+    points.frustumCulled=false;
+    return points;
+  }
+  private buildModernLayer():void{
+    if(this.modernPoints){this.root.remove(this.modernPoints);this.modernPoints.geometry.dispose();(this.modernPoints.material as ShaderMaterial).dispose();this.modernPoints=null;}
+    if(!this.showModernSky && this.mode!=='today')return;
+    const epoch=epochWithHourOffset(this.modern,this.hourOffset);
+    const stars=this.catalog.map(s=>propagateAtEpoch(s,epoch)).filter(s=>s.altDeg>=0);
+    this.modernPoints=this.makeStarPoints(stars, this.mode==='today'?undefined:[0.45,0.82,1]);
+    this.modernPoints.name='heritage-modern-layer';
+    this.root.add(this.modernPoints);
+  }
+  private async loadMilkyWay():Promise<void>{
+    try{
+      this.milkyTexture=await AssetManager.loadTextureById('nasa-milky-way');
+      this.milkyTexture.colorSpace=SRGBColorSpace;
+      this.buildMilkyWay();
+    }catch(error){
+      console.error('Milky Way texture load failed',error);
+    }
+  }
+  private buildMilkyWay():void{
+    if(this.milkyWay){
+      this.root.remove(this.milkyWay);
+      this.milkyWay.geometry.dispose();
+      (this.milkyWay.material as MeshBasicMaterial).dispose();
+      this.milkyWay=null;
+    }
+    if(!this.showMilkyWay||this.milkyTexture==null)return;
+    const geo=new SphereGeometry(SKY_RADIUS-24,64,32);
+    const uv=geo.getAttribute('uv');
+    const pos=geo.getAttribute('position');
+    const epoch=this.activeEpoch();
+    const lst=(lstDeg(epoch.jdUt)+360)%360;
+    const centuries=(epoch.jdUt-2451545)/36525;
+    for(let i=0;i<pos.count;i+=1){
+      const mapped=raDecFromNasaCelestialUv(uv.getX(i),uv.getY(i));
+      const ofDate=precessJ2000(mapped.raDeg,mapped.decDeg,centuries);
+      const horiz=equatorialToHorizontal(ofDate.raDeg,ofDate.decDeg,lst,M1_OBSERVATION.latitudeDeg);
+      const dir=horizontalToDirection(horiz.azDeg,horiz.altDeg,SKY_RADIUS-24);
+      pos.setXYZ(i,dir[0],dir[1],dir[2]);
+    }
+    pos.needsUpdate=true;
+    geo.computeVertexNormals();
+    const mat=new MeshBasicMaterial({
+      map:this.milkyTexture,
+      side:DoubleSide,
+      depthWrite:false,
+      depthTest:false,
+      transparent:true,
+      opacity:0.92,
+      blending:AdditiveBlending,
+      toneMapped:false,
+    });
+    mat.color.setRGB(1.85,1.85,1.85);
+    this.milkyWay=new Mesh(geo,mat);
+    this.milkyWay.name='heritage-milky-way';
+    this.milkyWay.frustumCulled=false;
+    this.milkyWay.renderOrder=-2;
+    this.root.add(this.milkyWay);
+  }
+  private overlay: Group = new Group();
+  private ensureOverlay(): void {
+    if (this.overlay.parent == null) {
+      this.overlay.name = 'heritage-sky-overlays';
+      this.root.add(this.overlay);
+    }
+  }
+  private clearOverlay(): void {
+    this.ensureOverlay();
+    this.overlay.traverse((o) => {
+      if (o instanceof Sprite) {
+        const spriteMat = o.material;
+        spriteMat.map?.dispose();
+        spriteMat.dispose();
+        return;
+      }
+      if (!(o instanceof Points || o instanceof LineSegments || o instanceof Mesh)) return;
+      if (o instanceof Mesh && o.geometry === this.pickGeo) {
+        const markerMat = o.material as MeshBasicMaterial;
+        markerMat.dispose();
+        return;
+      }
+      const geometry = o.geometry as BufferGeometry;
+      geometry.dispose();
+      const mat = o.material as LineBasicMaterial | ShaderMaterial | MeshBasicMaterial | Array<LineBasicMaterial | ShaderMaterial | MeshBasicMaterial>;
+      if (!Array.isArray(mat)) mat.dispose();
+    });
+    this.overlay.clear();
+  }
+  private buildBodies(): void {
+    this.ensureOverlay();
+    const epoch = this.activeEpoch();
+    const bodies = solarSystemDirections(epoch.jdUt);
+    const pos: number[] = [];
+    const rgb: number[] = [];
+    const size: number[] = [];
+    for (const body of bodies) {
+      const horiz = equatorialToHorizontal(body.raDeg, body.decDeg, lstDeg(epoch.jdUt), M1_OBSERVATION.latitudeDeg);
+      if (horiz.altDeg < 0) continue;
+      pos.push(...horizontalToDirection(horiz.azDeg, horiz.altDeg, SKY_RADIUS - 4));
+      if (body.name === 'Ay') rgb.push(0.92, 0.9, 0.82);
+      else if (body.name === 'Gunes') rgb.push(1, 0.86, 0.45);
+      else rgb.push(0.85, 0.78, 0.62);
+      size.push(body.name === 'Ay' ? 9 : body.name === 'Gunes' ? 11 : 5);
+      if (body.name === 'Ay') {
+        this.addMoonPhaseSprite(horiz.azDeg, horiz.altDeg, body.illuminatedFraction ?? 0.5);
+      }
+    }
+    if (pos.length === 0) return;
+    const geo = new BufferGeometry();
+    geo.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+    geo.setAttribute('color', new BufferAttribute(new Float32Array(rgb), 3));
+    geo.setAttribute('size', new BufferAttribute(new Float32Array(size), 1));
+    const points = new Points(geo, new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false }));
+    points.frustumCulled = false;
+    points.name = 'heritage-ephemeris-bodies';
+    this.overlay.add(points);
+  }
+  private buildZijLayer(): void {
+    if (!this.showZijSky || this.zij.length === 0) return;
+    const pos: number[] = [];
+    for (const row of this.zij) {
+      if (row.hip == null) continue;
+      const star = this.catalog.find((item) => item.hip === row.hip);
+      if (star == null) continue;
+      const placed = historicalCataloguePosition(row, star);
+      if (placed.altDeg < 0) continue;
+      pos.push(...horizontalToDirection(placed.azDeg, placed.altDeg, SKY_RADIUS - 6));
+    }
+    if (pos.length === 0) return;
+    const n = pos.length / 3;
+    const geo = new BufferGeometry();
+    geo.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+    geo.setAttribute('color', new BufferAttribute(new Float32Array(n * 3).fill(0.95), 3));
+    geo.setAttribute('size', new BufferAttribute(new Float32Array(n).fill(3.4), 1));
+    const points = new Points(geo, new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false }));
+    points.frustumCulled = false;
+    points.name = 'heritage-zij-layer';
+    this.overlay.add(points);
+  }
+  private buildNames(): void {
+    if (!this.showStarNames) return;
+    for (const featured of FEATURED_STARS) {
+      const star = this.stars.find((item) => item.catalog.hip === featured.hip);
+      if (star == null) continue;
+      const marker = new Mesh(this.pickGeo, new MeshBasicMaterial({ color: 0xf3c889, transparent: true, opacity: 0.35, depthWrite: false }));
+      marker.position.copy(direction(star, SKY_RADIUS - 8));
+      marker.scale.setScalar(1.6);
+      marker.name = `label-${featured.name}`;
+      this.overlay.add(marker);
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      if (ctx != null) {
+        ctx.fillStyle = '#091321cc';
+        ctx.fillRect(0, 0, 256, 64);
+        ctx.fillStyle = '#f3c889';
+        ctx.font = '28px Georgia, serif';
+        ctx.fillText(featured.name, 12, 40);
+        const sprite = new Sprite(new SpriteMaterial({ map: new CanvasTexture(canvas), transparent: true, depthWrite: false }));
+        sprite.position.copy(direction(star, SKY_RADIUS - 12));
+        sprite.scale.set(18, 4.5, 1);
+        sprite.name = `name-${featured.name}`;
+        this.overlay.add(sprite);
+      }
+    }
   }
   private buildGrid():void{
     if(this.grid){this.root.remove(this.grid);this.grid.geometry.dispose();(this.grid.material as LineBasicMaterial).dispose();}
     const out:number[]=[];
     for(const alt of [0,15,30,45,60,75])for(let az=0;az<360;az+=3)out.push(...horizontalToDirection(az,alt,SKY_RADIUS-2),...horizontalToDirection(az+3,alt,SKY_RADIUS-2));
     for(let az=0;az<360;az+=30)for(let alt=0;alt<90;alt+=3)out.push(...horizontalToDirection(az,alt,SKY_RADIUS-2),...horizontalToDirection(az,alt+3,SKY_RADIUS-2));
+    const epoch=this.activeEpoch();
+    out.push(...horizonPoints(SKY_RADIUS-2), ...meridianPoints(SKY_RADIUS-2), ...equatorialGridPoints(epoch.jdUt, SKY_RADIUS-2), ...eclipticGridPoints(epoch.jdUt, SKY_RADIUS-2));
+    for (const mark of CARDINAL_MARKS) {
+      out.push(...horizontalToDirection(mark.azDeg, 0, SKY_RADIUS-2), ...horizontalToDirection(mark.azDeg, 8, SKY_RADIUS-2));
+    }
     this.grid=makeLines(out,0x7894a4,.28);this.grid.visible=this.showGrid;this.root.add(this.grid);
+    if (this.showGrid) {
+      this.addSkyLabel('Kuzey kutup', equatorialToHorizontal(0, 90, lstDeg(epoch.jdUt), M1_OBSERVATION.latitudeDeg));
+      this.addSkyLabel('Guney kutup', equatorialToHorizontal(0, -90, lstDeg(epoch.jdUt), M1_OBSERVATION.latitudeDeg));
+      for (const mark of CARDINAL_MARKS) {
+        this.addSkyLabel(mark.label, { azDeg: mark.azDeg, altDeg: 6 });
+      }
+    }
+  }
+  private addSkyLabel(text: string, horiz: { azDeg: number; altDeg: number }): void {
+    if (horiz.altDeg < 0) return;
+    this.ensureOverlay();
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    if (ctx == null) return;
+    ctx.fillStyle = '#091321cc';
+    ctx.fillRect(0, 0, 256, 64);
+    ctx.fillStyle = '#f3c889';
+    ctx.font = '26px Georgia, serif';
+    ctx.fillText(text, 12, 40);
+    const sprite = new Sprite(new SpriteMaterial({ map: new CanvasTexture(canvas), transparent: true, depthWrite: false }));
+    sprite.position.set(...horizontalToDirection(horiz.azDeg, horiz.altDeg, SKY_RADIUS - 14));
+    sprite.scale.set(22, 5.5, 1);
+    sprite.name = `sky-label-${text}`;
+    this.overlay.add(sprite);
+  }
+  private addMoonPhaseSprite(azDeg: number, altDeg: number, illuminated: number): void {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    if (ctx == null) return;
+    ctx.clearRect(0, 0, 64, 64);
+    ctx.fillStyle = '#d9d3c2';
+    ctx.beginPath();
+    ctx.arc(32, 32, 22, 0, Math.PI * 2);
+    ctx.fill();
+    const dark = Math.max(0, Math.min(1, 1 - illuminated));
+    ctx.fillStyle = '#091321';
+    ctx.beginPath();
+    ctx.ellipse(32 + (illuminated - 0.5) * 18, 32, 22 * dark, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const sprite = new Sprite(new SpriteMaterial({ map: new CanvasTexture(canvas), transparent: true, depthWrite: false }));
+    sprite.position.set(...horizontalToDirection(azDeg, altDeg, SKY_RADIUS - 10));
+    sprite.scale.set(8, 8, 1);
+    sprite.name = 'heritage-moon-phase';
+    this.overlay.add(sprite);
   }
   private buildConstellations():void{
     if(this.constellations){this.root.remove(this.constellations);this.constellations.geometry.dispose();(this.constellations.material as LineBasicMaterial).dispose();}
@@ -167,13 +494,13 @@ Acisal fark ${c.separationDeg.toFixed(3)} derece | olcum hatasi degildir.`;
       if(!Array.isArray(mat))mat.dispose();
     });
     this.comparisonRoot.clear();
-    if(!['compare','seasonal','sidereal'].includes(this.mode))return;
+    if(!this.showModernSky && !['compare','seasonal','sidereal'].includes(this.mode))return;
     const refs=this.catalog.filter(s=>refSet.has(s.hip??-1)||s.id===this.selectedId);
     const old:number[]=[],modern:number[]=[],connect:number[]=[];
     const ring=(p:PropagatedStar,out:number[])=>{
       if(p.altDeg<0)return;
       const u=direction(p).normalize();let a=new Vector3(0,1,0).cross(u);if(a.lengthSq()<1e-6)a=new Vector3(1,0,0).cross(u);a.normalize();const b=u.clone().cross(a).normalize();
-      const rad=.004*SKY_RADIUS;const c=u.clone().multiplyScalar(SKY_RADIUS-3);
+      const rad=(this.magnifyDifferences?0.02:0.004)*SKY_RADIUS;const c=u.clone().multiplyScalar(SKY_RADIUS-3);
       for(let i=0;i<18;i++){const a0=i*Math.PI*2/18,a1=(i+1)*Math.PI*2/18;
         const point=(t:number)=>c.clone().addScaledVector(a,rad*Math.cos(t)).addScaledVector(b,rad*Math.sin(t));
         const x=point(a0),y=point(a1);out.push(x.x,x.y,x.z,y.x,y.y,y.z);}
@@ -185,6 +512,15 @@ Acisal fark ${c.separationDeg.toFixed(3)} derece | olcum hatasi degildir.`;
   public override update():void{
     this.world.camera.getWorldPosition(this.center);this.root.position.copy(this.center);
     if(this.grid)this.grid.visible=this.showGrid;if(this.constellations)this.constellations.visible=this.showConstellations;
+    if(this.starPoints)this.starPoints.visible=this.showHistoricalSky && this.mode!=='today';
+    if(this.modernPoints)this.modernPoints.visible=this.showModernSky || this.mode==='today';
+    if(this.milkyWay)this.milkyWay.visible=this.showMilkyWay;
+    if(this.showAtmosphere){
+      const lift = Math.min(0.35, Math.max(0, this.lightPollution));
+      this.world.scene.background = this.skyScratch.copy(this.nightColor).lerp(this.hazeColor, lift);
+    } else {
+      this.world.scene.background = this.nightColor;
+    }
     for(const [id,m] of this.pickMeshes){
       const s=this.full.get(id);
       if(!s||s.altDeg<0){m.visible=false;m.position.set(0,-10000,0);continue;}
@@ -201,6 +537,7 @@ Acisal fark ${c.separationDeg.toFixed(3)} derece | olcum hatasi degildir.`;
     this.root.removeFromParent();
     for(const m of this.pickMeshes.values())m.visible=false;
     this.pickGeo.dispose();this.pickMat.dispose();this.pickMeshes.clear();
+    this.milkyTexture?.dispose();
   }
 }
 export function findNearestStar(stars:PropagatedStar[],azDeg:number,altDeg:number):PropagatedStar|null{

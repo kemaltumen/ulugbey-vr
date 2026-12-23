@@ -112,6 +112,20 @@ export const REVIEW_PRESETS = [
       1.15,
       5.75
     ]
+  },
+  {
+    "id": "9",
+    "name": "Samanyolu / Deneb yonu",
+    "position": [
+      11,
+      1.66,
+      4
+    ],
+    "target": [
+      30.8,
+      35.6,
+      -3.6
+    ]
   }
 ] as const;
 
@@ -191,7 +205,7 @@ export function enableReviewMode(world: World): void {
     banner.textContent =
       preset == null
         ? 'Gelistirici gorsel inceleme kipi.'
-        : `Inceleme: ${preset.id} ${preset.name}. 1-8 kamera, D tani, tuketici uygulamasi degildir.`;
+        : `Inceleme: ${preset.id} ${preset.name}. 1-9 kamera, V yuruyus, G tani.`;
   };
 
   const apply = (index: number) => {
@@ -200,21 +214,42 @@ export function enableReviewMode(world: World): void {
   };
   apply(0);
 
+  let walk = false;
+  const keys = new Set<string>();
   window.addEventListener('keydown', (event) => {
-    const idx = Number(event.key) - 1;
+    keys.add(event.key.toLowerCase());
+    const idx = event.key === '9' ? 8 : Number(event.key) - 1;
     if (idx >= 0 && idx < REVIEW_PRESETS.length) {
+      walk = false;
       apply(idx);
     }
-    if (event.key === 'd' || event.key === 'D') {
+    if (event.key === 'g' || event.key === 'G') {
       diagnostics = !diagnostics;
       diag.style.display = diagnostics ? 'block' : 'none';
     }
+    if ((event.key === 'v' || event.key === 'V') && !event.repeat) {
+      walk = !walk;
+      banner.textContent = walk
+        ? 'Inceleme yuruyusu: WASD, guvenlik kurallari acik. 1-8 kamera.'
+        : banner.textContent;
+    }
+  });
+  window.addEventListener('keyup', (event) => {
+    keys.delete(event.key.toLowerCase());
   });
 
   const tick = () => {
-    const preset = REVIEW_PRESETS[activePreset];
-    if (preset != null) {
-      lookAt(world, preset.position, preset.target);
+    if (walk) {
+      const step = 0.12;
+      if (keys.has('w')) world.player.position.z -= step;
+      if (keys.has('s')) world.player.position.z += step;
+      if (keys.has('a')) world.player.position.x -= step;
+      if (keys.has('d')) world.player.position.x += step;
+    } else {
+      const preset = REVIEW_PRESETS[activePreset];
+      if (preset != null) {
+        lookAt(world, preset.position, preset.target);
+      }
     }
     if (diagnostics) {
       diag.textContent = `${rendererStats(world)}. Heritage VR, HYG 4.4, yerel varliklar.`;

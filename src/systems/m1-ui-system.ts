@@ -6,6 +6,16 @@ import { ENVIRONMENT_IDS, type ObservationPointId } from './heritage-layout.js';
 import { cartPose, DEFAULT_CART_ALTITUDE_DEG, upperCulmination, millimetresPerArcminute } from '../science/meridian-instrument.js';
 import { compareZij, loadZij, type ZijRow } from '../science/zij-comparison.js';
 import { type SkyEpochMode } from '../science/epoch-comparison.js';
+import { FEATURED_STARS, featuredByHip, featuredIndex } from '../science/featured-stars.js';
+import {
+  altitudeMeasurement,
+  formatAngle,
+  measurementsToCsv,
+  separationMeasurement,
+  type MeasurementRecord,
+} from '../science/measurements.js';
+import { M1SafetySystem } from './m1-safety-system.js';
+import { lookFromDirection, separationFromLooks } from '../science/look-measure.js';
 export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState]}}){
   private cartAltitude=DEFAULT_CART_ALTITUDE_DEG;
   private cartHint='';
@@ -16,6 +26,13 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
   private ready=false;
   private zij:ZijRow[]|null=null;
   private zijLoading=false;
+  private measurements:MeasurementRecord[]=[];
+  private pairStarId:number|null=null;
+  private firstLook:{azDeg:number;altDeg:number}|null=null;
+  private lastMode='';
+  private lastLab='';
+  private lastTour='';
+  private playFrames=0;
   private panel():UIKitMLAsset|undefined{return this.world.getSceneObject<UIKitMLAsset>('ObservePanel')??undefined;}
   private stateEntity(){return this.queries.state.entities.values().next().value;}
   private skyOnlyOn():boolean{return Boolean(this.stateEntity()?.getValue(M1ExperienceState,'skyOnly'));}
@@ -50,8 +67,8 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     click('Btn_Compare',()=>{mode('compare');});
     click('Btn_Seasonal',()=>{mode('seasonal');});
     click('Btn_Sidereal',()=>{mode('sidereal');});
-    click('Btn_Grid',()=>{const s=sky();if(s)s.showGrid=!s.showGrid;});
-    click('Btn_Constellations',()=>{const s=sky();if(s)s.showConstellations=!s.showConstellations;});
+    click('Btn_Grid',()=>{const s=sky();if(s){s.showGrid=!s.showGrid;s.refreshLayers();}});
+    click('Btn_Constellations',()=>{const s=sky();if(s){s.showConstellations=!s.showConstellations;s.refreshLayers();}});
     const go=(id:ObservationPointId)=>{
       if(this.skyOnlyOn()&&id!=='observe'&&id!=='terrace-center'&&id!=='west')this.setSkyOnly(false);
       this.stateEntity()?.setValue(M1ExperienceState,'observationPoint',id);
@@ -74,8 +91,145 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     });
     click('Btn_Zij',()=>{void this.showZij();});
     click('Btn_Sources',()=>{
-      this.text('SourceInfo','ICOMOS/IAU 2010 | Zotti-Mozaffari 2020 | UNESCO 603 | HYG 4.4 | J2000 ilerletme. Mimari yaklasik rekonstruksiyon.');
+      this.text('SourceInfo','ICOMOS/IAU 2010 | Zotti-Mozaffari 2020 | UNESCO 603 | HYG 4.4 | Zic Verbunt & van Gent 2012 / VizieR. Mimari yaklasik rekonstruksiyon.');
     });
+    click('Btn_ModeFree',()=>{this.stateEntity()?.setValue(M1ExperienceState,'experienceMode','free');});
+    click('Btn_ModeResearch',()=>{this.stateEntity()?.setValue(M1ExperienceState,'experienceMode','research');});
+    click('Btn_ModeTour',()=>{
+      this.stateEntity()?.setValue(M1ExperienceState,'experienceMode','tour');
+      this.stateEntity()?.setValue(M1ExperienceState,'tourStep',0);
+      this.applyTour(0);
+    });
+    click('Btn_LayerZij',()=>{const s=sky();if(!s)return;s.showZijSky=!s.showZijSky;this.stateEntity()?.setValue(M1ExperienceState,'showZijSky',s.showZijSky);s.refreshLayers();});
+    click('Btn_LayerHist',()=>{const s=sky();if(!s)return;s.showHistoricalSky=!s.showHistoricalSky;this.stateEntity()?.setValue(M1ExperienceState,'showHistoricalSky',s.showHistoricalSky);s.refreshLayers();});
+    click('Btn_LayerModern',()=>{const s=sky();if(!s)return;s.showModernSky=!s.showModernSky;this.stateEntity()?.setValue(M1ExperienceState,'showModernSky',s.showModernSky);s.refreshLayers();});
+    click('Btn_Names',()=>{const s=sky();if(!s)return;s.showStarNames=!s.showStarNames;this.stateEntity()?.setValue(M1ExperienceState,'showStarNames',s.showStarNames);s.refreshLayers();});
+    click('Btn_TimeBack',()=>{const s=sky();if(!s)return;s.setHourOffset(s.hourOffset-1);this.stateEntity()?.setValue(M1ExperienceState,'hourOffset',s.hourOffset);});
+    click('Btn_TimeFwd',()=>{const s=sky();if(!s)return;s.setHourOffset(s.hourOffset+1);this.stateEntity()?.setValue(M1ExperienceState,'hourOffset',s.hourOffset);});
+    click('Btn_TimePlay',()=>{
+      const playing=this.stateEntity()?.getValue(M1ExperienceState,'timePlaying')!==true;
+      this.stateEntity()?.setValue(M1ExperienceState,'timePlaying',playing);
+    });
+    click('Btn_TimeFast',()=>{
+      const scale=this.stateEntity()?.getValue(M1ExperienceState,'timeScale')??1;
+      this.stateEntity()?.setValue(M1ExperienceState,'timeScale',scale>=8?1:scale*2);
+    });
+    click('Btn_Magnify',()=>{
+      const s=sky();if(!s)return;
+      s.magnifyDifferences=!s.magnifyDifferences;
+      this.stateEntity()?.setValue(M1ExperienceState,'magnifyDifferences',s.magnifyDifferences);
+      s.refreshLayers();
+      this.text('LabInfo',s.magnifyDifferences?'Fark halkalari 5 kat buyutulur. Gercek koordinat degismez. Olcek: 5x.':'Buyutme kapali. Koordinatlar gercek gok konumudur.');
+    });
+    click('Btn_MilkyWay',()=>{const s=sky();if(!s)return;s.showMilkyWay=!s.showMilkyWay;this.stateEntity()?.setValue(M1ExperienceState,'showMilkyWay',s.showMilkyWay);s.refreshLayers();});
+    click('Btn_Atmosphere',()=>{const s=sky();if(!s)return;s.showAtmosphere=!s.showAtmosphere;this.stateEntity()?.setValue(M1ExperienceState,'showAtmosphere',s.showAtmosphere);});
+    click('Btn_Light',()=>{
+      const s=sky();if(!s)return;
+      s.lightPollution=s.lightPollution>=0.3?0.05:s.lightPollution+0.1;
+      this.stateEntity()?.setValue(M1ExperienceState,'lightPollution',s.lightPollution);
+      this.text('LabInfo',`Isik kirliligi gorsel katman: ${s.lightPollution.toFixed(2)}. Yildiz koordinatlari degismez.`);
+    });
+    click('Btn_Precess',()=>{
+      const s=sky();if(!s)return;
+      const next=s.precessionT>=1?0:Number((s.precessionT+0.25).toFixed(2));
+      s.setPrecessionT(next);
+      this.stateEntity()?.setValue(M1ExperienceState,'precessionT',next);
+      const polaris=s.catalogStars().find(star=>star.proper==='Polaris');
+      if(polaris){
+        s.setSelected(polaris.id);
+        this.stateEntity()?.setValue(M1ExperienceState,'selectedStar','Polaris');
+      }
+      this.text('LabInfo',`Presesyon ara donemi ${next.toFixed(2)}. 0=1437, 1=bugun. Polaris 1437 de kutupta degildir.`);
+    });
+    click('Btn_PrevStar',()=>{this.stepFeatured(-1);});
+    click('Btn_NextStar',()=>{this.stepFeatured(1);});
+    click('Btn_SearchStar',()=>{
+      const query=window.prompt('Yildiz adi veya HIP','Vega');
+      if(query==null)return;
+      const found=sky()?.findByName(query);
+      if(!found||!sky()){this.text('StarInfo','Eslesen katalog yildizi yok. Veri uydurulmadi.');return;}
+      sky()?.setSelected(found.id);
+      this.stateEntity()?.setValue(M1ExperienceState,'selectedStar',found.proper??found.bayer??`HYG ${found.id}`);
+    });
+    click('Btn_MeasureAlt',()=>{
+      const star=sky()?.selectedStar();
+      if(!star){this.text('LabInfo','Once bir yildiz secin.');return;}
+      const look=this.currentLook();
+      const row=altitudeMeasurement(star,look.altDeg);
+      this.measurements.push(row);
+      this.lastLab='';
+      this.text('LabInfo',`Olculen ${formatAngle(row.measuredDeg)} | hesap ${formatAngle(row.calculatedDeg)} | hata ${formatAngle(row.errorDeg)} | belirsizlik ±${row.uncertaintyDeg.toFixed(1)}°.`);
+    });
+    click('Btn_MeasureSep',()=>{
+      const star=sky()?.selectedStar();
+      if(!star){this.text('LabInfo','Once bir yildiz secin.');return;}
+      const look=this.currentLook();
+      if(this.pairStarId==null||this.firstLook==null){
+        this.pairStarId=star.catalog.id;
+        this.firstLook=look;
+        this.text('LabInfo','Ilk bakis kaydedildi. Ikinci yildiza bakip yeniden basin.');
+        return;
+      }
+      const firstId=this.pairStarId;
+      const firstLook=this.firstLook;
+      this.pairStarId=null;
+      this.firstLook=null;
+      const system=sky();
+      if(!system)return;
+      const currentId=star.catalog.id;
+      system.setSelected(firstId);
+      const first=system.selectedStar();
+      system.setSelected(currentId);
+      const second=system.selectedStar();
+      if(!first||!second)return;
+      const measured=separationFromLooks(firstLook,look);
+      const row=separationMeasurement(first,second,measured);
+      this.measurements.push(row);
+      this.lastLab='';
+      this.text('LabInfo',`Olculen ${formatAngle(row.measuredDeg)} | hesap ${formatAngle(row.calculatedDeg)} | hata ${formatAngle(row.errorDeg)} | belirsizlik ±${row.uncertaintyDeg.toFixed(1)}°.`);
+    });
+    click('Btn_ExportCsv',()=>{
+      const blob=new Blob([measurementsToCsv(this.measurements)],{type:'text/csv'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;a.download='ulugbey-olcumler.csv';a.click();
+      URL.revokeObjectURL(url);
+      this.text('LabInfo',`${this.measurements.length} olcum CSV olarak hazirlandi.`);
+    });
+    click('Btn_SitStand',()=>{
+      const seated=this.stateEntity()?.getValue(M1ExperienceState,'seated')!==true;
+      this.stateEntity()?.setValue(M1ExperienceState,'seated',seated);
+    });
+    click('Btn_Audio',()=>{
+      const muted=this.stateEntity()?.getValue(M1ExperienceState,'audioMuted')!==true;
+      this.stateEntity()?.setValue(M1ExperienceState,'audioMuted',muted);
+    });
+    click('Btn_PauseAudio',()=>{
+      const paused=this.stateEntity()?.getValue(M1ExperienceState,'audioPaused')!==true;
+      this.stateEntity()?.setValue(M1ExperienceState,'audioPaused',paused);
+    });
+    click('Btn_Volume',()=>{
+      const current=this.stateEntity()?.getValue(M1ExperienceState,'audioVolume')??0.35;
+      const next=current>=0.8?0.2:current+0.3;
+      this.stateEntity()?.setValue(M1ExperienceState,'audioVolume',next);
+      this.text('LabInfo',`Ses seviyesi ${next.toFixed(2)}.`);
+    });
+    click('Btn_HideMenus',()=>{
+      this.stateEntity()?.setValue(M1ExperienceState,'menusHidden',true);
+      this.setNodeVisible('ObservePanel',false);
+      this.setNodeVisible('LaunchPanel',true);
+    });
+    const launch=this.world.getSceneObject<UIKitMLAsset>('LaunchPanel');
+    const show=launch?.getElementById('Btn_ShowMenus');
+    if(show){
+      const restore=()=>{
+        this.stateEntity()?.setValue(M1ExperienceState,'menusHidden',false);
+        this.setNodeVisible('ObservePanel',true);
+        this.setNodeVisible('LaunchPanel',false);
+      };
+      show.addEventListener('click',restore);
+      this.cleanupFuncs.push(()=>{show.removeEventListener('click',restore);});
+    }
     this.setCart(this.cartAltitude);
   }
   private async showZij():Promise<void>{
@@ -118,6 +272,9 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
   public override init():void{this.bind();}
   public override update():void{
     if(!this.ready)this.bind();
+    if(this.stateEntity()?.getValue(M1ExperienceState,'menusHidden')===true){
+      this.setNodeVisible('LaunchPanel',true);
+    }
     const state=this.stateEntity(),sky=this.world.getSystem(M1SkySystem);if(!state||!sky)return;
     const epoch=sky.epochLabel;if(epoch!==this.lastEpoch){this.lastEpoch=epoch;this.text('EpochLabel',epoch);}
     const name=state.getValue(M1ExperienceState,'selectedStar')||'Yildiz secilmedi';
@@ -125,7 +282,59 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     const info=id===null?'Yildiza bakip kontrolcu tetigini kullanin.':sky.selectionInfo(id);
     if(name!==this.lastName){this.lastName=name;this.text('StarTitle',name);}
     if(info!==this.lastInfo){this.lastInfo=info;this.text('StarInfo',info);}
-    const meridian=`Alet: ${this.cartAltitude.toFixed(2)} derece | 1 yay-dakika ${millimetresPerArcminute().toFixed(2)} mm. ${this.cartHint}`;
+    const restore=this.world.getSystem(M1SafetySystem)?.lastRestoreHint()??'';
+    const meridian=`Alet: ${this.cartAltitude.toFixed(2)} derece | 1 yay-dakika ${millimetresPerArcminute().toFixed(2)} mm. ${this.cartHint} ${restore}`;
     if(meridian!==this.lastMeridian){this.lastMeridian=meridian;this.text('MeridianInfo',meridian);}
+    const mode=String(state.getValue(M1ExperienceState,'experienceMode'));
+    if(mode!==this.lastMode){
+      this.lastMode=mode;
+      this.text('ModeLabel',mode==='research'?'Mod: Bilimsel arastirma':mode==='tour'?'Mod: Rehberli tur':'Mod: Serbest kesif');
+    }
+    if(state.getValue(M1ExperienceState,'timePlaying')===true){
+      this.playFrames+=1;
+      if(this.playFrames%20===0){
+        const scale=state.getValue(M1ExperienceState,'timeScale')??1;
+        sky.setHourOffset(sky.hourOffset + scale*0.05);
+        state.setValue(M1ExperienceState,'hourOffset',sky.hourOffset);
+      }
+    }
+    const featured=featuredByHip(sky.selectedStar()?.catalog.hip??null);
+    if(featured && this.measurements.length===0){
+      const extra=`${featured.name} · ${featured.constellationTr} · Zic U${featured.zijU}. ${featured.historicalNote}`;
+      if(extra!==this.lastLab){this.lastLab=extra;this.text('LabInfo',extra);}
+    }
+    if(mode==='tour'){
+      const step=state.getValue(M1ExperienceState,'tourStep')??0;
+      const tour=`Tur ${step+1}/7. Sonraki yildiz ile ilerleyin. Ses dosyasi yok; metin docs/narration icindedir.`;
+      if(tour!==this.lastTour){this.lastTour=tour;this.text('TourInfo',tour);}
+    }
+  }
+  private stepFeatured(delta:number):void{
+    const sky=this.world.getSystem(M1SkySystem);
+    const current=sky?.selectedStar()?.catalog.proper??'';
+    const index=Math.max(0,featuredIndex(current));
+    const next=FEATURED_STARS[(index+delta+FEATURED_STARS.length)%FEATURED_STARS.length];
+    if(!next||!sky)return;
+    const star=sky.catalogStars().find(s=>s.hip===next.hip);
+    if(!star)return;
+    sky.setSelected(star.id);
+    this.stateEntity()?.setValue(M1ExperienceState,'selectedStar',next.name);
+    const step=this.stateEntity()?.getValue(M1ExperienceState,'tourStep')??0;
+    const nextStep = (step + delta + 7) % 7;
+    this.stateEntity()?.setValue(M1ExperienceState,'tourStep', nextStep);
+  }
+  private applyTour(step:number):void{
+    const star=FEATURED_STARS[step]??FEATURED_STARS[0];
+    const sky=this.world.getSystem(M1SkySystem);
+    const catalog=star?sky?.catalogStars().find(item=>item.hip===star.hip):undefined;
+    if(star&&catalog&&sky){
+      sky.setSelected(catalog.id);
+      this.stateEntity()?.setValue(M1ExperienceState,'selectedStar',star.name);
+    }
+    this.text('TourInfo',`Tur: ${star?.name??''}. ${star?.historicalNote??''} Ses dosyasi yok; metin docs/narration icindedir.`);
+  }
+  private currentLook():{azDeg:number;altDeg:number}{
+    const dir=this.world.camera.getWorldDirection(this.world.camera.position.clone().set(0,0,0));
+    return lookFromDirection(dir.x,dir.y,dir.z);
   }
 }

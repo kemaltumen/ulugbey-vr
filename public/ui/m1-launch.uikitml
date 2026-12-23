@@ -24,9 +24,20 @@
     font-size: 1.8;
     color: #c2a77d;
   }
+  .btn {
+    height: 4.2;
+    background-color: #172a3c;
+    border-color: #b58a49;
+    border-width: 0.17;
+    border-radius: 0.48;
+    color: #f4efe4;
+    font-size: 1.6;
+  }
 </style>
 <div class="panel" id="LaunchRoot">
   <span class="eyebrow" id="LaunchEyebrow">M1.2 Rasathane</span>
   <span class="title" id="LaunchTitle">Ulug Bey VR</span>
   <span class="body" id="LaunchBody">1437 Semerkant rasathanesi. Kaynaklara dayali yaklasik rekonstruksiyon; gozlem catisina hos geldiniz.</span>
+  <button class="btn" id="Btn_ShowMenus">Menuyu goster</button>
 </div>
+

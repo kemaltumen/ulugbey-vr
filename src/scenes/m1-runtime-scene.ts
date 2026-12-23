@@ -5,6 +5,7 @@ import {
   type Object3D,
   type World,
 } from '@iwsdk/core';
+import { applyQualityProfile, detectQualityProfile } from '../app/quality-profile.js';
 import { M1ExperienceState } from '../components/m1-state.js';
 import { M1SkySystem } from '../systems/m1-sky-system.js';
 
@@ -121,6 +122,10 @@ async function waitForSky(world: World): Promise<void> {
 
 function mark(step: string): void {
   document.title = `M1.2 ${step}`;
+  const load = document.getElementById('status-load');
+  if (load != null) {
+    load.textContent = `Yukleme: ${step}`;
+  }
 }
 
 export async function prepareM1Runtime(world: World): Promise<void> {
@@ -137,7 +142,30 @@ export async function prepareM1Runtime(world: World): Promise<void> {
     observationPoint: 'terrace-center',
     reviewMode: new URLSearchParams(window.location.search).has('review'),
     skyOnly: false,
+    experienceMode: 'free',
+    showHistoricalSky: true,
+    showModernSky: false,
+    showZijSky: false,
+    showStarNames: true,
+    menusHidden: false,
+    seated: false,
+    magnifyDifferences: false,
+    timePlaying: false,
+    timeScale: 1,
+    hourOffset: 0,
+    audioMuted: false,
+    audioPaused: false,
+    audioVolume: 0.35,
+    showAtmosphere: true,
+    showMilkyWay: true,
+    lightPollution: 0.15,
+    precessionT: 0,
+    tourStep: 0,
+    lastSafeX: 11,
+    lastSafeY: 0,
+    lastSafeZ: 4,
   });
+  applyQualityProfile(world, detectQualityProfile());
   mark('sky');
   await waitForSky(world);
   mark('ready');

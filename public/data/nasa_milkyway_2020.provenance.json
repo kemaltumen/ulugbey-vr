@@ -1,0 +1,15 @@
+{
+  "sourceName": "NASA Scientific Visualization Studio Deep Star Maps 2020",
+  "visualizationId": 4851,
+  "sourceUrl": "https://svs.gsfc.nasa.gov/4851",
+  "fileUsed": "celestial Milky Way background, bright Hipparcos/Tycho stars omitted",
+  "downloadUrl": "https://commons.wikimedia.org/wiki/File:Deep_Star_Maps_2020_%E2%80%93_Milkyway_2020_64k.jpg",
+  "rendition": "Wikimedia Commons 3840x1920 JPEG derivative of the NASA celestial map",
+  "sha256": "6eb620fff7e4742323b5e291a45844cdaff131c7755b3c8a386574db3febb6dc",
+  "width": 3840,
+  "height": 1920,
+  "projection": "plate carree, celestial ICRF/J2000, RA centred at 0h and increasing to the left",
+  "license": "NASA media with attribution; Gaia DR2 ESA/Gaia/DPAC",
+  "credit": "NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC.",
+  "usage": "Background texture only. Star markers remain catalog-derived and are not moved to match the image."
+}

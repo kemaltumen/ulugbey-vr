@@ -22,6 +22,12 @@ export default defineAssets({
     url: publicAssetUrl('ui/m1-launch.uikitml'),
     priority: 'critical',
   },
+  'nasa-milky-way': {
+    name: 'NASA SVS 4851 Milky Way 2020 celestial',
+    type: AssetType.Texture,
+    url: publicAssetUrl('textures/sky/nasa_milkyway_2020_celestial_4k.jpg'),
+    priority: 'lazy',
+  },
   'm1-panel-observe': {
     name: 'M1 observation panel',
     type: AssetType.UIKitML,

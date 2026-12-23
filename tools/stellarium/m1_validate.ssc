@@ -23,3 +23,4 @@ for (var i = 0; i < names.length; i++) {
     );
 }
 core.output(lines.join("\n"));
+core.saveOutputAs("C:/Users/Miray/Documents/UlugBeyVR/reports/completion/stellarium_1437.txt");
