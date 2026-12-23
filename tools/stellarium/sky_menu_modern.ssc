@@ -1,0 +1,29 @@
+core.setObserverLocation(66.975, 39.654, 705, 0, "Samarkand", "Earth");
+core.setTimeRate(0);
+var names = ["Polaris", "Vega", "Deneb", "Arcturus", "Rasalhague", "Antares", "Spica"];
+function sample(tag, jd) {
+    core.setJDay(jd);
+    core.wait(1.5);
+    var lines = [];
+    lines.push("TAG=" + tag);
+    lines.push("JD=" + core.getJDay());
+    lines.push("dateLocal=" + core.getDate("local"));
+    lines.push("dateUtc=" + core.getDate("utc"));
+    for (var i = 0; i < names.length; i++) {
+        var info = core.getObjectInfo(names[i]);
+        lines.push(
+            names[i] +
+            " azG=" + info["azimuth-geometric"] +
+            " altG=" + info["altitude-geometric"] +
+            " pd=" + info.pd
+        );
+    }
+    return lines.join("\n");
+}
+var blocks = [];
+blocks.push("stellarium=26.3");
+blocks.push(sample("today-2026-12-23", 2461398.230625));
+blocks.push(sample("seasonal-2026-07-14", 2461236.230625));
+blocks.push(sample("sidereal-2026", 2461236.2296987427));
+core.output(blocks.join("\n\n"));
+core.saveOutputAs("C:/Users/Miray/Documents/UlugBeyVR/reports/sky-menu/stellarium_modern.txt");

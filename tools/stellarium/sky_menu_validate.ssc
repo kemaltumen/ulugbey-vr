@@ -1,0 +1,29 @@
+core.setObserverLocation(66.975, 39.654, 705, 0, "Samarkand", "Earth");
+core.setTimeRate(0);
+var names = ["Polaris", "Vega", "Deneb", "Arcturus", "Rasalhague", "Antares", "Spica"];
+function sample(tag, jd) {
+    core.setJDay(jd);
+    core.wait(1.5);
+    var lines = [];
+    lines.push("TAG=" + tag);
+    lines.push("JD=" + core.getJDay());
+    lines.push("dateLocal=" + core.getDate("local"));
+    lines.push("dateUtc=" + core.getDate("utc"));
+    for (var i = 0; i < names.length; i++) {
+        var info = core.getObjectInfo(names[i]);
+        lines.push(
+            names[i] +
+            " azG=" + info["azimuth-geometric"] +
+            " altG=" + info["altitude-geometric"] +
+            " pd=" + info.pd
+        );
+    }
+    return lines.join("\n");
+}
+var blocks = [];
+blocks.push("stellarium=26.3");
+blocks.push("refraction=geometric-primary");
+blocks.push(sample("1437-22", 2246108.230625));
+blocks.push(sample("1437-23", 2246108.230625 + 1.0/24.0));
+core.output(blocks.join("\n\n"));
+core.saveOutputAs("C:/Users/Miray/Documents/UlugBeyVR/reports/sky-menu/stellarium_1437_hours.txt");

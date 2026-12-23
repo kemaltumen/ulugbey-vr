@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "units": "metres (UIKitML: convert to centimetres)",
+  "layout": {"width": 0.78, "maxHeight": 0.52, "distance": 1.2, "minTargetHeight": 0.065, "gap": 0.014, "titleSize": 0.028, "bodySize": 0.021, "labelSize": 0.022},
+  "initialMenu": "home",
+  "pages": [
+    {"id":"home","title":"Uluğ Bey VR","routes":["sky","stars","research","tour","places","settings"]},
+    {"id":"sky","title":"Gökyüzü","routes":["epoch","layers","clock","appearance","precession"],"controls":["Btn_SkyOnly"]},
+    {"id":"epoch","title":"Gözlem zamanı","controls":["Btn_Historical","Btn_Today","Btn_Compare","Btn_Seasonal","Btn_Sidereal"]},
+    {"id":"layers","title":"Gök katmanları","controls":["Btn_LayerZij","Btn_LayerHist","Btn_LayerModern","Btn_Grid","Btn_Constellations","Btn_Names"]},
+    {"id":"clock","title":"Zaman kontrolü","controls":["Btn_TimeBack","Btn_TimeFwd","Btn_TimePlay","Btn_TimeFast"]},
+    {"id":"appearance","title":"Gökyüzü görünümü","controls":["Btn_MilkyWay","Btn_Atmosphere","Btn_Light"]},
+    {"id":"precession","title":"Presesyon ve farklar","controls":["Btn_Precess","Btn_Magnify"]},
+    {"id":"stars","title":"Yıldızlar","routes":["starDetails","zij"],"controls":["Btn_PrevStar","Btn_NextStar","Btn_SearchStar","Btn_PlayStar"]},
+    {"id":"starDetails","title":"Yıldız bilgileri","routes":["starObservation","starScience","starSources"]},
+    {"id":"starObservation","title":"Gözlem konumları"},
+    {"id":"starScience","title":"Bilimsel karşılaştırma"},
+    {"id":"starSources","title":"Kaynak ve yöntem","controls":["Btn_Sources"]},
+    {"id":"zij","title":"Zîc kataloğu","controls":["Btn_Zij"],"routes":["starSources"]},
+    {"id":"research","title":"Bilimsel araştırma","routes":["instruments","experiments","measurements","quiz"],"controls":["Btn_ModeResearch"]},
+    {"id":"instruments","title":"Gözlem aletleri","controls":["Btn_PlayInstrument","Btn_ResetAstrolabe"],"routes":["meridian"]},
+    {"id":"meridian","title":"Meridyen ölçümü","controls":["Btn_CartDown","Btn_CartUp","Btn_Transit"]},
+    {"id":"experiments","title":"Deneyler","controls":["Btn_Experiment"],"routes":["measurements"]},
+    {"id":"measurements","title":"Ölçüm defteri","controls":["Btn_MeasureAlt","Btn_MeasureSep","Btn_RevealCalc","Btn_ExportCsv"]},
+    {"id":"quiz","title":"Bilgi yoklama","controls":["Btn_QuizA","Btn_QuizB","Btn_QuizC","Btn_QuizNext"]},
+    {"id":"tour","title":"Rehberli tur","controls":["Btn_ModeTour","Btn_TourPrev","Btn_TourNext","Btn_TourGo","Btn_ReplayAudio"]},
+    {"id":"places","title":"Rasathaneyi keşfet","controls":["Btn_Observe","Btn_West","Btn_Table","Btn_Entrance","Btn_Meridian","Btn_ResetView"]},
+    {"id":"settings","title":"Ayarlar","routes":["audio","comfort"],"controls":["Btn_ModeFree","Btn_HideMenus"]},
+    {"id":"audio","title":"Ses","controls":["Btn_Audio","Btn_PauseAudio","Btn_Volume","Btn_Ambience"]},
+    {"id":"comfort","title":"VR konforu","controls":["Btn_SitStand"]}
+  ],
+  "contract": "Mevcut Btn_* işlevlerini yeniden kullan. Route aktifken sadece o sayfa etkileşimli; tüm diğer UI raycast dışı. Menü kapalıyken controller menü tuşu ile aç; küçük bir kurtarma işareti isteğe bağlı. Mevcut tüm dinamik metinleri ilgili sayfaya taşı; sayfa başına en fazla altı seçenek. Her runtime ID tek DOM/UI ögesi; yeni sayfalar düğme ID tekrarına yol açmaz."
+}

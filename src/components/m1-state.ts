@@ -12,7 +12,7 @@ export const M1ExperienceState = createComponent('M1ExperienceState', {
   showModernSky: { type: Types.Boolean, default: false },
   showZijSky: { type: Types.Boolean, default: false },
   showStarNames: { type: Types.Boolean, default: true },
-  menusHidden: { type: Types.Boolean, default: false },
+  menusHidden: { type: Types.Boolean, default: true },
   seated: { type: Types.Boolean, default: false },
   magnifyDifferences: { type: Types.Boolean, default: false },
   timePlaying: { type: Types.Boolean, default: false },

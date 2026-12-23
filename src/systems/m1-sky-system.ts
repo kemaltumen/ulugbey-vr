@@ -1,5 +1,4 @@
 import {
-  AdditiveBlending,
   AssetManager,
   BufferAttribute,
   BufferGeometry,
@@ -23,7 +22,7 @@ import {
   type Texture,
 } from '@iwsdk/core';
 import { bvToRgb, equatorialToHorizontal, horizontalToDirection, precessJ2000, type CatalogStar, type PropagatedStar } from '../science/m1-sky.js';
-import { compareStar, HISTORICAL_EPOCH, propagateAtEpoch, REFERENCE_HIPS, sameSiderealEpoch, seasonalEpoch, todayEpoch, type Epoch, type SkyEpochMode } from '../science/epoch-comparison.js';
+import { azimuthDeltaDeg, compareStar, HISTORICAL_EPOCH, propagateAtEpoch, REFERENCE_HIPS, sameSiderealEpoch, seasonalEpoch, todayEpoch, type Epoch, type SkyEpochMode } from '../science/epoch-comparison.js';
 import { solarSystemDirections } from '../science/ephemeris.js';
 import { epochWithHourOffset, interpolateHistoricalToToday } from '../science/sky-clock.js';
 import { raDecFromNasaCelestialUv } from '../science/milky-way.js';
@@ -174,6 +173,19 @@ export class M1SkySystem extends createSystem({}) {
         : this.epoch;
     return epochWithHourOffset(base, this.hourOffset);
   }
+  public comparisonFrame():{historical:Epoch;modern:Epoch}{
+    return {
+      historical: epochWithHourOffset(HISTORICAL_EPOCH, this.hourOffset),
+      modern: epochWithHourOffset(this.modern, this.hourOffset),
+    };
+  }
+  public comparisonModeLabel():string{
+    if(this.mode==='sidereal')return 'Ayni yildiz zamani: modern donem 1437 GMST ile hizalanir, 22:00 LMT degildir.';
+    if(this.mode==='seasonal')return 'Ayni mevsim: 14 Temmuz Gregoryen, 22:00 LMT; LST birebir ayni olmak zorunda degildir.';
+    if(this.mode==='compare')return 'Karsilastirma: 1437 ve bugun ayni 22:00 LMT saati, saat kaymasi iki tarafa uygulanir.';
+    if(this.mode==='today')return 'Bugun: Semerkant yerel ortalama gunes saati 22:00, tarayici saat diliminden bagimsiz.';
+    return '1437: Julyen 5 Temmuz 22:00 LMT.';
+  }
   public refreshLayers():void{
     if(this.ready)this.rebuild();
   }
@@ -200,26 +212,35 @@ export class M1SkySystem extends createSystem({}) {
   public selectionInfo(id:number):string{
     const cached=this.infoCache.get(id);if(cached!==undefined)return cached;
     const s=this.catalog.find(c=>c.id===id);if(!s)return '';
-    const c=compareStar(s,this.modern),h=c.historical,m=c.modern;
+    const frame=this.comparisonFrame();
+    const c=compareStar(s,frame.modern,frame.historical),h=c.historical,m=c.modern;
     const line=(p:PropagatedStar)=>`Az ${p.azDeg.toFixed(2)} / Yuks ${p.altDeg.toFixed(2)}${p.altDeg<0?' (ufuk alti)':''}`;
     const sepMin=(c.separationDeg*60).toFixed(1);
+    const dAz=azimuthDeltaDeg(h.azDeg,m.azDeg);
     const featured=FEATURED_STARS.find(item=>item.hip===s.hip);
     const zij=s.hip==null?undefined:this.zij.find(row=>row.hip===s.hip);
     const names=`${s.proper??'adsiz'} | ${s.bayer??'Bayer yok'}${featured?` | ${featured.constellationTr}`:''}`;
     const zijLine=zij==null
       ? 'Zic: bu HIP icin dogrulanmis satir yok.'
-      : `Zic U${zij.u} | ekliptik ${zij.longitudeDeg.toFixed(3)} / ${zij.latitudeDeg.toFixed(3)} | yayinlanan uzaklik ${zij.publishedDistanceArcmin??'yok'} yay-dakika | olcum artigi, donem farkindan ayridir.`;
+      : `Zic U${zij.u} | HIP ${zij.hip??'yok'} | kimlik ${zij.identityFlag??'yok'} | kopya ${zij.copied?'evet':'hayir'} | ekliptik ${zij.longitudeDeg.toFixed(3)} / ${zij.latitudeDeg.toFixed(3)} | yayinlanan uzaklik ${zij.publishedDistanceArcmin??'yok'} yay-dakika | olcum artigi, donem farkindan ayridir.`;
     const polar1437 = (90 - h.decDegDate).toFixed(2);
     const polarNow = (90 - m.decDegDate).toFixed(2);
     const horizon = h.altDeg < 0 || m.altDeg < 0
       ? 'Secili donemde ufuk altiysa sahte konum gosterilmez; zamani degistirin.'
       : 'Secili donemde ufuk ustunde.';
+    const precessionNote=this.precessionT>0&&this.precessionT<1
+      ? 'Presesyon kaydiricisi gosterim interpolasyonudur; fiziksel bir gozlem gecesi degildir.'
+      : 'Presesyon ve ozdevinim kutup uzakligini degistirir; ufuk az/alt ile karistirilmaz.';
     const info=`${names}
 Kadir ${s.mag.toFixed(2)} | B-V ${s.colorIndexBV??'yok'} | HYG 4.4
-1437 hesap: ${line(h)} | kutup uzakligi ${polar1437} derece
-Gunumuz hesap: ${line(m)} | kutup uzakligi ${polarNow} derece
-Donem farki ${c.separationDeg.toFixed(3)} derece / ${sepMin} yay-dakika. Bu olcum hatasi degildir.
+${this.comparisonModeLabel()}
+Saat kaymasi ${this.hourOffset.toFixed(2)} sa | 1437 JD ${frame.historical.jdUt.toFixed(5)} | modern JD ${frame.modern.jdUt.toFixed(5)}
+1437 hesap: ${h.altDeg<0?'ufuk alti, sahte konum yok':line(h)} | kutup uzakligi ${polar1437} derece
+Gunumuz hesap: ${m.altDeg<0?'ufuk alti, sahte konum yok':line(m)} | kutup uzakligi ${polarNow} derece
+Donem farki ${c.separationDeg.toFixed(3)} derece / ${sepMin} yay-dakika | azimut farki ${dAz.toFixed(3)} derece / ${(dAz*60).toFixed(1)} yay-dakika. Bu olcum hatasi degildir.
 ${horizon}
+${precessionNote}
+Ay ve gezegenler yaklasik efemeristir; geometrik ufuk, atmosfer kirilmasi yok.
 ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
     this.infoCache.set(id,info);return info;
   }
@@ -284,7 +305,7 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
     if(this.milkyWay){
       this.root.remove(this.milkyWay);
       this.milkyWay.geometry.dispose();
-      (this.milkyWay.material as MeshBasicMaterial).dispose();
+      (this.milkyWay.material as ShaderMaterial).dispose();
       this.milkyWay=null;
     }
     if(!this.showMilkyWay||this.milkyTexture==null)return;
@@ -303,21 +324,49 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
     }
     pos.needsUpdate=true;
     geo.computeVertexNormals();
-    const mat=new MeshBasicMaterial({
-      map:this.milkyTexture,
+    // A single opaque sky backdrop. Ordinary opaque architecture and transparent
+    // foreground UI/instruments are drawn over it, never behind an additive overlay.
+    // Sphere positions were already transformed to local horizontal coordinates.
+    const mat=new ShaderMaterial({
+      uniforms:{
+        milkyMap:{value:this.milkyTexture},
+        skyBase:{value:this.nightColor.clone()},
+        skyStrength:{value:0.12},
+      },
+      vertexShader:`
+        varying vec2 vSkyUv;
+        varying vec3 vSkyDirection;
+        void main(){
+          vSkyUv=uv;
+          vSkyDirection=position;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+        }`,
+      fragmentShader:`
+        uniform sampler2D milkyMap;
+        uniform vec3 skyBase;
+        uniform float skyStrength;
+        varying vec2 vSkyUv;
+        varying vec3 vSkyDirection;
+        void main(){
+          float sinAlt=normalize(vSkyDirection).y;
+          // Stylized horizon extinction; not a physical atmospheric model.
+          float horizonFade=smoothstep(0.0,0.20791169,sinAlt);
+          vec3 milky=texture2D(milkyMap,vSkyUv).rgb;
+          vec3 sky=skyBase + milky*skyStrength*horizonFade;
+          gl_FragColor=vec4(sky,1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
       side:DoubleSide,
       depthWrite:false,
-      depthTest:false,
-      transparent:true,
-      opacity:0.92,
-      blending:AdditiveBlending,
+      depthTest:true,
+      transparent:false,
       toneMapped:false,
     });
-    mat.color.setRGB(1.85,1.85,1.85);
     this.milkyWay=new Mesh(geo,mat);
     this.milkyWay.name='heritage-milky-way';
     this.milkyWay.frustumCulled=false;
-    this.milkyWay.renderOrder=-2;
+    this.milkyWay.renderOrder=-1000;
     this.root.add(this.milkyWay);
   }
   private overlay: Group = new Group();
@@ -385,7 +434,7 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
       if (row.hip == null) continue;
       const star = this.catalog.find((item) => item.hip === row.hip);
       if (star == null) continue;
-      const placed = historicalCataloguePosition(row, star);
+      const placed = historicalCataloguePosition(row, star, this.comparisonFrame().historical);
       if (placed.altDeg < 0) continue;
       pos.push(...horizontalToDirection(placed.azDeg, placed.altDeg, SKY_RADIUS - 6));
     }
@@ -522,7 +571,8 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
         const point=(t:number)=>c.clone().addScaledVector(a,rad*Math.cos(t)).addScaledVector(b,rad*Math.sin(t));
         const x=point(a0),y=point(a1);out.push(x.x,x.y,x.z,y.x,y.y,y.z);}
     };
-    for(const s of refs){const c=compareStar(s,this.modern);ring(c.historical,old);ring(c.modern,modern);
+    const frame=this.comparisonFrame();
+    for(const s of refs){const c=compareStar(s,frame.modern,frame.historical);ring(c.historical,old);ring(c.modern,modern);
       if(s.id===this.selectedId&&c.historicalAboveHorizon&&c.modernAboveHorizon)lineArc(direction(c.historical),direction(c.modern),connect,48);}
     this.comparisonRoot.add(makeLines(old,0xf2c26b,.95),makeLines(modern,0x6ad8ff,.95),makeLines(connect,0xefc987,.7));
   }
@@ -538,6 +588,16 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
     } else {
       this.world.scene.background = this.nightColor;
     }
+    if(this.milkyWay){
+      const skyMat=this.milkyWay.material as ShaderMaterial;
+      const base=this.world.scene.background;
+      const skyBase=skyMat.uniforms['skyBase'];
+      if(base instanceof Color&&skyBase){(skyBase.value as Color).copy(base);}
+      // Optional artificial light lift suppresses the faint galactic background.
+      const pollution=this.showAtmosphere?Math.max(0,Math.min(1,this.lightPollution)):0;
+      const skyStrength=skyMat.uniforms['skyStrength'];
+      if(skyStrength)skyStrength.value=0.12*(1-0.75*pollution);
+    }
     for(const [id,m] of this.pickMeshes){
       const s=this.full.get(id);
       if(!s||s.altDeg<0){m.visible=false;m.position.set(0,-10000,0);continue;}
@@ -545,6 +605,12 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
     }
   }
   public override destroy():void{
+    if(this.milkyWay){
+      this.root.remove(this.milkyWay);
+      this.milkyWay.geometry.dispose();
+      (this.milkyWay.material as ShaderMaterial).dispose();
+      this.milkyWay=null;
+    }
     this.root.traverse((o)=>{
       if(!(o instanceof Points||o instanceof LineSegments))return;
       (o.geometry as BufferGeometry).dispose();

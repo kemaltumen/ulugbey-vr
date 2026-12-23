@@ -28,7 +28,7 @@ export function interpolateHistoricalToToday(t: number, now: Date = new Date()):
   }
   return {
     jdUt,
-    label: `Ara donem JD ${jdUt.toFixed(3)} | 1437-bugun`,
+    label: `Gosterim interpolasyonu JD ${jdUt.toFixed(3)} | fiziksel gozlem gecesi degil`,
     date: today.date,
     localMeanTime: '22:00',
     calendar: 'gregorian',

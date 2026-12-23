@@ -75,10 +75,17 @@ export interface StarComparison {
   historicalAboveHorizon: boolean;
   modernAboveHorizon: boolean;
 }
-export function compareStar(star: CatalogStar, epoch: Epoch = todayEpoch()): StarComparison {
-  const historical=propagateAtEpoch(star,HISTORICAL_EPOCH),modern=propagateAtEpoch(star,epoch);
+export function compareStar(
+  star: CatalogStar,
+  epoch: Epoch = todayEpoch(),
+  historicalEpoch: Epoch = HISTORICAL_EPOCH,
+): StarComparison {
+  const historical=propagateAtEpoch(star,historicalEpoch),modern=propagateAtEpoch(star,epoch);
   return {historical,modern,modernEpoch:epoch,separationDeg:horizontalSeparationDeg(historical,modern),
     historicalAboveHorizon:historical.altDeg>=0,modernAboveHorizon:modern.altDeg>=0};
+}
+export function azimuthDeltaDeg(fromAz: number, toAz: number): number {
+  return ((toAz - fromAz + 540) % 360) - 180;
 }
 export function compareReferences(catalog: CatalogStar[],epoch: Epoch=todayEpoch()): StarComparison[] {
   return catalog.filter(s=>s.hip!==null && (REFERENCE_HIPS as readonly number[]).includes(s.hip)).map(s=>compareStar(s,epoch));

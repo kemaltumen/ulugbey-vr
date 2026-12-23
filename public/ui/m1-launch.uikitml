@@ -25,7 +25,7 @@
     color: #c2a77d;
   }
   .btn {
-    height: 4.2;
+    height: 6.5;
     background-color: #172a3c;
     border-color: #b58a49;
     border-width: 0.17;
@@ -37,7 +37,7 @@
 <div class="panel" id="LaunchRoot">
   <span class="eyebrow" id="LaunchEyebrow">M1.2 Rasathane</span>
   <span class="title" id="LaunchTitle">Ulug Bey VR</span>
-  <span class="body" id="LaunchBody">1437 Semerkant rasathanesi. Kaynaklara dayali yaklasik rekonstruksiyon; gozlem catisina hos geldiniz.</span>
+  <span class="body" id="LaunchBody">1437 Semerkant rasathanesi. Kaynaklara dayali yaklasik rekonstruksiyon. Menuyu sol X veya Y ile acip kapatabilirsiniz. Tetik ile yildiz secilir.</span>
   <button class="btn" id="Btn_ShowMenus">Menuyu goster</button>
 </div>
 

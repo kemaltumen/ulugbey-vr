@@ -147,7 +147,7 @@ export async function prepareM1Runtime(world: World): Promise<void> {
     showModernSky: false,
     showZijSky: false,
     showStarNames: true,
-    menusHidden: false,
+    menusHidden: true,
     seated: false,
     magnifyDifferences: false,
     timePlaying: false,

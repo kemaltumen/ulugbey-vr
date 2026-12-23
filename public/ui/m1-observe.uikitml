@@ -1,52 +1,135 @@
 <style>
-.panel { width: 92; padding-top: 2.0; padding-right: 2.4; padding-bottom: 2.0; padding-left: 2.4; background-color: #081321ee; border-color: #b58a49; border-width: 0.3; border-radius: 1.1; flex-direction: column; gap: .45; }
-.title { font-size: 2.5; color: #f3c889; }
-.body { font-size: 1.85; color: #e0cfad; }
-.btn { height: 3.9; background-color: #172a3c; border-color: #b58a49; border-width: .17; border-radius: .48; color: #f4efe4; font-size: 1.75; }
-.row { flex-direction: row; gap: .55; }
-.half { width: 42; }
+.panel { width: 78; max-height: 52; padding-top: 1.6; padding-right: 1.8; padding-bottom: 1.6; padding-left: 1.8; background-color: #091321f2; border-color: #176B78; border-width: 0.28; border-radius: 1.2; flex-direction: column; gap: 1.4; }
+.header { flex-direction: row; gap: 1.4; align-items: center; }
+.headerText { flex-grow: 1; flex-direction: column; gap: 0.4; }
+.title { font-size: 2.8; color: #F3C889; }
+.body { font-size: 2.1; color: #f4efe4; }
+.btn { height: 6.5; background-color: #122033; border-color: #3d5368; border-width: 0.18; border-radius: 0.7; color: #fbf6e7; font-size: 2.2; }
+.nav { height: 6.5; width: 10; background-color: #122033; border-color: #B58A49; border-width: 0.18; border-radius: 0.7; color: #fbf6e7; font-size: 2.4; }
+.row { flex-direction: row; gap: 1.4; }
+.half { width: 36.3; }
+.page { display: none; flex-direction: column; gap: 1.4; }
+.pageHome { display: flex; flex-direction: column; gap: 1.4; }
 </style>
 <div class="panel" id="ObserveRoot">
-<span class="title" id="EpochLabel">5 Temmuz 1437 | 22:00 LMT</span>
+<div class="header">
+<div class="headerText">
+<span class="title" id="MenuTitle">Ulug Bey VR</span>
+<span class="body" id="EpochLabel">5 Temmuz 1437 | 22:00 LMT</span>
+</div>
+<button class="nav" id="Btn_MenuBack">Geri</button>
+<button class="nav" id="Btn_MenuClose">Kapat</button>
+</div>
 <span class="body" id="ModeLabel">Mod: Serbest kesif</span>
-<div class="row"><button class="btn half" id="Btn_ModeFree">Serbest kesif</button><button class="btn half" id="Btn_ModeResearch">Bilimsel arastirma</button></div>
-<button class="btn" id="Btn_ModeTour">Rehberli tur</button>
-<div class="row"><button class="btn half" id="Btn_Historical">1437</button><button class="btn half" id="Btn_Today">Bugun 22:00</button></div>
+<div class="page pageHome" id="Page_home">
+<div class="row"><button class="btn half" id="Nav_sky">Gokyuzu</button><button class="btn half" id="Nav_stars">Yildizlar</button></div>
+<div class="row"><button class="btn half" id="Nav_research">Arastirma</button><button class="btn half" id="Nav_tour">Rehberli tur</button></div>
+<div class="row"><button class="btn half" id="Nav_places">Kesfet</button><button class="btn half" id="Nav_settings">Ayarlar</button></div>
+</div>
+<div class="page" id="Page_sky">
+<div class="row"><button class="btn half" id="Nav_epoch">Gozlem zamani</button><button class="btn half" id="Nav_layers">Gok katmanlari</button></div>
+<div class="row"><button class="btn half" id="Nav_clock">Zaman kontrolu</button><button class="btn half" id="Nav_appearance">Gokyuzu gorunumu</button></div>
+<div class="row"><button class="btn half" id="Nav_precession">Presesyon ve farklar</button><button class="btn half" id="Btn_SkyOnly">Saf gokyuzu</button></div>
+</div>
+<div class="page" id="Page_epoch">
+<div class="row"><button class="btn half" id="Btn_Historical">1437 gogu</button><button class="btn half" id="Btn_Today">Bugunun gogu</button></div>
 <div class="row"><button class="btn half" id="Btn_Compare">Karsilastir</button><button class="btn half" id="Btn_Seasonal">Ayni mevsim</button></div>
-<div class="row"><button class="btn half" id="Btn_Sidereal">Ayni yildiz zamani</button><button class="btn half" id="Btn_SkyOnly">Saf gokyuzu</button></div>
-<div class="row"><button class="btn half" id="Btn_LayerZij">Zic elmas</button><button class="btn half" id="Btn_LayerHist">1437 daire</button></div>
-<div class="row"><button class="btn half" id="Btn_LayerModern">Bugun carpi</button><button class="btn half" id="Btn_Names">Yildiz adlari</button></div>
-<div class="row"><button class="btn half" id="Btn_Grid">Gok koordinatlari</button><button class="btn half" id="Btn_Constellations">Takimyildizlar</button></div>
-<div class="row"><button class="btn half" id="Btn_MilkyWay">Samanyolu</button><button class="btn half" id="Btn_Atmosphere">Atmosfer</button></div>
-<div class="row"><button class="btn half" id="Btn_Light">Isik kirliligi</button><button class="btn half" id="Btn_TimePlay">Oynat / durdur</button></div>
-<div class="row"><button class="btn half" id="Btn_TimeBack">Zaman geri</button><button class="btn half" id="Btn_TimeFwd">Zaman ileri</button></div>
-<div class="row"><button class="btn half" id="Btn_TimeFast">Hizlandir</button><button class="btn half" id="Btn_Magnify">Farki buyut</button></div>
-<button class="btn" id="Btn_Precess">Presesyon / kutup</button>
+<button class="btn" id="Btn_Sidereal">Ayni yildiz zamani</button>
+</div>
+<div class="page" id="Page_layers">
+<div class="row"><button class="btn half" id="Btn_LayerZij">Zic olcumleri</button><button class="btn half" id="Btn_LayerHist">1437 hesaplanan</button></div>
+<div class="row"><button class="btn half" id="Btn_LayerModern">Bugun hesaplanan</button><button class="btn half" id="Btn_Grid">Koordinat cizgileri</button></div>
+<div class="row"><button class="btn half" id="Btn_Constellations">Takimyildizlar</button><button class="btn half" id="Btn_Names">Yildiz adlari</button></div>
+</div>
+<div class="page" id="Page_clock">
+<div class="row"><button class="btn half" id="Btn_TimeBack">1 saat geri</button><button class="btn half" id="Btn_TimeFwd">1 saat ileri</button></div>
+<div class="row"><button class="btn half" id="Btn_TimePlay">Oynat / durdur</button><button class="btn half" id="Btn_TimeFast">Zaman hizi</button></div>
+</div>
+<div class="page" id="Page_appearance">
+<button class="btn" id="Btn_MilkyWay">Samanyolu</button>
+<button class="btn" id="Btn_Atmosphere">Atmosfer gorunumu</button>
+<button class="btn" id="Btn_Light">Isik kirliligi</button>
+<span class="body" id="SkyHint">Ufuk gecisi basitlestirilmis atmosferdir; fiziksel sacilma modeli degildir.</span>
+</div>
+<div class="page" id="Page_precession">
+<button class="btn" id="Btn_Precess">Presesyon adimi</button>
+<button class="btn" id="Btn_Magnify">Fark halkasi 5x</button>
+</div>
+<div class="page" id="Page_stars">
 <span class="title" id="StarTitle">Yildiz secilmedi</span>
-<span class="body" id="StarInfo">Yildiza bakip kontrolcu tetigini kullanin.</span>
 <div class="row"><button class="btn half" id="Btn_PrevStar">Onceki yildiz</button><button class="btn half" id="Btn_NextStar">Sonraki yildiz</button></div>
-<div class="row"><button class="btn half" id="Btn_SearchStar">Yildiz ara</button><button class="btn half" id="Btn_PlayStar">Yildiz anlatimi</button></div>
-<div class="row"><button class="btn half" id="Btn_Observe">Cati / gozlem</button><button class="btn half" id="Btn_West">Bati / sehir</button></div>
-<div class="row"><button class="btn half" id="Btn_Table">Calisma odasi</button><button class="btn half" id="Btn_Meridian">Meridyen aleti</button></div>
-<div class="row"><button class="btn half" id="Btn_Entrance">Alt galeri</button><button class="btn half" id="Btn_ResetAstrolabe">Usturlabi sifirla</button></div>
-<div class="row"><button class="btn half" id="Btn_PlayInstrument">Alet anlatimi</button><button class="btn half" id="Btn_TourGo">Tur noktasina git</button></div>
-<div class="row"><button class="btn half" id="Btn_TourPrev">Tur geri</button><button class="btn half" id="Btn_TourNext">Tur ileri</button></div>
-<span class="body" id="MeridianInfo">Meridyen: 44.0 derece</span>
-<div class="row"><button class="btn half" id="Btn_CartDown">Alet -1 derece</button><button class="btn half" id="Btn_CartUp">Alet +1 derece</button></div>
-<button class="btn" id="Btn_Transit">Secili yildizin meridyen gecisi</button>
-<div class="row"><button class="btn half" id="Btn_Experiment">Deney sec</button><button class="btn half" id="Btn_MeasureAlt">Bagimsiz olc</button></div>
-<div class="row"><button class="btn half" id="Btn_MeasureSep">Acisal uzaklik</button><button class="btn half" id="Btn_RevealCalc">Hesabi goster</button></div>
-<div class="row"><button class="btn half" id="Btn_ExportCsv">CSV kaydet</button><button class="btn half" id="Btn_SitStand">Otur / ayakta</button></div>
-<span class="body" id="LabInfo">Olcum laboratuvari hazir. Once bagimsiz olcum kaydedin.</span>
-<div class="row"><button class="btn half" id="Btn_QuizA">A</button><button class="btn half" id="Btn_QuizB">B</button></div>
-<div class="row"><button class="btn half" id="Btn_QuizC">C</button><button class="btn half" id="Btn_QuizNext">Sonraki soru</button></div>
-<span class="body" id="QuizInfo">Degerlendirme: 8 soru, hesap gerekmez.</span>
-<div class="row"><button class="btn half" id="Btn_Audio">Sesi kapat / ac</button><button class="btn half" id="Btn_PauseAudio">Sesi durdur</button></div>
-<div class="row"><button class="btn half" id="Btn_Volume">Ses seviyesi</button><button class="btn half" id="Btn_ReplayAudio">Anlatimi tekrarla</button></div>
-<div class="row"><button class="btn half" id="Btn_Ambience">Ortam sesi</button><button class="btn half" id="Btn_HideMenus">Menuyu gizle</button></div>
-<div class="row"><button class="btn half" id="Btn_ResetView">Gozleme don</button><button class="btn half" id="Btn_Sources">Kaynaklar</button></div>
-<button class="btn" id="Btn_Zij">Zic katalog olcumu / karsilastir</button>
+<div class="row"><button class="btn half" id="Btn_SearchStar">Yildiz ara</button><button class="btn half" id="Btn_PlayStar">Sesli yildiz bilgisi</button></div>
+<div class="row"><button class="btn half" id="Nav_starDetails">Yildiz bilgileri</button><button class="btn half" id="Nav_zij">Zic katalogu</button></div>
+</div>
+<div class="page" id="Page_starDetails">
+<button class="btn" id="Nav_starObservation">Gozlem konumlari</button>
+<button class="btn" id="Nav_starScience">Bilimsel karsilastirma</button>
+<button class="btn" id="Nav_starSources">Kaynak ve yontem</button>
+</div>
+<div class="page" id="Page_starObservation">
+<span class="body" id="StarInfo">Yildiza bakip kontrolcu tetigini kullanin.</span>
+</div>
+<div class="page" id="Page_starScience">
 <span class="body" id="ZijInfo">Belgeli veri varsa gosterilir.</span>
+</div>
+<div class="page" id="Page_starSources">
 <span class="body" id="SourceInfo">HYG 4.4 | Zic Verbunt ve van Gent 2012 | NASA SVS 4851 Samanyolu</span>
+<button class="btn" id="Btn_Sources">Kaynaklar</button>
+</div>
+<div class="page" id="Page_zij">
+<button class="btn" id="Btn_Zij">Zic kaydi</button>
+<button class="btn" id="Nav_starSourcesFromZij">Kaynak ve yontem</button>
+</div>
+<div class="page" id="Page_research">
+<button class="btn" id="Btn_ModeResearch">Arastirmayi baslat</button>
+<div class="row"><button class="btn half" id="Nav_instruments">Gozlem aletleri</button><button class="btn half" id="Nav_experiments">Deneyler</button></div>
+<div class="row"><button class="btn half" id="Nav_measurements">Olcum defteri</button><button class="btn half" id="Nav_quiz">Bilgi yoklama</button></div>
+</div>
+<div class="page" id="Page_instruments">
+<button class="btn" id="Btn_PlayInstrument">Alet anlatimi</button>
+<button class="btn" id="Btn_ResetAstrolabe">Usturlabi sifirla</button>
+<button class="btn" id="Nav_meridian">Meridyen olcumu</button>
+</div>
+<div class="page" id="Page_meridian">
+<span class="body" id="MeridianInfo">Meridyen: 44.0 derece</span>
+<div class="row"><button class="btn half" id="Btn_CartDown">Arabayi alcalt</button><button class="btn half" id="Btn_CartUp">Arabayi yukselt</button></div>
+<button class="btn" id="Btn_Transit">Meridyen gecisi</button>
+</div>
+<div class="page" id="Page_experiments">
+<button class="btn" id="Btn_Experiment">Deneyi degistir</button>
+<button class="btn" id="Nav_measurementsFromExp">Olcum defteri</button>
+</div>
+<div class="page" id="Page_measurements">
+<span class="body" id="LabInfo">Olcum laboratuvari hazir. Once bagimsiz olcum kaydedin.</span>
+<div class="row"><button class="btn half" id="Btn_MeasureAlt">Yukseklik olc</button><button class="btn half" id="Btn_MeasureSep">Acisal ayrim olc</button></div>
+<div class="row"><button class="btn half" id="Btn_RevealCalc">Hesabi goster</button><button class="btn half" id="Btn_ExportCsv">CSV disa aktar</button></div>
+</div>
+<div class="page" id="Page_quiz">
+<span class="body" id="QuizInfo">Degerlendirme: 8 soru, hesap gerekmez.</span>
+<div class="row"><button class="btn half" id="Btn_QuizA">A secenegi</button><button class="btn half" id="Btn_QuizB">B secenegi</button></div>
+<div class="row"><button class="btn half" id="Btn_QuizC">C secenegi</button><button class="btn half" id="Btn_QuizNext">Sonraki soru</button></div>
+</div>
+<div class="page" id="Page_tour">
 <span class="body" id="TourInfo">Rehberli tur kapali.</span>
+<button class="btn" id="Btn_ModeTour">Turu baslat</button>
+<div class="row"><button class="btn half" id="Btn_TourPrev">Onceki bolum</button><button class="btn half" id="Btn_TourNext">Sonraki bolum</button></div>
+<div class="row"><button class="btn half" id="Btn_TourGo">Konuma git</button><button class="btn half" id="Btn_ReplayAudio">Anlatimi yeniden dinle</button></div>
+</div>
+<div class="page" id="Page_places">
+<div class="row"><button class="btn half" id="Btn_Observe">Gozlem terasi</button><button class="btn half" id="Btn_West">Bati terasi</button></div>
+<div class="row"><button class="btn half" id="Btn_Table">Calisma masasi</button><button class="btn half" id="Btn_Entrance">Rasathane girisi</button></div>
+<div class="row"><button class="btn half" id="Btn_Meridian">Meridyen</button><button class="btn half" id="Btn_ResetView">Merkeze don</button></div>
+</div>
+<div class="page" id="Page_settings">
+<button class="btn" id="Btn_ModeFree">Serbest kesif</button>
+<button class="btn" id="Btn_HideMenus">Menuyu kapat</button>
+<div class="row"><button class="btn half" id="Nav_audio">Ses</button><button class="btn half" id="Nav_comfort">VR konforu</button></div>
+</div>
+<div class="page" id="Page_audio">
+<div class="row"><button class="btn half" id="Btn_Audio">Ses ac / kapa</button><button class="btn half" id="Btn_PauseAudio">Sesi durdur / surdur</button></div>
+<div class="row"><button class="btn half" id="Btn_Volume">Ses duzeyi</button><button class="btn half" id="Btn_Ambience">Ortam sesi</button></div>
+</div>
+<div class="page" id="Page_comfort">
+<button class="btn" id="Btn_SitStand">Otur / ayakta</button>
+</div>
 </div>
