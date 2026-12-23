@@ -1,6 +1,7 @@
 import {
   CylinderGeometry,
   Group,
+  LocomotionEnvironment,
   Mesh,
   MeshStandardMaterial,
   PlaneGeometry,
@@ -47,7 +48,8 @@ function makeMarker(name: string, x: number, z: number, color: number): Mesh {
 
 export async function buildM0ValidationScene(world: World): Promise<void> {
   const floor = makeFloor();
-  world.createTransformEntity(floor);
+  const floorEntity = world.createTransformEntity(floor);
+  floorEntity.addComponent(LocomotionEnvironment);
 
   const markers = [
     makeMarker('m0-marker-left', -0.7, -1.4, BRASS),

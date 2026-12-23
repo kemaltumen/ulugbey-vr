@@ -37,7 +37,7 @@ Managed emulator, Meta Quest 3 profile. Not a physical headset.
 | A09 grab / rotate / reset | PASS | Plate grabbed, rotated, reset to identity |
 | Sources panel | PASS | ICOMOS / UNESCO / HYG citation text |
 | Zîc | PASS | VizieR Verbunt & van Gent 2012, 1018 rows, SHA-256 `e1c6921233fa87bc0bb17f4f69da1801a1b376f52da4fdd502d79b7be320adf8`. Polaris HIP 11767 → `Zic U1`, published 26.7 arcmin, secure match |
-| M0 | PASS | Local `?m0=1` reported `M0 tani GLB yuklendi` |
+| M0 | PASS | Local `?m0=1` hid the heritage observatory, restored the diagnostic floor, markers, and token; status `M0 tani GLB yuklendi` |
 | `npm run check` | PASS | typecheck, lint, 20 tests, production build |
 | Physical Quest launch / stereo / tracking / re-entry | NOT TESTED | No headset session observed |
 | Quest FPS / thermal | NOT TESTED | No device measurement |
@@ -52,4 +52,5 @@ Managed emulator, Meta Quest 3 profile. Not a physical headset.
 
 Architecture is a source-based approximate reconstruction, not a surveyed replica.  
 Sky positions are calculated HYG 4.4 directions. Zîc rows are published catalogue values, not newly invented measurements.  
-Original repository `https://github.com/sevinctumen-wq/ulugbey_gokyuzu` was not modified.
+Original repository `https://github.com/sevinctumen-wq/ulugbey_gokyuzu` was not modified.  
+Live review origin: `https://kemaltumen.github.io/ulugbey-vr/`

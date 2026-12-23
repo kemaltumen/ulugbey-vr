@@ -7,6 +7,7 @@ import {
 } from '@iwsdk/core';
 import type { Material, Object3D } from '@iwsdk/core';
 import { setMessage } from '../app/status.js';
+import { applyM0Camera } from '../scenes/m0-isolation.js';
 
 function materialOf(object: Object3D): Material | Material[] | undefined {
   if (!('material' in object)) {
@@ -41,6 +42,9 @@ export class DiagnosticSelectSystem extends createSystem({
   }
 
   public override update(): void {
+    if (this.world.session == null) {
+      applyM0Camera(this.world);
+    }
     this.queries.selectable.entities.forEach((entity) => {
       const object = entity.object3D;
       if (object == null) {

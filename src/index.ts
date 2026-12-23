@@ -13,6 +13,7 @@ import {
   setMessage,
   setText,
 } from './app/status.js';
+import { isolateM0Diagnostic } from './scenes/m0-isolation.js';
 import { buildM0ValidationScene } from './scenes/m0-validation-scene.js';
 import { prepareM1Runtime } from './scenes/m1-runtime-scene.js';
 import { DiagnosticSelectSystem } from './systems/diagnostic-select-system.js';
@@ -53,6 +54,7 @@ async function boot(): Promise<void> {
 
   if (isM0Diagnostic()) {
     world.registerSystem(DiagnosticSelectSystem);
+    isolateM0Diagnostic(world);
     try {
       await buildM0ValidationScene(world);
       setText('status-glb', 'M0 tani GLB yuklendi');
