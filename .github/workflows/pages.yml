@@ -55,6 +55,10 @@ jobs:
           test -f dist/models/m1/a09.glb
           test -f dist/data/m1_bright_stars.json
           test -f dist/data/ulughbeg-zij.json
+          test -f dist/data/heritage-education/content.tr.json
+          test -f dist/data/heritage-education/audio/tour_01_welcome.mp3
+          test -f dist/data/heritage-education/audio/night_ambience.mp3
+          test -f dist/data/heritage-education/audio/star_vega.mp3
           test -f dist/sw.js
           test -f dist/textures/sky/nasa_milkyway_2020_celestial_4k.jpg
           test -f dist/decoders/draco/gltf/draco_decoder.wasm

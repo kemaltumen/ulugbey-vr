@@ -129,6 +129,7 @@ async function boot(): Promise<void> {
       }
     },
     () => {
+      world.getSystem(M1AudioSystem)?.stopAll();
       world.exitXR();
     },
   );

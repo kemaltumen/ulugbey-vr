@@ -45,6 +45,10 @@ const VERT = `attribute float size; attribute vec3 color; varying vec3 vColor;
 void main(){vColor=color;gl_PointSize=size;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
 const FRAG = `varying vec3 vColor;
 void main(){float d=length(gl_PointCoord-vec2(.5));if(d>.5)discard;float a=1.-smoothstep(.10,.50,d);gl_FragColor=vec4(vColor,a);}`;
+const FRAG_DIAMOND = `varying vec3 vColor;
+void main(){vec2 p=abs(gl_PointCoord-vec2(.5));if(p.x+p.y>.5)discard;gl_FragColor=vec4(vColor,1.);}`;
+const FRAG_CROSS = `varying vec3 vColor;
+void main(){vec2 p=abs(gl_PointCoord-vec2(.5));if(min(p.x,p.y)>.12||length(p)>.5)discard;gl_FragColor=vec4(vColor,1.);}`;
 const label = (s: CatalogStar) => s.proper ?? s.bayer ?? `HYG ${s.id}`;
 const direction = (s: PropagatedStar, r = SKY_RADIUS) => new Vector3(...horizontalToDirection(s.azDeg,s.altDeg,r));
 const refSet = new Set<number>(REFERENCE_HIPS);
@@ -205,11 +209,17 @@ export class M1SkySystem extends createSystem({}) {
     const zijLine=zij==null
       ? 'Zic: bu HIP icin dogrulanmis satir yok.'
       : `Zic U${zij.u} | ekliptik ${zij.longitudeDeg.toFixed(3)} / ${zij.latitudeDeg.toFixed(3)} | yayinlanan uzaklik ${zij.publishedDistanceArcmin??'yok'} yay-dakika | olcum artigi, donem farkindan ayridir.`;
+    const polar1437 = (90 - h.decDegDate).toFixed(2);
+    const polarNow = (90 - m.decDegDate).toFixed(2);
+    const horizon = h.altDeg < 0 || m.altDeg < 0
+      ? 'Secili donemde ufuk altiysa sahte konum gosterilmez; zamani degistirin.'
+      : 'Secili donemde ufuk ustunde.';
     const info=`${names}
 Kadir ${s.mag.toFixed(2)} | B-V ${s.colorIndexBV??'yok'} | HYG 4.4
-1437 hesap: ${line(h)}
-Gunumuz hesap: ${line(m)}
+1437 hesap: ${line(h)} | kutup uzakligi ${polar1437} derece
+Gunumuz hesap: ${line(m)} | kutup uzakligi ${polarNow} derece
 Donem farki ${c.separationDeg.toFixed(3)} derece / ${sepMin} yay-dakika. Bu olcum hatasi degildir.
+${horizon}
 ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
     this.infoCache.set(id,info);return info;
   }
@@ -247,7 +257,8 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
     geo.setAttribute('position',new BufferAttribute(pos,3));
     geo.setAttribute('color',new BufferAttribute(rgb,3));
     geo.setAttribute('size',new BufferAttribute(size,1));
-    const points=new Points(geo,new ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,transparent:true,depthWrite:false}));
+    const fragment = tint == null ? FRAG : FRAG_CROSS;
+    const points=new Points(geo,new ShaderMaterial({vertexShader:VERT,fragmentShader:fragment,transparent:true,depthWrite:false}));
     points.frustumCulled=false;
     return points;
   }
@@ -382,9 +393,15 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
     const n = pos.length / 3;
     const geo = new BufferGeometry();
     geo.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
-    geo.setAttribute('color', new BufferAttribute(new Float32Array(n * 3).fill(0.95), 3));
-    geo.setAttribute('size', new BufferAttribute(new Float32Array(n).fill(3.4), 1));
-    const points = new Points(geo, new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false }));
+    const gold = new Float32Array(n * 3);
+    for (let i = 0; i < n; i += 1) {
+      gold[i * 3] = 0.851;
+      gold[i * 3 + 1] = 0.667;
+      gold[i * 3 + 2] = 0.290;
+    }
+    geo.setAttribute('color', new BufferAttribute(gold, 3));
+    geo.setAttribute('size', new BufferAttribute(new Float32Array(n).fill(4.2), 1));
+    const points = new Points(geo, new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG_DIAMOND, transparent: true, depthWrite: false }));
     points.frustumCulled = false;
     points.name = 'heritage-zij-layer';
     this.overlay.add(points);

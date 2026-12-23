@@ -1,0 +1,5 @@
+# Ses varlıkları
+Özgün Türkçe kurmaca anlatıcı, kullanıcı onayıyla bu çalışma için oluşturuldu; gerçek kişi sesi taklit edilmedi. Dört tur bölümü, yedi yıldız ve dört araç anlatımı ile özgün gece ortamı OpenAI Sound üzerinden üretildi. Kullanılan metinler NARRATION_SCRIPTS_TR.json içinde. İçerikte üçüncü taraf müzik veya kayıt talep edilmedi.
+İlk ve son örnekleri sessiz aralıklarda ayrılmış yıldız/alet bölümleri bağımsız MP3 olarak dışa aktarıldı. Anlatımlar mono 48 kHz, 96 kbps; ses düzeyi düzenlendi. Ortam 48 kHz stereo 128 kbps; 1 saniyelik geçiş eklenerek 29 saniyelik döngü adayı oluşturuldu. MP3 gecikmesi ve gerçek döngü birleşimi runtime'da dinlenmelidir.
+Doğrulama: MP3 decode, süre, örnek tepe düzeyi ve RMS; validation/audio_validation.json içinde. Telaffuz, kelime eksikliği ve doğallık kulakla teyit edilmedi. Bu nedenle sesin nihai işitsel kabulü bekliyor. Yazılı içerik ve manuel tekrar kontrolleri her durumda kullanılmalı.
+Ana WAV üretim dosyaları ve özel continuation verileri runtime paketine eklenmemiştir; paket yalnız dağıtıma yönelik MP3'leri içerir.

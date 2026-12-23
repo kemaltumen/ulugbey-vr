@@ -1,20 +1,59 @@
 import { LocomotionSystem, Vector3, createSystem } from '@iwsdk/core';
 import { M1ExperienceState } from '../components/m1-state.js';
+import { NavigationGuard } from '../heritage-education/navigation-guard.js';
+import { ObservatoryPhysics } from '../heritage-education/observatory-physics.js';
 import {
   SEATED_EYE_M,
   STANDING_EYE_M,
-  resolveSafePose,
-  type PlayerPose,
 } from '../science/movement-safety.js';
 
 export class M1SafetySystem extends createSystem({
   state: { required: [M1ExperienceState] },
 }) {
   private readonly target = new Vector3();
+  private readonly physics = new ObservatoryPhysics();
+  private guard: NavigationGuard | null = null;
   private restoredHint = '';
+  private vignette: HTMLDivElement | null = null;
 
   public lastRestoreHint(): string {
     return this.restoredHint;
+  }
+
+  public physicsAdapter(): ObservatoryPhysics {
+    return this.physics;
+  }
+
+  public guardOrNull(): NavigationGuard | null {
+    return this.guard;
+  }
+
+  public teleportFeet(x: number, y: number, z: number): boolean {
+    if (this.guard == null) {
+      return false;
+    }
+    const next = this.physics.poseFromPlayer(x, y, z);
+    const accepted = this.guard.teleport(next);
+    const ok =
+      Math.hypot(accepted.x - next.x, accepted.z - next.z) < 0.05 &&
+      accepted.floorId === next.floorId;
+    if (ok) {
+      this.applyPose(accepted.x, accepted.y, accepted.z);
+      this.writeLastSafe(accepted.x, accepted.y, accepted.z);
+    }
+    return ok;
+  }
+
+  public override init(): void {
+    const vignette = document.createElement('div');
+    vignette.id = 'comfort-vignette';
+    vignette.style.cssText =
+      'pointer-events:none;position:fixed;inset:0;z-index:20;opacity:0;transition:opacity 120ms linear;background:radial-gradient(circle at center, transparent 42%, rgba(9,19,33,.78) 100%)';
+    document.body.appendChild(vignette);
+    this.vignette = vignette;
+    this.cleanupFuncs.push(() => {
+      vignette.remove();
+    });
   }
 
   public override update(): void {
@@ -22,33 +61,50 @@ export class M1SafetySystem extends createSystem({
     if (state == null) {
       return;
     }
-    const player = this.world.player.position;
-    const pose: PlayerPose = { x: player.x, y: player.y, z: player.z };
-    const lastSafe: PlayerPose = {
-      x: Number(state.getValue(M1ExperienceState, 'lastSafeX')),
-      y: Number(state.getValue(M1ExperienceState, 'lastSafeY')),
-      z: Number(state.getValue(M1ExperienceState, 'lastSafeZ')),
-    };
-    const resolved = resolveSafePose(pose, lastSafe);
-    if (resolved.restored || resolved.slid) {
-      this.target.set(resolved.pose.x, resolved.pose.y, resolved.pose.z);
-      const locomotion = this.world.getSystem(LocomotionSystem);
-      if (locomotion) {
-        locomotion.setPlayerPosition(this.target);
-      } else {
-        this.world.player.position.copy(this.target);
-      }
-      this.restoredHint = resolved.restored
-        ? 'Son guvenli konuma donuldu.'
-        : 'Duvar sinirinda kaydirildi.';
+    if (!this.physics.isReady()) {
+      this.physics.bindWorld(this.world);
     }
-    if (!resolved.restored) {
-      state.setValue(M1ExperienceState, 'lastSafeX', resolved.pose.x);
-      state.setValue(M1ExperienceState, 'lastSafeY', resolved.floor.floorY);
-      state.setValue(M1ExperienceState, 'lastSafeZ', resolved.pose.z);
-      if (!resolved.slid) {
-        this.restoredHint = '';
+    const player = this.world.player.position;
+    if (this.guard == null && this.physics.isReady()) {
+      const initial = this.physics.poseFromPlayer(
+        Number(state.getValue(M1ExperienceState, 'lastSafeX')),
+        Number(state.getValue(M1ExperienceState, 'lastSafeY')),
+        Number(state.getValue(M1ExperienceState, 'lastSafeZ')),
+      );
+      try {
+        this.guard = new NavigationGuard(this.physics, initial);
+      } catch {
+        this.restoredHint = 'Baslangic zemini henuz guvenli degil.';
+        return;
       }
+    }
+    if (this.guard == null) {
+      return;
+    }
+
+    const candidate = this.physics.poseFromPlayer(player.x, player.y, player.z);
+    const accepted = this.guard.move(candidate);
+    const moved =
+      Math.hypot(accepted.x - player.x, accepted.z - player.z) > 1e-4 ||
+      Math.abs(accepted.y - player.y) > 1e-4;
+    if (moved) {
+      this.applyPose(accepted.x, accepted.y, accepted.z);
+      this.restoredHint = this.physics.safe(candidate)
+        ? 'Duvar veya zemin sinirinda duruldu.'
+        : 'Son guvenli konuma donuldu.';
+    } else {
+      this.restoredHint = '';
+    }
+    this.writeLastSafe(accepted.x, accepted.y, accepted.z);
+    state.setValue(M1ExperienceState, 'lastSafeX', accepted.x);
+    state.setValue(M1ExperienceState, 'lastSafeY', accepted.y);
+    state.setValue(M1ExperienceState, 'lastSafeZ', accepted.z);
+
+    const head = this.world.camera.getWorldPosition(this.target);
+    if (this.vignette != null) {
+      this.vignette.style.opacity = this.physics.headBlocked(head.x, head.y, head.z)
+        ? '1'
+        : '0';
     }
 
     const seated = Boolean(state.getValue(M1ExperienceState, 'seated'));
@@ -57,5 +113,23 @@ export class M1SafetySystem extends createSystem({
     if (!this.world.session && !review) {
       this.world.camera.position.y = eye;
     }
+  }
+
+  private applyPose(x: number, y: number, z: number): void {
+    this.target.set(x, y, z);
+    const locomotion = this.world.getSystem(LocomotionSystem);
+    if (locomotion) {
+      locomotion.setPlayerPosition(this.target);
+    } else {
+      this.world.player.position.copy(this.target);
+    }
+  }
+
+  private writeLastSafe(x: number, y: number, z: number): void {
+    const state = this.queries.state.entities.values().next().value;
+    if (state == null) return;
+    state.setValue(M1ExperienceState, 'lastSafeX', x);
+    state.setValue(M1ExperienceState, 'lastSafeY', y);
+    state.setValue(M1ExperienceState, 'lastSafeZ', z);
   }
 }

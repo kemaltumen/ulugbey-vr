@@ -1,0 +1,133 @@
+import type { BufferGeometry, Object3D, World } from '@iwsdk/core';
+import type { FootPose, PhysicsAdapter } from './navigation-guard.js';
+import {
+  floorIdForHeight,
+  headNearWall,
+  poseIsSafe,
+  sweepIsSafe,
+  transitionIsSafe,
+  type CollisionWorld,
+  type Triangle,
+} from './observatory-collision.js';
+
+const FLOOR_IDS = ['heritage-nav-roof', 'heritage-nav-galleries', 'a01-terrace'] as const;
+const WALL_IDS = ['a02-arches', 'heritage-interior', 'heritage-meridian'] as const;
+
+function meshGeometry(object: Object3D): BufferGeometry | undefined {
+  const candidate = object as Object3D & { isMesh?: boolean; geometry?: BufferGeometry };
+  return candidate.isMesh === true ? candidate.geometry : undefined;
+}
+
+function pushMeshTriangles(mesh: Object3D, out: Triangle[], wallsOnly: boolean): void {
+  const geometry = meshGeometry(mesh);
+  if (geometry == null) return;
+  const position = geometry.getAttribute('position');
+  mesh.updateWorldMatrix(true, false);
+  const matrix = mesh.matrixWorld;
+  const index = geometry.getIndex();
+  const ax = { x: 0, y: 0, z: 0 };
+  const bx = { x: 0, y: 0, z: 0 };
+  const cx = { x: 0, y: 0, z: 0 };
+  const read = (i: number, target: { x: number; y: number; z: number }): void => {
+    target.x = position.getX(i);
+    target.y = position.getY(i);
+    target.z = position.getZ(i);
+    const e = matrix.elements;
+    const x = target.x;
+    const y = target.y;
+    const z = target.z;
+    target.x = e[0] * x + e[4] * y + e[8] * z + e[12];
+    target.y = e[1] * x + e[5] * y + e[9] * z + e[13];
+    target.z = e[2] * x + e[6] * y + e[10] * z + e[14];
+  };
+  const emit = (ia: number, ib: number, ic: number): void => {
+    read(ia, ax);
+    read(ib, bx);
+    read(ic, cx);
+    if (wallsOnly) {
+      const minY = Math.min(ax.y, bx.y, cx.y);
+      const maxY = Math.max(ax.y, bx.y, cx.y);
+      if (maxY - minY < 0.35) return;
+    }
+    out.push({
+      ax: ax.x,
+      ay: ax.y,
+      az: ax.z,
+      bx: bx.x,
+      by: bx.y,
+      bz: bx.z,
+      cx: cx.x,
+      cy: cx.y,
+      cz: cx.z,
+    });
+  };
+  if (index != null) {
+    for (let i = 0; i < index.count; i += 3) {
+      emit(index.getX(i), index.getX(i + 1), index.getX(i + 2));
+    }
+    return;
+  }
+  for (let i = 0; i < position.count; i += 3) {
+    emit(i, i + 1, i + 2);
+  }
+}
+
+function collectTriangles(root: Object3D | undefined, out: Triangle[], wallsOnly: boolean): void {
+  if (root == null) return;
+  root.traverse((child) => {
+    if (meshGeometry(child) != null) {
+      pushMeshTriangles(child, out, wallsOnly);
+    }
+  });
+}
+
+export class ObservatoryPhysics implements PhysicsAdapter {
+  private worldData: CollisionWorld = { floors: [], walls: [] };
+  private ready = false;
+
+  public bindWorld(world: World): boolean {
+    const floors: Triangle[] = [];
+    const walls: Triangle[] = [];
+    for (const id of FLOOR_IDS) {
+      collectTriangles(world.getSceneObject(id) ?? undefined, floors, false);
+    }
+    for (const id of WALL_IDS) {
+      collectTriangles(world.getSceneObject(id) ?? undefined, walls, true);
+    }
+    if (floors.length === 0 || walls.length === 0) {
+      this.ready = false;
+      return false;
+    }
+    this.worldData = { floors, walls };
+    this.ready = true;
+    return true;
+  }
+
+  public isReady(): boolean {
+    return this.ready;
+  }
+
+  public collisionWorld(): CollisionWorld {
+    return this.worldData;
+  }
+
+  public poseFromPlayer(x: number, y: number, z: number): FootPose {
+    return { x, y, z, floorId: floorIdForHeight(y) };
+  }
+
+  public safe(p: FootPose): boolean {
+    return this.ready && poseIsSafe(this.worldData, p);
+  }
+
+  public sweep(from: FootPose, to: FootPose): boolean {
+    return this.ready && sweepIsSafe(this.worldData, from, to);
+  }
+
+  public transition(from: FootPose, to: FootPose): boolean {
+    return this.ready && transitionIsSafe(this.worldData, from, to);
+  }
+
+  public headBlocked(x: number, y: number, z: number): boolean {
+    return this.ready && headNearWall(this.worldData, x, y, z);
+  }
+}
