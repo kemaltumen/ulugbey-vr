@@ -88,7 +88,7 @@ export function visibleMarkers(
       direction: d,
       label: s.name.trim() || `Zîc U${s.zijNo}`,
       angleDeg: a,
-      showLabel: false,
+      showLabel: true,
     });
   }
   const priority = (s: Marker): number =>
@@ -97,20 +97,6 @@ export function visibleMarkers(
     (a, b) =>
       priority(a) - priority(b) || a.mag - b.mag || a.angleDeg - b.angleDeg || a.id - b.id,
   );
-  const labelled: Marker[] = [];
-  for (const m of result) {
-    const force = m.id === selected || m.id === hover;
-    if (
-      force ||
-      (labelled.length < QUEST_POLISH.markerMaxLabels &&
-        labelled.every(
-          (l) => angle(l.direction, m.direction) >= QUEST_POLISH.markerLabelSeparationDeg,
-        ))
-    ) {
-      m.showLabel = true;
-      labelled.push(m);
-    }
-  }
   return result;
 }
 

@@ -30,6 +30,7 @@ import { M1PanelSystem } from './systems/m1-panel-system.js';
 import { M1ScholarSystem } from './systems/m1-scholar-system.js';
 import { M1StarPanelSystem } from './systems/m1-star-panel-system.js';
 import { M1PanelTextSystem } from './systems/m1-panel-text-system.js';
+import { M1PointerSystem } from './systems/m1-pointer-system.js';
 import { checkIdle, keepOfflineCopy, startOffline } from './offline.js';
 import { bindOfflineProgress } from './app/offline-progress.js';
 import { ensureTurkishFonts } from './quest-polish/fonts.js';
@@ -89,6 +90,7 @@ async function boot(): Promise<void> {
     world.registerSystem(M1AstrolabeSystem);
     world.registerSystem(M1UiSystem);
     world.registerSystem(M1SelectSystem);
+    world.registerSystem(M1PointerSystem);
     world.registerSystem(M1ComfortSystem);
     world.registerSystem(M1SafetySystem);
     world.registerSystem(M1AudioSystem);

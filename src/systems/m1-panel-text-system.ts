@@ -32,6 +32,8 @@ type Overlay = {
   lastKey: string;
   widthM: number;
   heightM: number;
+  hoverId: string;
+  pressId: string;
 };
 
 const OBSERVE_IDS = [
@@ -246,7 +248,8 @@ export class M1PanelTextSystem extends createSystem({
   private readonly panelNormal = new Vector3();
   private readonly panelDelta = new Vector3();
   private fontsReady = false;
-  private lastTrigger = false;
+  private lastLeftTrigger = false;
+  private lastRightTrigger = false;
 
   public override init(): void {
     void ensureTurkishFonts().then(() => {
@@ -256,9 +259,9 @@ export class M1PanelTextSystem extends createSystem({
   }
 
   public override update(): void {
+    this.forwardClick();
     this.sync('LaunchPanel', LAUNCH_IDS, 92, 28);
     this.sync('ObservePanel', OBSERVE_IDS, 78, 40);
-    this.forwardClick();
   }
 
   private sync(
@@ -297,7 +300,7 @@ export class M1PanelTextSystem extends createSystem({
           | Array<{ opacity?: number; transparent?: boolean; depthWrite?: boolean }>;
       };
       if (mesh.isMesh !== true || mesh.material == null) return;
-      mesh.raycast = () => undefined;
+      Reflect.deleteProperty(mesh, 'raycast');
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const material of materials) {
         material.transparent = true;
@@ -307,31 +310,52 @@ export class M1PanelTextSystem extends createSystem({
     });
   }
 
-  private forwardClick(): void {
-    const right = this.input.xr.gamepads.right;
+  private triggerEdge(hand: 'left' | 'right'): boolean {
+    const pad = this.input.xr.gamepads[hand];
     const pressed =
-      right?.getSelectStart() === true ||
-      right?.getButtonDown(InputComponent.Trigger) === true ||
-      right?.getButtonPressed(InputComponent.Trigger) === true;
-    const started = pressed && !this.lastTrigger;
-    this.lastTrigger = pressed;
-    if (!started) return;
-    readAimRay(this.world, this.rayOrigin, this.rayDir);
+      pad?.getSelectStart() === true ||
+      pad?.getButtonDown(InputComponent.Trigger) === true ||
+      pad?.getButtonPressed(InputComponent.Trigger) === true;
+    const last = hand === 'left' ? this.lastLeftTrigger : this.lastRightTrigger;
+    if (hand === 'left') this.lastLeftTrigger = pressed;
+    else this.lastRightTrigger = pressed;
+    return pressed && !last;
+  }
+
+  private held(hand: 'left' | 'right'): boolean {
+    const pad = this.input.xr.gamepads[hand];
+    return (
+      pad?.getButtonPressed(InputComponent.Trigger) === true ||
+      pad?.getSelectStart() === true
+    );
+  }
+
+  private forwardClick(): void {
+    const startedLeft = this.triggerEdge('left');
+    const startedRight = this.triggerEdge('right');
     for (const id of ['ObservePanel', 'LaunchPanel'] as const) {
       const overlay = this.overlays.get(id);
       const root = this.world.getSceneObject(id);
       if (overlay == null || root == null || !overlay.mesh.visible) continue;
-      if (!this.hitOverlay(overlay)) continue;
       const ids = id === 'ObservePanel' ? OBSERVE_IDS : LAUNCH_IDS;
       const fallbackW = id === 'ObservePanel' ? 78 : 92;
       const fallbackH = id === 'ObservePanel' ? 40 : 28;
-      const hitId = this.buttonAt(id, root, ids, fallbackW, fallbackH);
-      if (hitId == null) return;
-      if (this.world.getSystem(M1UiSystem)?.activate(hitId) === true) return;
-      const asset = asUiKit(root);
-      const element = asset?.getElementById(hitId) as { dispatchEvent?: (event: Event) => void } | null;
-      element?.dispatchEvent?.(new Event('click'));
-      return;
+      overlay.hoverId = '';
+      overlay.pressId = '';
+      for (const hand of ['left', 'right'] as const) {
+        readAimRay(this.world, this.rayOrigin, this.rayDir, hand);
+        if (!this.hitOverlay(overlay)) continue;
+        const hitId = this.buttonAt(id, root, ids, fallbackW, fallbackH) ?? '';
+        overlay.hoverId = hitId;
+        if (this.held(hand) && hitId.length > 0) overlay.pressId = hitId;
+        const started = hand === 'left' ? startedLeft : startedRight;
+        if (!started || hitId.length === 0) continue;
+        if (this.world.getSystem(M1UiSystem)?.activate(hitId) === true) return;
+        const asset = asUiKit(root);
+        const element = asset?.getElementById(hitId) as { dispatchEvent?: (event: Event) => void } | null;
+        element?.dispatchEvent?.(new Event('click'));
+        return;
+      }
     }
   }
 
@@ -391,16 +415,25 @@ export class M1PanelTextSystem extends createSystem({
         map: texture,
         transparent: false,
         depthWrite: false,
-        depthTest: false,
+        depthTest: true,
       }),
     );
     mesh.name = `${id}-tr-text`;
     mesh.raycast = () => undefined;
-    mesh.renderOrder = 10000;
+    mesh.renderOrder = 10;
     mesh.frustumCulled = false;
     const entity = this.world.createTransformEntity(mesh);
     if (entity.object3D != null) entity.object3D.name = `${id}-tr-text`;
-    return { canvas, texture, mesh, lastKey: '', widthM: fallbackW / 100, heightM: fallbackH / 100 };
+    return {
+      canvas,
+      texture,
+      mesh,
+      lastKey: '',
+      widthM: fallbackW / 100,
+      heightM: fallbackH / 100,
+      hoverId: '',
+      pressId: '',
+    };
   }
 
   private panelCm(
@@ -443,7 +476,7 @@ export class M1PanelTextSystem extends createSystem({
     const panelSize = this.panelCm(root, fallbackW, fallbackH);
     const panelW = panelSize.width;
     const panelH = panelSize.height;
-    const labels: Array<{ text: string; cx: number; cy: number; w: number; h: number; button: boolean }> =
+    const labels: Array<{ id: string; text: string; cx: number; cy: number; w: number; h: number; button: boolean }> =
       [];
     root.updateWorldMatrix(true, true);
     for (const id of ids) {
@@ -477,6 +510,7 @@ export class M1PanelTextSystem extends createSystem({
         }
       }
       labels.push({
+        id,
         text,
         cx,
         cy,
@@ -485,7 +519,7 @@ export class M1PanelTextSystem extends createSystem({
         button: id.startsWith('Btn_') || id.startsWith('Nav_'),
       });
     }
-    const key = `${this.fontsReady ? '1' : '0'}|${panelW.toFixed(1)}x${panelH.toFixed(1)}|${labels
+    const key = `${this.fontsReady ? '1' : '0'}|${overlay.hoverId}|${overlay.pressId}|${panelW.toFixed(1)}x${panelH.toFixed(1)}|${labels
       .map((item) => `${item.text}@${item.cx.toFixed(1)},${item.cy.toFixed(1)},${item.w.toFixed(1)}x${item.h.toFixed(1)}`)
       .join('|')}`;
     if (key === overlay.lastKey) return;
@@ -511,10 +545,12 @@ export class M1PanelTextSystem extends createSystem({
       const w = (label.w / panelW) * overlay.canvas.width;
       const h = (label.h / panelH) * overlay.canvas.height;
       if (label.button) {
-        ctx.fillStyle = '#122033';
+        const hovered = overlay.hoverId === label.id;
+        const pressed = overlay.pressId === label.id;
+        ctx.fillStyle = pressed ? '#b58a49' : hovered ? '#1d4d5a' : '#122033';
         ctx.fillRect(x - w / 2, y - h / 2, w, h);
-        ctx.strokeStyle = '#3d5368';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = hovered || pressed ? '#f3c889' : '#3d5368';
+        ctx.lineWidth = hovered || pressed ? 4 : 2;
         ctx.strokeRect(x - w / 2, y - h / 2, w, h);
       }
       ctx.fillStyle = label.button ? '#fbf6e7' : '#f3c889';

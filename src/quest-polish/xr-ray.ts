@@ -5,8 +5,9 @@ export function readAimRay(
   world: World,
   origin: Vector3,
   direction: Vector3,
+  hand: 'left' | 'right' = 'right',
 ): void {
-  const ray = world.player.raySpaces.right as Object3D | undefined;
+  const ray = world.player.raySpaces[hand] as Object3D | undefined;
   if (world.session != null && ray != null) {
     ray.getWorldPosition(origin);
     ray.getWorldDirection(direction);

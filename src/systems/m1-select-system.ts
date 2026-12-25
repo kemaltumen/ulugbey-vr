@@ -47,15 +47,24 @@ export class M1SelectSystem extends createSystem({
     if (state?.getValue(M1ExperienceState, 'catalogMarkers') !== true) return;
     if (this.menuOpen()) return;
     const right = this.input.xr.gamepads.right;
-    if (right?.getSelectStart() !== true && right?.getButtonDown(InputComponent.Trigger) !== true) {
+    const left = this.input.xr.gamepads.left;
+    const pressed =
+      right?.getSelectStart() === true ||
+      right?.getButtonDown(InputComponent.Trigger) === true ||
+      left?.getSelectStart() === true ||
+      left?.getButtonDown(InputComponent.Trigger) === true;
+    if (!pressed) {
       return;
     }
-    readAimRay(this.world, this.rayOrigin, this.rayDir);
-    if (this.aimHitsUi()) return;
-    const catalog = this.world.getSystem(M1CatalogSystem);
-    const hit = catalog?.pickFromRay(this.rayOrigin, this.rayDir);
-    if (hit == null) return;
-    this.choose(hit.id, hit.label);
+    for (const hand of ['left', 'right'] as const) {
+      readAimRay(this.world, this.rayOrigin, this.rayDir, hand);
+      if (this.aimHitsUi()) return;
+      const catalog = this.world.getSystem(M1CatalogSystem);
+      const hit = catalog?.pickFromRay(this.rayOrigin, this.rayDir);
+      if (hit == null) continue;
+      this.choose(hit.id, hit.label);
+      return;
+    }
   }
 
   private aimHitsUi(): boolean {

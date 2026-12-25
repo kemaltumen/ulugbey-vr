@@ -200,6 +200,14 @@ export function enableReviewMode(world: World): void {
     'position:fixed;z-index:30;left:12px;bottom:12px;padding:8px 10px;background:rgba(9,19,33,.86);color:#c2a77d;font:12px Georgia,serif;border:1px solid #b58a49;max-width:520px;display:none';
   document.body.appendChild(diag);
 
+  const guide = document.createElement('div');
+  guide.id = 'review-controls';
+  guide.style.cssText =
+    'position:fixed;z-index:30;right:12px;bottom:12px;padding:10px 12px;background:rgba(9,19,33,.9);color:#f4efe4;font:12px Georgia,serif;border:1px solid #b58a49;max-width:320px;line-height:1.45';
+  guide.innerHTML =
+    '<strong style="color:#f3c889">İnceleme kontrolleri</strong><br>Sol X / Y: menüyü aç-kapat<br>Sağ A: katalog hale ve adları<br>Sol/sağ tetik: işaretle ve seç<br>Sol çubuk: yürü · Sağ çubuk: dön<br>1-9 kamera · V yürüyüş · G tanı';
+  document.body.appendChild(guide);
+
   const refreshBanner = () => {
     const preset = REVIEW_PRESETS[activePreset];
     banner.textContent =

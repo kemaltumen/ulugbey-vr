@@ -58,6 +58,31 @@ export function snapFeetToSupport(world: CollisionWorld, p: FootPose): FootPose 
   return { ...p, y: support };
 }
 
+const FLAT_SUPPORT_M = 0.04;
+const STAIR_STEP_M = 0.12;
+
+/** One authoritative foot pose. Horizontal wall contact never changes Y. */
+export function authoritativeFeet(
+  world: CollisionWorld,
+  proposed: FootPose,
+  last: FootPose,
+): FootPose {
+  const expected = expectedFloorY(proposed.floorId);
+  const support = expected == null ? null : floorSupportY(world, proposed.x, proposed.z, expected);
+  const wallNow = capsuleHitsWalls(world, { ...proposed, y: last.y });
+  const wallAhead = capsuleHitsWalls(world, proposed);
+  if (wallNow || wallAhead) {
+    return { ...proposed, y: last.y };
+  }
+  if (support == null) return proposed;
+  const supportDelta = Math.abs(support - last.y);
+  const expectedFlat = expected != null && Math.abs(support - expected) <= FLAT_SUPPORT_M;
+  if (expectedFlat || supportDelta < STAIR_STEP_M) {
+    return { ...proposed, y: support };
+  }
+  return { ...proposed, y: support };
+}
+
 function finitePose(p: FootPose): boolean {
   return [p.x, p.y, p.z].every(Number.isFinite) && p.floorId.length > 0;
 }
@@ -152,7 +177,7 @@ function closestPointOnTriangle(
   return [tri.ax + abx * v + acx * w, tri.ay + aby * v + acy * w, tri.az + abz * v + acz * w];
 }
 
-function capsuleHitsWalls(world: CollisionWorld, p: FootPose): boolean {
+export function capsuleHitsWalls(world: CollisionWorld, p: FootPose): boolean {
   const samples = [0.35, 0.9, 1.45];
   const radius = CAPSULE_RADIUS_M;
   for (const height of samples) {

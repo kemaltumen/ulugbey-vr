@@ -3,7 +3,11 @@ import type { FootPose, PhysicsAdapter } from './navigation-guard.js';
 import { inCityZone } from '../quest-polish/quest-polish.js';
 import { cityFloorTriangles, cityWallTriangles } from '../quest-polish/city-collision.js';
 import {
+  authoritativeFeet,
+  capsuleHitsWalls,
   floorIdForHeight,
+  expectedFloorY,
+  floorSupportY,
   headNearWall,
   poseIsSafe,
   snapFeetToSupport,
@@ -133,6 +137,20 @@ export class ObservatoryPhysics implements PhysicsAdapter {
 
   public snapToSupport(p: FootPose): FootPose {
     return this.ready ? snapFeetToSupport(this.worldData, p) : p;
+  }
+
+  public supportY(p: FootPose): number | null {
+    if (!this.ready) return null;
+    const expected = expectedFloorY(p.floorId) ?? p.y;
+    return floorSupportY(this.worldData, p.x, p.z, expected);
+  }
+
+  public wallContact(p: FootPose): boolean {
+    return this.ready && capsuleHitsWalls(this.worldData, p);
+  }
+
+  public authoritative(proposed: FootPose, last: FootPose): FootPose {
+    return this.ready ? authoritativeFeet(this.worldData, proposed, last) : proposed;
   }
 
   public safe(p: FootPose): boolean {

@@ -93,6 +93,7 @@ export class M1SafetySystem extends createSystem({
     const speedId = state.getValue(M1ExperienceState, 'walkSpeed') ?? 'normal';
     if (locomotion) locomotion.config.slidingSpeed.value = speedValue(speedId);
     const player = this.world.player.position;
+    const navmesh = { x: player.x, y: player.y, z: player.z };
     if (this.guard == null && this.physics.isReady()) {
       const initial = this.physics.poseFromPlayer(
         Number(state.getValue(M1ExperienceState, 'lastSafeX')),
@@ -110,14 +111,21 @@ export class M1SafetySystem extends createSystem({
       return;
     }
 
-    const candidate = this.physics.snapToSupport(
-      this.physics.poseFromPlayer(player.x, player.y, player.z),
-    );
-    const before = this.navTrace.enabled ? this.guard.current : null;
+    const raw = this.physics.poseFromPlayer(player.x, player.y, player.z);
+    const last = this.guard.current;
+    const physicsPose = this.physics.authoritative(raw, last);
+    const wallLocked =
+      this.physics.wallContact(physicsPose) ||
+      this.physics.wallContact(raw) ||
+      this.physics.wallContact({ ...physicsPose, y: last.y });
+    const candidate = wallLocked
+      ? { ...physicsPose, y: last.y }
+      : this.physics.snapToSupport(physicsPose);
+    const before = this.guard.current;
     const accepted = this.guard.move(candidate);
     const moved =
       Math.hypot(accepted.x - player.x, accepted.z - player.z) > 1e-4 ||
-      Math.abs(accepted.y - player.y) > 0.02;
+      Math.abs(accepted.y - player.y) > 1e-4;
     if (moved) {
       this.applyPose(accepted.x, accepted.y, accepted.z);
       this.restoredHint = this.physics.safe(candidate)
@@ -132,9 +140,29 @@ export class M1SafetySystem extends createSystem({
     state.setValue(M1ExperienceState, 'lastSafeZ', accepted.z);
 
     const head = this.world.camera.getWorldPosition(this.target);
-    if (before != null) {
-      const inputs = Array.from(this.world.session?.inputSources ?? [], (source) => ({ handedness: source.handedness, axes: Array.from(source.gamepad?.axes ?? []) }));
-      this.navTrace.record(before, candidate, accepted, this.world.player.position, head, this.physics.safe(candidate), inputs);
+    if (this.navTrace.enabled) {
+      const inputs = Array.from(this.world.session?.inputSources ?? [], (source) => ({
+        handedness: source.handedness,
+        axes: Array.from(source.gamepad?.axes ?? []),
+      }));
+      this.navTrace.record(
+        before,
+        candidate,
+        accepted,
+        this.world.player.position,
+        head,
+        this.physics.safe(candidate),
+        inputs,
+        {
+          rigY: this.world.player.position.y,
+          hmdLocalY: this.world.camera.position.y,
+          navmesh,
+          physics: physicsPose,
+          floorY: this.physics.supportY(accepted),
+          wallContact: this.physics.wallContact(accepted) || this.physics.wallContact(raw),
+          sweepSafe: this.physics.sweep(before, candidate),
+        },
+      );
     }
     if (this.vignette != null) {
       this.vignette.style.opacity = this.physics.headBlocked(head.x, head.y, head.z)

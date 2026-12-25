@@ -10,7 +10,7 @@ import {
   stepStar,
   visibleMarkers,
 } from '../src/quest-polish/quest-polish.js';
-import { SpatialPanelFollower, targetPanelPose } from '../src/quest-polish/spatial-panel.js';
+import { WorldLockedPanel, targetPanelPose } from '../src/quest-polish/spatial-panel.js';
 import { headerDateLine } from '../src/quest-polish/star-science.js';
 import { cityFloorTriangles, cityWallTriangles } from '../src/quest-polish/city-collision.js';
 
@@ -46,6 +46,7 @@ describe('quest polish helpers', () => {
       (d) => d[0] > 0.4,
     );
     expect(markers.map((item) => item.id)).toEqual([1]);
+    expect(markers[0]?.showLabel).toBe(true);
   });
 
   it('picks the nearest unoccluded star and steps a list', () => {
@@ -65,40 +66,28 @@ describe('quest polish helpers', () => {
     expect(SPEED_PRESETS.medium).toBe(2.5);
   });
 
-  it('places a following panel 1.3-1.5 m ahead and freezes on trigger', () => {
+  it('places a world-locked panel 1.2 m ahead and does not follow later motion', () => {
     const pose = targetPanelPose({
       headX: 11,
       headY: 1.65,
       headZ: 4,
       headYaw: Math.PI,
-      triggerHeld: false,
-      forceRecenter: true,
       blocked: () => false,
     });
     const dist = Math.hypot(pose.x - 11, pose.z - 4);
-    expect(dist).toBeGreaterThanOrEqual(1.3);
-    expect(dist).toBeLessThanOrEqual(1.5);
+    expect(dist).toBeCloseTo(1.2, 5);
     expect(pose.y).toBeCloseTo(1.47, 5);
-    const follow = new SpatialPanelFollower();
-    const first = follow.update(0.016, {
+    const lock = new WorldLockedPanel();
+    const first = lock.place({
       headX: 11,
       headY: 1.65,
       headZ: 4,
       headYaw: Math.PI,
-      triggerHeld: false,
-      forceRecenter: true,
       blocked: () => false,
     });
-    const frozen = follow.update(0.016, {
-      headX: 12.2,
-      headY: 1.65,
-      headZ: 4,
-      headYaw: Math.PI,
-      triggerHeld: true,
-      forceRecenter: false,
-      blocked: () => false,
-    });
-    expect(frozen.x).toBeCloseTo(first.x, 5);
+    expect(lock.isPlaced()).toBe(true);
+    expect(lock.pose().x).toBeCloseTo(first.x, 5);
+    expect(lock.pose().z).toBeCloseTo(first.z, 5);
   });
 
   it('updates the default 1437 header and builds city collision', () => {

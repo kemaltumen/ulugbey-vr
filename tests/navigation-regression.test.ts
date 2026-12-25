@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NavigationGuard, type FootPose } from '../src/heritage-education/navigation-guard.js';
 import {
+  authoritativeFeet,
   poseIsSafe,
   snapFeetToSupport,
   sweepIsSafe,
@@ -72,6 +73,14 @@ describe('navigation regression', () => {
     expect(guard.move(pose(0, 0, -1)).y).toBe(0);
     expect(guard.move({ x: Number.NaN, y: 0, z: 0, floorId: 'roof' }).x).toBe(0);
     expect(guard.move(pose(0, 0, -10, 'study')).floorId).toBe('roof');
+  });
+
+  it('keeps foot height unchanged during horizontal wall contact', () => {
+    const last = pose(0.7, 0, 0);
+    const proposed = pose(0.95, 0.04, -0.03);
+    const locked = authoritativeFeet(world, proposed, last);
+    expect(locked.y).toBe(0);
+    expect(locked.x).toBe(0.95);
   });
 
   it('allows a named same-floor teleport even when a straight sweep would cross a wall', () => {
