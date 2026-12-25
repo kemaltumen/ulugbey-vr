@@ -32,4 +32,10 @@ export const M1ExperienceState = createComponent('M1ExperienceState', {
   lastSafeX: { type: Types.Float32, default: 11 },
   lastSafeY: { type: Types.Float32, default: 0 },
   lastSafeZ: { type: Types.Float32, default: 4 },
+  walkSpeed: { type: Types.String, default: 'normal' },
+  catalogMarkers: { type: Types.Boolean, default: false },
+  starPanelOpen: { type: Types.Boolean, default: false },
+  panelRecenter: { type: Types.Int32, default: 0 },
+  cityActive: { type: Types.Boolean, default: false },
+  offlineReady: { type: Types.Boolean, default: false },
 });

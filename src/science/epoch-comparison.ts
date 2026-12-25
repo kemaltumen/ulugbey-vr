@@ -17,7 +17,7 @@ export interface Epoch {
 }
 export const HISTORICAL_EPOCH: Epoch = {
   jdUt: M1_OBSERVATION.julianDayUt,
-  label: '1437-07-05 (Julyen), Semerkant 22:00 LMT',
+  label: '1437-07-05 (Jülyen), Semerkant 22:00 LMT',
   date: '1437-07-05', localMeanTime: '22:00', calendar: 'julian',
 };
 export function gregorianJulianDay(year: number, month: number, day: number, hours: number): number {

@@ -7,6 +7,7 @@ import {
   SEATED_EYE_M,
   STANDING_EYE_M,
 } from '../science/movement-safety.js';
+import { speedValue } from '../quest-polish/quest-polish.js';
 
 export class M1SafetySystem extends createSystem({
   state: { required: [M1ExperienceState] },
@@ -30,7 +31,26 @@ export class M1SafetySystem extends createSystem({
     return this.guard;
   }
 
+  public rebindPhysics(): boolean {
+    const ok = this.physics.rebind(this.world);
+    this.guard = null;
+    return ok;
+  }
+
   public teleportFeet(x: number, y: number, z: number): boolean {
+    if (this.guard == null && this.physics.isReady()) {
+      const state = this.queries.state.entities.values().next().value;
+      const initial = this.physics.poseFromPlayer(
+        state?.getValue(M1ExperienceState, 'lastSafeX') ?? 11,
+        state?.getValue(M1ExperienceState, 'lastSafeY') ?? 0,
+        state?.getValue(M1ExperienceState, 'lastSafeZ') ?? 4,
+      );
+      try {
+        this.guard = new NavigationGuard(this.physics, initial);
+      } catch {
+        return false;
+      }
+    }
     if (this.guard == null) {
       return false;
     }
@@ -48,7 +68,8 @@ export class M1SafetySystem extends createSystem({
 
   public override init(): void {
     const locomotion = this.world.getSystem(LocomotionSystem);
-    if (locomotion) locomotion.config.slidingSpeed.value = 1.2; // walking profile; verify against installed IWSDK types
+    const stored = window.localStorage.getItem('ulugbey-walk-speed') ?? 'normal';
+    if (locomotion) locomotion.config.slidingSpeed.value = speedValue(stored);
     const vignette = document.createElement('div');
     vignette.id = 'comfort-vignette';
     vignette.style.cssText =
@@ -68,6 +89,9 @@ export class M1SafetySystem extends createSystem({
     if (!this.physics.isReady()) {
       this.physics.bindWorld(this.world);
     }
+    const locomotion = this.world.getSystem(LocomotionSystem);
+    const speedId = state.getValue(M1ExperienceState, 'walkSpeed') ?? 'normal';
+    if (locomotion) locomotion.config.slidingSpeed.value = speedValue(speedId);
     const player = this.world.player.position;
     if (this.guard == null && this.physics.isReady()) {
       const initial = this.physics.poseFromPlayer(
@@ -86,12 +110,14 @@ export class M1SafetySystem extends createSystem({
       return;
     }
 
-    const candidate = this.physics.poseFromPlayer(player.x, player.y, player.z);
+    const candidate = this.physics.snapToSupport(
+      this.physics.poseFromPlayer(player.x, player.y, player.z),
+    );
     const before = this.navTrace.enabled ? this.guard.current : null;
     const accepted = this.guard.move(candidate);
     const moved =
       Math.hypot(accepted.x - player.x, accepted.z - player.z) > 1e-4 ||
-      Math.abs(accepted.y - player.y) > 1e-4;
+      Math.abs(accepted.y - player.y) > 0.02;
     if (moved) {
       this.applyPose(accepted.x, accepted.y, accepted.z);
       this.restoredHint = this.physics.safe(candidate)

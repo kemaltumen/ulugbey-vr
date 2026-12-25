@@ -45,4 +45,7 @@ export default defineAssets({
   'a11-skyline': { name: 'a11-skyline', type: AssetType.GLTF, url: publicAssetUrl('models/heritage/timurid_samarkand.glb'), priority: 'lazy' },
   'heritage-nav-roof': { name: 'heritage-nav-roof', type: AssetType.GLTF, url: publicAssetUrl('models/heritage/nav_roof.glb'), priority: 'lazy' },
   'heritage-nav-galleries': { name: 'heritage-nav-galleries', type: AssetType.GLTF, url: publicAssetUrl('models/heritage/nav_galleries.glb'), priority: 'lazy' },
+  'ulugh-beg-seated': { name: 'ulugh-beg-seated', type: AssetType.GLTF, url: publicAssetUrl('models/quest-polish/ulugh_beg_seated.glb'), priority: 'lazy' },
+  'samarkand-walk': { name: 'samarkand-walk', type: AssetType.GLTF, url: publicAssetUrl('models/quest-polish/samarkand_walk.glb'), priority: 'lazy' },
+  'samarkand-nav': { name: 'samarkand-nav', type: AssetType.GLTF, url: publicAssetUrl('models/quest-polish/samarkand_nav.glb'), priority: 'lazy' },
 });

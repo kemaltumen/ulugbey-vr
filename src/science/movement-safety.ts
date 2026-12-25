@@ -24,6 +24,8 @@ export interface PlayerPose {
   z: number;
 }
 
+export const CITY_FLOOR_Y = 0.03;
+
 export function floorForHeight(y: number): FloorVolume {
   let best = FLOOR_VOLUMES[0] as FloorVolume;
   let bestDelta = Math.abs(y - best.floorY);

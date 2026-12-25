@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NavigationGuard, type FootPose } from '../src/heritage-education/navigation-guard.js';
 import {
   poseIsSafe,
+  snapFeetToSupport,
   sweepIsSafe,
   transitionIsSafe,
   wallSlideNormal,
@@ -51,6 +52,19 @@ describe('navigation regression', () => {
     expect(slid.z).toBeGreaterThan(0.05);
     const back = guard.move(pose(slid.x, slid.z - 0.08));
     expect(back.z).toBeLessThan(slid.z);
+  });
+
+  it('snaps a floor-band edge pose back onto support without hiding a drop', () => {
+    const edge = pose(0, 0, -0.45);
+    const snapped = snapFeetToSupport(world, edge);
+    expect(snapped.y).toBe(0);
+    expect(poseIsSafe(world, snapped)).toBe(true);
+    expect(snapFeetToSupport(world, pose(0, 0, 0.013)).y).toBe(0.013);
+    const guard = new NavigationGuard(adapter(), snapped);
+    const back = guard.move(snapFeetToSupport(world, pose(0, -0.08, -0.45)));
+    expect(back.z).toBeLessThan(-0.05);
+    expect(back.y).toBe(0);
+    expect(snapFeetToSupport(world, pose(0, 0, -1)).y).toBe(-1);
   });
 
   it('rejects a drop, NaN pose, and implicit floor change', () => {

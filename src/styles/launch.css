@@ -130,3 +130,8 @@ button:disabled {
 .message[data-kind='ok'] {
   color: #cfe3c4;
 }
+
+#offline-bar {
+  width: min(420px, 80vw);
+  height: 12px;
+}

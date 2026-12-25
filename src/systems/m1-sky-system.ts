@@ -180,17 +180,23 @@ export class M1SkySystem extends createSystem({}) {
     };
   }
   public comparisonModeLabel():string{
-    if(this.mode==='sidereal')return 'Ayni yildiz zamani: modern donem 1437 GMST ile hizalanir, 22:00 LMT degildir.';
-    if(this.mode==='seasonal')return 'Ayni mevsim: 14 Temmuz Gregoryen, 22:00 LMT; LST birebir ayni olmak zorunda degildir.';
-    if(this.mode==='compare')return 'Karsilastirma: 1437 ve bugun ayni 22:00 LMT saati, saat kaymasi iki tarafa uygulanir.';
-    if(this.mode==='today')return 'Bugun: Semerkant yerel ortalama gunes saati 22:00, tarayici saat diliminden bagimsiz.';
-    return '1437: Julyen 5 Temmuz 22:00 LMT.';
+    if(this.mode==='sidereal')return 'Aynı yıldız zamanı: modern dönem 1437 GMST ile hizalanır, 22:00 LMT değildir.';
+    if(this.mode==='seasonal')return 'Aynı mevsim: 14 Temmuz Gregoryen, 22:00 LMT; LST birebir aynı olmak zorunda değildir.';
+    if(this.mode==='compare')return 'Karşılaştırma: 1437 ve bugün aynı 22:00 LMT saati, saat kayması iki tarafa uygulanır.';
+    if(this.mode==='today')return 'Bugün: Semerkant yerel ortalama güneş saati 22:00, tarayıcı saat diliminden bağımsız.';
+    return '1437: Jülyen 5 Temmuz 22:00 LMT.';
   }
   public refreshLayers():void{
     if(this.ready)this.rebuild();
   }
   public catalogStars():CatalogStar[]{
     return this.catalog;
+  }
+  public zijRows():ZijRow[]{
+    return this.zij;
+  }
+  public propagated(id:number):PropagatedStar|null{
+    return this.full.get(id)??null;
   }
   public findByName(query:string):CatalogStar|undefined{
     const q=query.trim().toLowerCase();
@@ -214,33 +220,33 @@ export class M1SkySystem extends createSystem({}) {
     const s=this.catalog.find(c=>c.id===id);if(!s)return '';
     const frame=this.comparisonFrame();
     const c=compareStar(s,frame.modern,frame.historical),h=c.historical,m=c.modern;
-    const line=(p:PropagatedStar)=>`Az ${p.azDeg.toFixed(2)} / Yuks ${p.altDeg.toFixed(2)}${p.altDeg<0?' (ufuk alti)':''}`;
+    const line=(p:PropagatedStar)=>`Az ${p.azDeg.toFixed(2)} / Yüks ${p.altDeg.toFixed(2)}${p.altDeg<0?' (ufuk altı)':''}`;
     const sepMin=(c.separationDeg*60).toFixed(1);
     const dAz=azimuthDeltaDeg(h.azDeg,m.azDeg);
     const featured=FEATURED_STARS.find(item=>item.hip===s.hip);
     const zij=s.hip==null?undefined:this.zij.find(row=>row.hip===s.hip);
-    const names=`${s.proper??'adsiz'} | ${s.bayer??'Bayer yok'}${featured?` | ${featured.constellationTr}`:''}`;
+    const names=`${s.proper??'adsız'} | ${s.bayer??'Bayer yok'}${featured?` | ${featured.constellationTr}`:''}`;
     const zijLine=zij==null
-      ? 'Zic: bu HIP icin dogrulanmis satir yok.'
-      : `Zic U${zij.u} | HIP ${zij.hip??'yok'} | kimlik ${zij.identityFlag??'yok'} | kopya ${zij.copied?'evet':'hayir'} | ekliptik ${zij.longitudeDeg.toFixed(3)} / ${zij.latitudeDeg.toFixed(3)} | yayinlanan uzaklik ${zij.publishedDistanceArcmin??'yok'} yay-dakika | olcum artigi, donem farkindan ayridir.`;
+      ? 'Zîc: bu HIP için doğrulanmış satır yok.'
+      : `Zîc U${zij.u} | HIP ${zij.hip??'yok'} | kimlik ${zij.identityFlag??'yok'} | kopya ${zij.copied?'evet':'hayır'} | ekliptik ${zij.longitudeDeg.toFixed(3)} / ${zij.latitudeDeg.toFixed(3)} | yayınlanan uzaklık ${zij.publishedDistanceArcmin??'yok'} yay-dakika | ölçüm artığı, dönem farkından ayrıdır.`;
     const polar1437 = (90 - h.decDegDate).toFixed(2);
     const polarNow = (90 - m.decDegDate).toFixed(2);
     const horizon = h.altDeg < 0 || m.altDeg < 0
-      ? 'Secili donemde ufuk altiysa sahte konum gosterilmez; zamani degistirin.'
-      : 'Secili donemde ufuk ustunde.';
+      ? 'Seçili dönemde ufuk altıysa sahte konum gösterilmez; zamanı değiştirin.'
+      : 'Seçili dönemde ufuk üstünde.';
     const precessionNote=this.precessionT>0&&this.precessionT<1
-      ? 'Presesyon kaydiricisi gosterim interpolasyonudur; fiziksel bir gozlem gecesi degildir.'
-      : 'Presesyon ve ozdevinim kutup uzakligini degistirir; ufuk az/alt ile karistirilmaz.';
+      ? 'Presesyon kaydırıcısı gösterim interpolasyonudur; fiziksel bir gözlem gecesi değildir.'
+      : 'Presesyon ve özdevinim kutup uzaklığını değiştirir; ufuk az/alt ile karıştırılmaz.';
     const info=`${names}
 Kadir ${s.mag.toFixed(2)} | B-V ${s.colorIndexBV??'yok'} | HYG 4.4
 ${this.comparisonModeLabel()}
-Saat kaymasi ${this.hourOffset.toFixed(2)} sa | 1437 JD ${frame.historical.jdUt.toFixed(5)} | modern JD ${frame.modern.jdUt.toFixed(5)}
-1437 hesap: ${h.altDeg<0?'ufuk alti, sahte konum yok':line(h)} | kutup uzakligi ${polar1437} derece
-Gunumuz hesap: ${m.altDeg<0?'ufuk alti, sahte konum yok':line(m)} | kutup uzakligi ${polarNow} derece
-Donem farki ${c.separationDeg.toFixed(3)} derece / ${sepMin} yay-dakika | azimut farki ${dAz.toFixed(3)} derece / ${(dAz*60).toFixed(1)} yay-dakika. Bu olcum hatasi degildir.
+Saat kayması ${this.hourOffset.toFixed(2)} sa | 1437 JD ${frame.historical.jdUt.toFixed(5)} | modern JD ${frame.modern.jdUt.toFixed(5)}
+1437 hesap: ${h.altDeg<0?'ufuk altı, sahte konum yok':line(h)} | kutup uzaklığı ${polar1437} derece
+Günümüz hesap: ${m.altDeg<0?'ufuk altı, sahte konum yok':line(m)} | kutup uzaklığı ${polarNow} derece
+Dönem farkı ${c.separationDeg.toFixed(3)} derece / ${sepMin} yay-dakika | azimut farkı ${dAz.toFixed(3)} derece / ${(dAz*60).toFixed(1)} yay-dakika. Bu ölçüm hatası değildir.
 ${horizon}
 ${precessionNote}
-Ay ve gezegenler yaklasik efemeristir; geometrik ufuk, atmosfer kirilmasi yok.
+Ay ve gezegenler yaklaşık efemeristir; geometrik ufuk, atmosfer kırılması yok.
 ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
     this.infoCache.set(id,info);return info;
   }
@@ -331,7 +337,7 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
       uniforms:{
         milkyMap:{value:this.milkyTexture},
         skyBase:{value:this.nightColor.clone()},
-        skyStrength:{value:0.12},
+        skyStrength:{value:0.075},
       },
       vertexShader:`
         varying vec2 vSkyUv;
@@ -596,7 +602,7 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
       // Optional artificial light lift suppresses the faint galactic background.
       const pollution=this.showAtmosphere?Math.max(0,Math.min(1,this.lightPollution)):0;
       const skyStrength=skyMat.uniforms['skyStrength'];
-      if(skyStrength)skyStrength.value=0.12*(1-0.75*pollution);
+      if(skyStrength)skyStrength.value=0.075*(1-0.75*pollution);
     }
     for(const [id,m] of this.pickMeshes){
       const s=this.full.get(id);

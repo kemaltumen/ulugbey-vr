@@ -1,4 +1,4 @@
-import { InputComponent, LocomotionEnvironment, Vector3, Visibility, createSystem, type UIKit, type UIKitMLAsset } from '@iwsdk/core';
+import { InputComponent, LocomotionEnvironment, Visibility, createSystem, type UIKit, type UIKitMLAsset } from '@iwsdk/core';
 import { HISTORICAL_EPOCH, type SkyEpochMode } from '../science/epoch-comparison.js';
 import { M1ExperienceState } from '../components/m1-state.js';
 import { M1AstrolabeSystem } from './m1-astrolabe-system.js';
@@ -12,11 +12,12 @@ import { M1AudioSystem } from './m1-audio-system.js';
 import { lookFromDirection, separationFromLooks } from '../science/look-measure.js';
 import { M1_OBSERVATION } from '../science/m1-observation.js';
 import {
-  asciiTr,
   loadHeritageContent,
   starCardByHip,
   type HeritageContent,
 } from '../heritage-education/content.js';
+import { M1CitySystem } from './m1-city-system.js';
+import { speedValue } from '../quest-polish/quest-polish.js';
 import {
   measurementCsv,
   polarDistanceDeg,
@@ -37,6 +38,17 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
   private zijLoading=false;
   private content:HeritageContent|null=null;
   private measurements:Measurement[]=[];
+  private readonly actions=new Map<string,()=>void>();
+  private lastActivateAt=0;
+  public activate(id:string):boolean{
+    const action=this.actions.get(id);
+    if(action==null)return false;
+    const now=performance.now();
+    if(now-this.lastActivateAt<280)return true;
+    this.lastActivateAt=now;
+    action();
+    return true;
+  }
   private pendingObserved:number|null=null;
   private pendingQuantity:Measurement['quantity']='altitude';
   private pendingSecondHip:number|null=null;
@@ -50,14 +62,12 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
   private lastClip='';
   private menuStack:string[]=['home'];
   private lastPoint='';
-  private readonly menuPages=['home','sky','epoch','layers','clock','appearance','precession','stars','starDetails','starObservation','starScience','starSources','zij','research','instruments','meridian','experiments','measurements','quiz','tour','places','settings','audio','comfort'] as const;
-  private readonly menuTitles:Record<string,string>={home:'Ulug Bey VR',sky:'Gokyuzu',epoch:'Gozlem zamani',layers:'Gok katmanlari',clock:'Zaman kontrolu',appearance:'Gokyuzu gorunumu',precession:'Presesyon ve farklar',stars:'Yildizlar',starDetails:'Yildiz bilgileri',starObservation:'Gozlem konumlari',starScience:'Bilimsel karsilastirma',starSources:'Kaynak ve yontem',zij:'Zic katalogu',research:'Bilimsel arastirma',instruments:'Gozlem aletleri',meridian:'Meridyen olcumu',experiments:'Deneyler',measurements:'Olcum defteri',quiz:'Bilgi yoklama',tour:'Rehberli tur',places:'Rasathaneyi kesfet',settings:'Ayarlar',audio:'Ses',comfort:'VR konforu'};
-  private readonly headPos=new Vector3();
-  private readonly headDir=new Vector3();
+  private readonly menuPages=['home','sky','epoch','layers','clock','appearance','precession','stars','starDetails','starObservation','starScience','starSources','zij','research','instruments','meridian','experiments','measurements','quiz','tour','places','city','settings','audio','comfort'] as const;
+  private readonly menuTitles:Record<string,string>={home:'Uluğ Bey VR',sky:'Gökyüzü',epoch:'Gözlem zamanı',layers:'Gök katmanları',clock:'Zaman kontrolü',appearance:'Gökyüzü görünümü',precession:'Presesyon ve farklar',stars:'Yıldızlar',starDetails:'Yıldız bilgileri',starObservation:'Gözlem konumları',starScience:'Bilimsel karşılaştırma',starSources:'Kaynak ve yöntem',zij:'Zîc kataloğu',research:'Bilimsel araştırma',instruments:'Gözlem aletleri',meridian:'Meridyen ölçümü',experiments:'Deneyler',measurements:'Ölçüm defteri',quiz:'Bilgi yoklama',tour:'Rehberli tur',places:'Rasathaneyi keşfet',city:'Semerkant sokakları',settings:'Ayarlar',audio:'Ses',comfort:'VR konforu'};
   private panel():UIKitMLAsset|undefined{return this.world.getSceneObject<UIKitMLAsset>('ObservePanel')??undefined;}
   private stateEntity(){return this.queries.state.entities.values().next().value;}
   private skyOnlyOn():boolean{return Boolean(this.stateEntity()?.getValue(M1ExperienceState,'skyOnly'));}
-  private text(id:string,value:string):void{this.panel()?.getElementById<UIKit.Text>(id)?.setProperties({text:asciiTr(value)});}
+  private text(id:string,value:string):void{this.panel()?.getElementById<UIKit.Text>(id)?.setProperties({text:value});}
   private setNodeVisible(id:string,visible:boolean):void{
     const entity=this.world.getSceneEntity(id);
     if(entity){
@@ -71,7 +81,7 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
   private playClip(path:string):void{
     this.lastClip=path;
     const ok=this.audio()?.playNarration(path)===true;
-    if(!ok)this.text('LabInfo','Ses kullanici hareketinden sonra acilir. Metin panelde duruyor.');
+    if(!ok)this.text('LabInfo','Ses kullanıcı hareketinden sonra açılır. Metin panelde duruyor.');
   }
   private frame1437():Frame{
     return {
@@ -92,14 +102,17 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
       this.content=content;
       this.showQuiz();
     }).catch(()=>{
-      this.text('TourInfo','Egitim paketi yuklenemedi.');
+      this.text('TourInfo','Eğitim paketi yüklenemedi.');
     });
     const click=(id:string,cb:()=>void)=>{
+      this.actions.set(id,cb);
       const e=p.getElementById(id);
       if(!e)return;
-      e.addEventListener('click',cb);
+      const onClick=()=>{this.activate(id);};
+      e.addEventListener('click',onClick);
       this.cleanupFuncs.push(()=>{
-        e.removeEventListener('click',cb);
+        e.removeEventListener('click',onClick);
+        this.actions.delete(id);
       });
     };
     const sky=()=>this.world.getSystem(M1SkySystem);
@@ -118,28 +131,40 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     const go=(id:ObservationPointId)=>{
       if(this.skyOnlyOn()&&id!=='observe'&&id!=='terrace-center'&&id!=='west')this.setSkyOnly(false);
       this.stateEntity()?.setValue(M1ExperienceState,'observationPoint',id);
+      this.stateEntity()?.setValue(M1ExperienceState,'cityActive',id.startsWith('city-'));
     };
     click('Btn_Observe',()=>{go('observe');});
     click('Btn_West',()=>{go('west');});
-    click('Btn_Table',()=>{go('table'); this.playInstrument('instrument_astrolabe');});
+    click('Btn_Table',()=>{go('table'); this.playInstrument('instrument_astrolabe'); this.text('ModeLabel','Uluğ Bey figürü yorumlayıcı rekonstrüksiyondur; tarihsel portre değildir.');});
     click('Btn_Entrance',()=>{go('entrance');});
     click('Btn_Meridian',()=>{go('meridian'); this.playInstrument('instrument_meridian');});
     click('Btn_ResetView',()=>{go('terrace-center');});
+    click('Btn_CityWalk',()=>{this.world.getSystem(M1CitySystem)?.enter('spawn');});
+    click('Btn_CityMarket',()=>{this.world.getSystem(M1CitySystem)?.enter('market');});
+    click('Btn_CityNorth',()=>{this.world.getSystem(M1CitySystem)?.enter('north');});
+    click('Btn_ReturnObservatory',()=>{go('terrace-center');});
+    click('Btn_SpeedPrecise',()=>{this.setWalkSpeed('precision');});
+    click('Btn_SpeedMedium',()=>{this.setWalkSpeed('medium');});
+    click('Btn_SpeedNormal',()=>{this.setWalkSpeed('normal');});
+    click('Btn_RecenterPanel',()=>{
+      const token=(this.stateEntity()?.getValue(M1ExperienceState,'panelRecenter')??0)+1;
+      this.stateEntity()?.setValue(M1ExperienceState,'panelRecenter',token);
+    });
     click('Btn_ResetAstrolabe',()=>{this.world.getSystem(M1AstrolabeSystem)?.reset();});
     click('Btn_SkyOnly',()=>{const turningOn=!this.skyOnlyOn();if(turningOn){const point=this.stateEntity()?.getValue(M1ExperienceState,'observationPoint');if(point!=='observe'&&point!=='terrace-center'&&point!=='west')go('observe');}this.setSkyOnly(turningOn);});
     click('Btn_CartDown',()=>{this.cartHint='';this.setCart(this.cartAltitude-1);});
     click('Btn_CartUp',()=>{this.cartHint='';this.setCart(this.cartAltitude+1);});
     click('Btn_Transit',()=>{
-      const star=sky()?.selectedStar();if(!star){this.cartHint='Once bir yildiz secin.';return;}
+      const star=sky()?.selectedStar();if(!star){this.cartHint='Önce bir yıldız seçin.';return;}
       const t=upperCulmination(star);
-      this.cartHint=`Ust meridyen gecisi: ${t.altDeg.toFixed(2)} derece, ${t.south?'guney':'kuzey'}. ${t.measurable?'Alete ayarlandi.':'Aletin guney 19-80 derece araligi disinda.'}`;
+      this.cartHint=`Üst meridyen geçişi: ${t.altDeg.toFixed(2)} derece, ${t.south?'güney':'kuzey'}. ${t.measurable?'Alete ayarlandı.':'Aletin güney 19-80 derece aralığı dışında.'}`;
       if(t.measurable)this.setCart(t.altDeg);
     });
     click('Btn_Zij',()=>{void this.showZij();});
     click('Btn_Sources',()=>{
       const presets=this.content?.sitePresets??[];
       const site=presets.map((item)=>`${item.label}: ${item.latitudeDeg} K, ${item.longitudeDeg} D, ${item.elevationM} m`).join(' | ');
-      this.text('SourceInfo',`ICOMOS/IAU 2010 | Zotti-Mozaffari 2020 | UNESCO 603 | HYG 4.4 | Zic Verbunt & van Gent 2012 / VizieR. Mimari yaklasik rekonstruksiyon. Gok motoru referans konumu ${M1_OBSERVATION.latitudeDeg} K / ${M1_OBSERVATION.longitudeDeg} D kullanir. ${site}`);
+      this.text('SourceInfo',`ICOMOS/IAU 2010 | Zotti-Mozaffari 2020 | UNESCO 603 | HYG 4.4 | Zîc Verbunt & van Gent 2012 / VizieR. Mimari yaklaşık rekonstrüksiyon. Gök motoru referans konumu ${M1_OBSERVATION.latitudeDeg} K / ${M1_OBSERVATION.longitudeDeg} D kullanır. ${site}`);
     });
     click('Btn_ModeFree',()=>{this.stateEntity()?.setValue(M1ExperienceState,'experienceMode','free'); this.audio()?.stopAll();});
     click('Btn_ModeResearch',()=>{this.stateEntity()?.setValue(M1ExperienceState,'experienceMode','research');});
@@ -152,6 +177,10 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     click('Btn_LayerHist',()=>{const s=sky();if(!s)return;s.showHistoricalSky=!s.showHistoricalSky;this.stateEntity()?.setValue(M1ExperienceState,'showHistoricalSky',s.showHistoricalSky);s.refreshLayers();});
     click('Btn_LayerModern',()=>{const s=sky();if(!s)return;s.showModernSky=!s.showModernSky;this.stateEntity()?.setValue(M1ExperienceState,'showModernSky',s.showModernSky);s.refreshLayers();});
     click('Btn_Names',()=>{const s=sky();if(!s)return;s.showStarNames=!s.showStarNames;this.stateEntity()?.setValue(M1ExperienceState,'showStarNames',s.showStarNames);s.refreshLayers();});
+    click('Btn_CatalogStars',()=>{
+      const next=this.stateEntity()?.getValue(M1ExperienceState,'catalogMarkers')!==true;
+      this.stateEntity()?.setValue(M1ExperienceState,'catalogMarkers',next);
+    });
     click('Btn_TimeBack',()=>{const s=sky();if(!s)return;s.setHourOffset(s.hourOffset-1);this.stateEntity()?.setValue(M1ExperienceState,'hourOffset',s.hourOffset);});
     click('Btn_TimeFwd',()=>{const s=sky();if(!s)return;s.setHourOffset(s.hourOffset+1);this.stateEntity()?.setValue(M1ExperienceState,'hourOffset',s.hourOffset);});
     click('Btn_TimePlay',()=>{
@@ -167,7 +196,7 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
       s.magnifyDifferences=!s.magnifyDifferences;
       this.stateEntity()?.setValue(M1ExperienceState,'magnifyDifferences',s.magnifyDifferences);
       s.refreshLayers();
-      this.text('LabInfo',s.magnifyDifferences?'Fark halkalari 5 kat buyutulur. Gercek koordinat degismez. Olcek: 5x.':'Buyutme kapali. Koordinatlar gercek gok konumudur.');
+      this.text('LabInfo',s.magnifyDifferences?'Fark halkaları 5 kat büyütülür. Gerçek koordinat değişmez. Ölçek: 5x.':'Büyütme kapalı. Koordinatlar gerçek gök konumudur.');
     });
     click('Btn_MilkyWay',()=>{const s=sky();if(!s)return;s.showMilkyWay=!s.showMilkyWay;this.stateEntity()?.setValue(M1ExperienceState,'showMilkyWay',s.showMilkyWay);s.refreshLayers();});
     click('Btn_Atmosphere',()=>{const s=sky();if(!s)return;s.showAtmosphere=!s.showAtmosphere;this.stateEntity()?.setValue(M1ExperienceState,'showAtmosphere',s.showAtmosphere);});
@@ -175,7 +204,7 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
       const s=sky();if(!s)return;
       s.lightPollution=s.lightPollution>=0.3?0.05:s.lightPollution+0.1;
       this.stateEntity()?.setValue(M1ExperienceState,'lightPollution',s.lightPollution);
-      this.text('LabInfo',`Isik kirliligi gorsel katman: ${s.lightPollution.toFixed(2)}. Yildiz koordinatlari degismez.`);
+      this.text('LabInfo',`Işık kirliliği görsel katman: ${s.lightPollution.toFixed(2)}. Yıldız koordinatları değişmez.`);
     });
     click('Btn_Precess',()=>{
       const s=sky();if(!s)return;
@@ -186,23 +215,29 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
       if(polaris){
         s.setSelected(polaris.id);
         this.stateEntity()?.setValue(M1ExperienceState,'selectedStar','Polaris');
+        this.stateEntity()?.setValue(M1ExperienceState,'selectedStarInfo',s.selectionInfo(polaris.id));
       }
-      this.text('LabInfo',`Presesyon gosterim interpolasyonu ${next.toFixed(2)}. 0=1437, 1=bugun. Bu fiziksel bir gozlem gecesi degildir. Polaris 1437 de kutupta degildir.`);
+      this.text('LabInfo',`Presesyon gösterim interpolasyonu ${next.toFixed(2)}. 0=1437, 1=bugün. Bu fiziksel bir gözlem gecesi değildir. Polaris 1437’de kutupta değildir.`);
     });
     click('Btn_PrevStar',()=>{this.stepFeatured(-1);});
     click('Btn_NextStar',()=>{this.stepFeatured(1);});
     click('Btn_SearchStar',()=>{
-      const query=window.prompt('Yildiz adi veya HIP','Vega');
-      if(query==null)return;
-      const found=sky()?.findByName(query);
-      if(!found||!sky()){this.text('StarInfo','Eslesen katalog yildizi yok. Veri uydurulmadi.');return;}
-      sky()?.setSelected(found.id);
+      const engine=sky();
+      if(!engine)return;
+      const named=engine.catalogStars().filter((star)=>Boolean(star.proper));
+      if(named.length===0){this.text('StarInfo','Adı kayıtlı katalog yıldızı yok. Veri uydurulmadı.');return;}
+      const current=engine.selectedId;
+      const index=named.findIndex((star)=>star.id===current);
+      const found=named[(index+1+named.length)%named.length];
+      if(found==null)return;
+      engine.setSelected(found.id);
       this.stateEntity()?.setValue(M1ExperienceState,'selectedStar',found.proper??found.bayer??`HYG ${found.id}`);
+      this.stateEntity()?.setValue(M1ExperienceState,'selectedStarInfo',engine.selectionInfo(found.id));
     });
     click('Btn_PlayStar',()=>{
       const hip=sky()?.selectedStar()?.catalog.hip??null;
       const card=this.content==null?undefined:starCardByHip(this.content,hip);
-      if(card==null){this.text('StarInfo','Bu yildiz icin paket anlatimi yok.');return;}
+      if(card==null){this.text('StarInfo','Bu yıldız için paket anlatımı yok.');return;}
       this.playClip(card.audio);
       this.text('StarInfo',card.description);
     });
@@ -219,7 +254,7 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
       this.stateEntity()?.setValue(M1ExperienceState,'measurementReady',false);
       this.pendingObserved=null;
       const exp=this.content?.experiments[next];
-      this.text('LabInfo',exp==null?'Deney paketi yok.':`${exp.title}. ${exp.instructions[0]??''} Once bagimsiz olcum.`);
+      this.text('LabInfo',exp==null?'Deney paketi yok.':`${exp.title}. ${exp.instructions[0]??''} Önce bağımsız ölçüm.`);
     });
     click('Btn_MeasureAlt',()=>{this.recordIndependent();});
     click('Btn_MeasureSep',()=>{this.recordSeparation();});
@@ -231,7 +266,7 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
       a.href=url;a.download='ulugbey-olcumler.csv';a.click();
       URL.revokeObjectURL(url);
       const stats=summariseRepeated(this.measurements.map((row)=>row.observedDeg));
-      this.text('LabInfo',`${this.measurements.length} olcum CSV. n=${stats.n} ortalama=${stats.mean==null?'yok':stats.mean.toFixed(3)}.`);
+      this.text('LabInfo',`${this.measurements.length} ölçüm CSV. n=${stats.n} ortalama=${stats.mean==null?'yok':stats.mean.toFixed(3)}.`);
     });
     click('Btn_SitStand',()=>{
       const seated=this.stateEntity()?.getValue(M1ExperienceState,'seated')!==true;
@@ -252,12 +287,12 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
       this.text('LabInfo',`Ses seviyesi ${next.toFixed(2)}.`);
     });
     click('Btn_ReplayAudio',()=>{
-      if(this.lastClip.length===0){this.text('LabInfo','Tekrarlanacak anlatim yok.');return;}
+      if(this.lastClip.length===0){this.text('LabInfo','Tekrarlanacak anlatım yok.');return;}
       this.playClip(this.lastClip);
     });
     click('Btn_Ambience',()=>{
       void this.audio()?.startAmbience().then((ok)=>{
-        this.text('LabInfo',ok?'Ortam sesi acildi. Anlatimda kisilir.':'Ortam sesi icin once sahneye dokunun.');
+        this.text('LabInfo',ok?'Ortam sesi açıldı. Anlatımda kısılır.':'Ortam sesi için önce sahneye dokunun.');
       });
     });
     click('Btn_TourPrev',()=>{this.stepTour(-1);});
@@ -275,7 +310,7 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     click('Btn_MenuClose',()=>{this.closeMenu();});
     click('Btn_MenuBack',()=>{this.goMenuBack();});
     const nav=(id:string,page:string)=>{click(id,()=>{this.openMenuPage(page);});};
-    nav('Nav_sky','sky');nav('Nav_stars','stars');nav('Nav_research','research');nav('Nav_tour','tour');nav('Nav_places','places');nav('Nav_settings','settings');
+    nav('Nav_sky','sky');nav('Nav_stars','stars');nav('Nav_research','research');nav('Nav_tour','tour');nav('Nav_places','places');nav('Nav_settings','settings');nav('Nav_city','city');
     nav('Nav_epoch','epoch');nav('Nav_layers','layers');nav('Nav_clock','clock');nav('Nav_appearance','appearance');nav('Nav_precession','precession');
     nav('Nav_starDetails','starDetails');nav('Nav_zij','zij');nav('Nav_starObservation','starObservation');nav('Nav_starScience','starScience');nav('Nav_starSources','starSources');
     nav('Nav_starSourcesFromZij','starSources');nav('Nav_instruments','instruments');nav('Nav_meridian','meridian');nav('Nav_experiments','experiments');nav('Nav_measurements','measurements');
@@ -284,13 +319,26 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     const show=launch?.getElementById('Btn_ShowMenus');
     if(show){
       const restore=()=>{this.openMenu();};
-      show.addEventListener('click',restore);
-      this.cleanupFuncs.push(()=>{show.removeEventListener('click',restore);});
+      this.actions.set('Btn_ShowMenus',restore);
+      const onShow=()=>{this.activate('Btn_ShowMenus');};
+      show.addEventListener('click',onShow);
+      this.cleanupFuncs.push(()=>{
+        show.removeEventListener('click',onShow);
+        this.actions.delete('Btn_ShowMenus');
+      });
     }
     this.menuStack=['home'];
     this.showMenuPage();
     this.closeMenu();
     this.setCart(this.cartAltitude);
+    const stored=window.localStorage.getItem('ulugbey-walk-speed')??'normal';
+    this.setWalkSpeed(stored);
+  }
+  private setWalkSpeed(id:string):void{
+    const speed=id==='precision'||id==='medium'||id==='normal'?id:'normal';
+    this.stateEntity()?.setValue(M1ExperienceState,'walkSpeed',speed);
+    window.localStorage.setItem('ulugbey-walk-speed',speed);
+    this.text('LabInfo',`Yürüme hızı: ${speed==='precision'?'Hassas':speed==='medium'?'Orta':'Normal'} · SDK slidingSpeed ${speedValue(speed).toFixed(1)}.`);
   }
   private setPageDisplay(id:string,visible:boolean):void{
     const el=this.panel()?.getElementById(id) as {setProperties?:(props:{display:string})=>void}|undefined;
@@ -299,11 +347,11 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
   private showMenuPage():void{
     const page=this.menuStack[this.menuStack.length-1]??'home';
     for(const id of this.menuPages)this.setPageDisplay(`Page_${id}`,id===page);
-    this.text('MenuTitle',this.menuTitles[page]??'Ulug Bey VR');
+    this.text('MenuTitle',this.menuTitles[page]??'Uluğ Bey VR');
     if(page==='starScience'||page==='starObservation'){
       const sky=this.world.getSystem(M1SkySystem);
       const id=sky?.selectedId??null;
-      const info=id==null||sky==null?'Once bir yildiz secin.':sky.selectionInfo(id);
+      const info=id==null||sky==null?'Önce bir yıldız seçin.':sky.selectionInfo(id);
       if(page==='starObservation')this.text('StarInfo',info);
       if(page==='starScience')this.text('ZijInfo',info);
     }
@@ -316,23 +364,13 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     if(this.menuStack.length>1)this.menuStack.pop();
     this.showMenuPage();
   }
-  private placeMenuInFront():void{
-    const panel=this.world.getSceneObject('ObservePanel');
-    if(panel==null)return;
-    this.world.camera.getWorldPosition(this.headPos);
-    this.world.camera.getWorldDirection(this.headDir);
-    this.headDir.y=0;
-    if(this.headDir.lengthSq()<1e-6)this.headDir.set(0,0,-1);
-    this.headDir.normalize();
-    panel.position.copy(this.headPos).addScaledVector(this.headDir,1.2);
-    panel.position.y=this.headPos.y-0.18;
-    panel.lookAt(this.headPos);
-  }
   private openMenu():void{
     this.stateEntity()?.setValue(M1ExperienceState,'menusHidden',false);
     this.menuStack=['home'];
     this.showMenuPage();
-    this.placeMenuInFront();
+    this.stateEntity()?.setValue(M1ExperienceState,'starPanelOpen',false);
+    const token=(this.stateEntity()?.getValue(M1ExperienceState,'panelRecenter')??0)+1;
+    this.stateEntity()?.setValue(M1ExperienceState,'panelRecenter',token);
     this.setNodeVisible('ObservePanel',true);
     this.setNodeVisible('LaunchPanel',false);
   }
@@ -345,6 +383,11 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     const left=this.input.xr.gamepads.left;
     const pressed=left?.getButtonDown(InputComponent.X_Button)===true||left?.getButtonDown(InputComponent.Y_Button)===true;
     if(!pressed)return;
+    if(this.skyOnlyOn()){
+      this.setSkyOnly(false);
+      this.openMenu();
+      return;
+    }
     if(this.stateEntity()?.getValue(M1ExperienceState,'menusHidden')===true)this.openMenu();
     else this.closeMenu();
   }
@@ -356,8 +399,8 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
   }
   private recordIndependent():void{
     const star=this.world.getSystem(M1SkySystem)?.selectedStar();
-    if(!star){this.text('LabInfo','Once bir yildiz secin.');return;}
-    if(star.altDeg<0){this.text('LabInfo','Secili yildiz ufuk alti. Sahte konum kullanilmaz; zamani degistirin.');return;}
+    if(!star){this.text('LabInfo','Önce bir yıldız seçin.');return;}
+    if(star.altDeg<0){this.text('LabInfo','Seçili yıldız ufuk altı. Sahte konum kullanılmaz; zamanı değiştirin.');return;}
     const look=this.currentLook();
     const experiment=this.stateEntity()?.getValue(M1ExperienceState,'experimentIndex')??0;
     if(experiment===2){
@@ -367,7 +410,7 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
       this.pendingObserved=null;
       this.pendingQuantity='epoch-separation';
       this.stateEntity()?.setValue(M1ExperienceState,'measurementReady',true);
-      this.text('LabInfo','Donem deneyi olcum degildir. Hesabi goster ile 1437/bugun ayrimini kaydedin.');
+      this.text('LabInfo','Dönem deneyi ölçüm değildir. Hesabı göster ile 1437/bugün ayrımını kaydedin.');
       return;
     }else{
       this.pendingObserved=look.altDeg;
@@ -375,17 +418,17 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     }
     this.pendingSecondHip=null;
     this.stateEntity()?.setValue(M1ExperienceState,'measurementReady',true);
-    this.text('LabInfo',`Bagimsiz olcum kaydedildi: ${this.pendingObserved.toFixed(2)} derece. Hesap henuz gosterilmedi.`);
+    this.text('LabInfo',`Bağımsız ölçüm kaydedildi: ${this.pendingObserved.toFixed(2)} derece. Hesap henüz gösterilmedi.`);
   }
   private recordSeparation():void{
     const star=this.world.getSystem(M1SkySystem)?.selectedStar();
-    if(!star){this.text('LabInfo','Once bir yildiz secin.');return;}
+    if(!star){this.text('LabInfo','Önce bir yıldız seçin.');return;}
     const look=this.currentLook();
     if(this.pairStarId==null||this.firstLook==null){
       this.pairStarId=star.catalog.id;
       this.pairHip=star.catalog.hip;
       this.firstLook=look;
-      this.text('LabInfo','Ilk bakis kaydedildi. Ikinci yildiza bakip yeniden basin.');
+      this.text('LabInfo','İlk bakış kaydedildi. İkinci yıldıza bakıp yeniden basın.');
       return;
     }
     const measured=separationFromLooks(this.firstLook,look);
@@ -395,15 +438,15 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     this.pairStarId=null;
     this.firstLook=null;
     this.stateEntity()?.setValue(M1ExperienceState,'measurementReady',true);
-    this.text('LabInfo',`Bagimsiz acisal olcum: ${measured.toFixed(2)} derece. Hesap henuz gosterilmedi.`);
+    this.text('LabInfo',`Bağımsız açısal ölçüm: ${measured.toFixed(2)} derece. Hesap henüz gösterilmedi.`);
   }
   private revealCalculated():void{
     if(this.stateEntity()?.getValue(M1ExperienceState,'measurementReady')!==true){
-      this.text('LabInfo','Once bagimsiz olcum kaydedin. Hesaplanan deger olcum yerine yazilmaz.');
+      this.text('LabInfo','Önce bağımsız ölçüm kaydedin. Hesaplanan değer ölçüm yerine yazılmaz.');
       return;
     }
     const star=this.world.getSystem(M1SkySystem)?.selectedStar();
-    if(!star||star.catalog.hip==null){this.text('LabInfo','HIP kimlikli yildiz gerekli.');return;}
+    if(!star||star.catalog.hip==null){this.text('LabInfo','HIP kimlikli yıldız gerekli.');return;}
     const sky=this.world.getSystem(M1SkySystem);
     let comparison:Measurement['comparison']='measurement-vs-computed';
     const observed=this.pendingObserved;
@@ -411,7 +454,7 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     if(this.pendingQuantity==='epoch-separation'){
       comparison='computed1437-vs-computedModern';
       const info=sky?.selectionInfo(star.catalog.id)??'';
-      const match=info.match(/Donem farki ([0-9.]+) derece/);
+      const match=info.match(/Dönem farkı ([0-9.]+) derece/)??info.match(/Donem farki ([0-9.]+) derece/);
       reference=match?.[1]==null?0:Number(match[1]);
       this.measurements.push({
         id:`m${this.measurements.length+1}`,
@@ -431,11 +474,11 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
         note:'cag farki olcum hatasi degildir',
       });
       this.stateEntity()?.setValue(M1ExperienceState,'measurementReady',false);
-      this.text('LabInfo',`Donem farki ${reference.toFixed(3)} derece. Bu olcum hatasi degildir.`);
+      this.text('LabInfo',`Dönem farkı ${reference.toFixed(3)} derece. Bu ölçüm hatası değildir.`);
       return;
     }
     if(observed==null){
-      this.text('LabInfo','Kayitli bagimsiz olcum yok.');
+      this.text('LabInfo','Kayıtlı bağımsız ölçüm yok.');
       return;
     }
     if(this.pendingQuantity==='transit-altitude'){
@@ -444,7 +487,7 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     if(this.pendingQuantity==='angular-separation'){
       const first=sky?.catalogStars().find((item)=>item.hip===this.pairHip);
       if(first==null){
-        this.text('LabInfo','Ilk yildiz katalogda yok; hesap uydurulmadi.');
+        this.text('LabInfo','İlk yıldız katalogda yok; hesap uydurulmadı.');
         return;
       }
       const a=sky?.selectedStar();
@@ -452,7 +495,7 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
       const firstStar=sky?.selectedStar();
       if(a!=null)sky?.setSelected(a.catalog.id);
       if(firstStar==null){
-        this.text('LabInfo','Hesaplanan ayrim icin iki yildiz gerekli.');
+        this.text('LabInfo','Hesaplanan ayrım için iki yıldız gerekli.');
         return;
       }
       reference=separationFromLooks(
@@ -521,22 +564,22 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     }else{
       this.stateEntity()?.setValue(M1ExperienceState,'observationPoint','observe');
     }
-    this.text('TourInfo','Nokta kullanici onayiyla degisti. Bas yonu zorlanmadi.');
+    this.text('TourInfo','Nokta kullanıcı onayıyla değişti. Baş yönü zorlanmadı.');
   }
   private async showZij():Promise<void>{
     const star=this.world.getSystem(M1SkySystem)?.selectedStar();
-    if(!star||star.catalog.hip===null){this.text('ZijInfo','Once HIP kimlikli bir yildiz secin.');return;}
+    if(!star||star.catalog.hip===null){this.text('ZijInfo','Önce HIP kimlikli bir yıldız seçin.');return;}
     if(this.zijLoading)return;
     try{
       this.zijLoading=true;
       this.zij??=await loadZij();
       const rows=this.zij.filter(r=>r.hip===star.catalog.hip);
       const row=rows.find(r=>r.identityFlag===1||r.identityFlag===2)??rows[0];
-      if(!row){this.text('ZijInfo','Bu HIP icin dogrulanmis eslesme yok.');return;}
+      if(!row){this.text('ZijInfo','Bu HIP için doğrulanmış eşleşme yok.');return;}
       const sky=this.world.getSystem(M1SkySystem);
       const c=compareZij(row,star.catalog,sky?.comparisonFrame().historical);
-      this.text('ZijInfo',`Zic U${row.u} | kimlik ${row.identityFlag??'yok'} | kopya ${row.copied?'evet':'hayir'} | fark ${c.arcmin.toFixed(1)} yay-dakika | ${c.secure?'guvenli eslesme':'belirsiz eslesme'} | Verbunt ve van Gent. Bu olcum artigidir; donem farkindan ayridir.`);
-    }catch{this.text('ZijInfo','Belgeli Zic veri dosyasi bulunamadi; olcum uretilmedi.');}
+      this.text('ZijInfo',`Zîc U${row.u} | kimlik ${row.identityFlag??'yok'} | kopya ${row.copied?'evet':'hayır'} | fark ${c.arcmin.toFixed(1)} yay-dakika | ${c.secure?'güvenli eşleşme':'belirsiz eşleşme'} | Verbunt ve van Gent. Bu ölçüm artığıdır; dönem farkından ayrıdır.`);
+    }catch{this.text('ZijInfo','Belgeli Zîc veri dosyası bulunamadı; ölçüm üretilmedi.');}
     finally{this.zijLoading=false;}
   }
   private setSkyOnly(on:boolean):void{
@@ -572,10 +615,15 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
   public override update():void{
     if(!this.ready)this.bind();
     this.pollMenuToggle();
-    const hidden=this.stateEntity()?.getValue(M1ExperienceState,'menusHidden')===true;
-    if(hidden){
-      this.setNodeVisible('LaunchPanel',true);
+    if(this.skyOnlyOn()){
+      this.setNodeVisible('LaunchPanel',false);
       this.setNodeVisible('ObservePanel',false);
+    }else{
+      const hidden=this.stateEntity()?.getValue(M1ExperienceState,'menusHidden')===true;
+      if(hidden){
+        this.setNodeVisible('LaunchPanel',true);
+        this.setNodeVisible('ObservePanel',false);
+      }
     }
     const state=this.stateEntity(),sky=this.world.getSystem(M1SkySystem);if(!state||!sky)return;
     const point=state.getValue(M1ExperienceState,'observationPoint')??'';
@@ -584,16 +632,16 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
       this.lastPoint=point;
     }
     const epoch=sky.epochLabel;if(epoch!==this.lastEpoch){this.lastEpoch=epoch;this.text('EpochLabel',epoch);}
-    const name=state.getValue(M1ExperienceState,'selectedStar')||'Yildiz secilmedi';
+    const name=state.getValue(M1ExperienceState,'selectedStar')||'Yıldız seçilmedi';
     const id=sky.selectedId;
-    let info=id===null?'Yildiza bakip kontrolcu tetigini kullanin.':sky.selectionInfo(id);
+    let info=id===null?'Yıldıza bakıp kontrolcü tetiğini kullanın.':sky.selectionInfo(id);
     const hip=sky.selectedStar()?.catalog.hip??null;
     const card=this.content==null?undefined:starCardByHip(this.content,hip);
     if(card!=null){
       const traditional=card.traditionalName==null?'':` | ${card.traditionalName}`;
       info=`${card.name}${traditional} | ${card.constellation}. ${card.description} ${info}`;
       if(sky.selectedStar()!=null && (sky.selectedStar()?.altDeg??0)<0){
-        info=`${info} Ufuk alti: sahte isaret yok. Zamani degistirin.`;
+        info=`${info} Ufuk altı: sahte işaret yok. Zamanı değiştirin.`;
       }
     }
     if(name!==this.lastName){this.lastName=name;this.text('StarTitle',name);}
@@ -604,7 +652,7 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     const mode=String(state.getValue(M1ExperienceState,'experienceMode'));
     if(mode!==this.lastMode){
       this.lastMode=mode;
-      this.text('ModeLabel',mode==='research'?'Mod: Bilimsel arastirma':mode==='tour'?'Mod: Rehberli tur':'Mod: Serbest kesif');
+      this.text('ModeLabel',mode==='research'?'Mod: Bilimsel araştırma':mode==='tour'?'Mod: Rehberli tur':'Mod: Serbest keşif');
     }
     if(state.getValue(M1ExperienceState,'timePlaying')===true){
       this.playFrames+=1;
@@ -638,6 +686,7 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     if(!star)return;
     sky.setSelected(star.id);
     this.stateEntity()?.setValue(M1ExperienceState,'selectedStar',next.name);
+    this.stateEntity()?.setValue(M1ExperienceState,'selectedStarInfo',sky.selectionInfo(star.id));
   }
   private applyTour(step:number):void{
     const section=this.content?.tour[step];

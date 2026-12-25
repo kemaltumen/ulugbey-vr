@@ -34,8 +34,8 @@ describe('sky and menu contract', () => {
     const routes = JSON.parse(readFileSync(resolve('public/data/menu-routes.json'), 'utf8')) as MenuRoutes;
     const ui = readFileSync(resolve('public/ui/m1-observe.uikitml'), 'utf8');
     const packaged = routes.pages.flatMap((page) => page.controls ?? []);
-    expect(new Set(packaged).size).toBe(60);
-    expect(packaged).toHaveLength(60);
+    expect(new Set(packaged).size).toBe(69);
+    expect(packaged).toHaveLength(69);
     for (const id of packaged) {
       const matches = ui.split(`id="${id}"`).length - 1;
       expect(matches, id).toBe(1);

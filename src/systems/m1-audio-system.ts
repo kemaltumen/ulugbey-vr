@@ -38,6 +38,10 @@ export class M1AudioSystem extends createSystem({
     });
   }
 
+  public stopNarration(): void {
+    this.audio?.stopNarration();
+  }
+
   public playNarration(path: string, onEnded?: () => void): boolean {
     if (!this.unlocked || this.audio == null) {
       return false;

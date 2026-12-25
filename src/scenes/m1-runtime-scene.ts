@@ -167,6 +167,12 @@ export async function prepareM1Runtime(world: World): Promise<void> {
     lastSafeX: 11,
     lastSafeY: 0,
     lastSafeZ: 4,
+    walkSpeed: window.localStorage.getItem('ulugbey-walk-speed') ?? 'normal',
+    catalogMarkers: false,
+    starPanelOpen: false,
+    panelRecenter: 0,
+    cityActive: false,
+    offlineReady: false,
   });
   applyQualityProfile(world, detectQualityProfile());
   mark('sky');

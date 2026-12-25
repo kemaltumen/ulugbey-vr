@@ -241,6 +241,66 @@
       "license": "NASA SVS media with required attribution; Gaia DR2 ESA/Gaia/DPAC; Wikimedia Commons 3840px rendition of the NASA celestial JPEG",
       "provenance": "Downloaded 2026-12-23 from the Wikimedia Commons 3840x1920 derivative of NASA/GSFC SVS visualization 4851. SHA-256 6eb620fff7e4742323b5e291a45844cdaff131c7755b3c8a386574db3febb6dc. Credit: NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC.",
       "notes": "Visual Milky Way only. Catalog star positions remain HYG/Zic calculations and are not warped to the texture. productionReady stays false until visual acceptance."
+    },
+    {
+      "id": "ulugh_beg_seated",
+      "role": "interpretive-character",
+      "productionReady": false,
+      "path": "public/models/quest-polish/ulugh_beg_seated.glb",
+      "source": "UlugBeyVR_Quest_Polish_Package.zip assets/ulugh_beg_seated.glb",
+      "license": "original-project-generated",
+      "provenance": "Prepared seated scholar GLB from the Quest polish package. Smithsonian F1946.26 miniature and Encyclopaedia Iranica clothing notes informed the costume; the face is not a historical portrait.",
+      "notes": "Interpretive reconstruction inspired by period dress. SHA-256 a0043208d81430c3923fbb79c7538b79e0fa71573892bd0128cc5333efbd2e68."
+    },
+    {
+      "id": "samarkand_walk_street",
+      "role": "interpretive-environment",
+      "productionReady": false,
+      "path": "public/models/quest-polish/samarkand_walk.glb",
+      "source": "UlugBeyVR_Quest_Polish_Package.zip assets/samarkand_walk.glb",
+      "license": "original-project-generated",
+      "provenance": "Prepared walkable street from the Quest polish package. UNESCO Samarkand and Archnet century notes exclude later Registan monuments.",
+      "notes": "Interpretive 15th-century-inspired street. Not a surveyed reconstruction. SHA-256 8fa8765ab58c31eb18c449fc97edb2a5d94fe7816742c1248391c199c57311de."
+    },
+    {
+      "id": "samarkand_nav_mesh",
+      "role": "interpretive-navigation",
+      "productionReady": false,
+      "path": "public/models/quest-polish/samarkand_nav.glb",
+      "source": "UlugBeyVR_Quest_Polish_Package.zip assets/samarkand_nav.glb",
+      "license": "original-project-generated",
+      "provenance": "Prepared city navigation mesh from the Quest polish package.",
+      "notes": "Walkable city collision/nav mesh. SHA-256 3bb5334a1ad6f7f75c4cfaa65a9bef99fb8473dd7452db3e847eb662a0678db3."
+    },
+    {
+      "id": "city_zone_layout",
+      "role": "interpretive-navigation",
+      "productionReady": false,
+      "path": "public/data/city-zone.json",
+      "source": "UlugBeyVR_Quest_Polish_Package.zip assets/city-zone.json",
+      "license": "original-project-generated",
+      "provenance": "Prepared city spawn, market, and north waypoints from the Quest polish package.",
+      "notes": "City zone layout. SHA-256 8693b11028364acf4ae961203f638d456bf81fbd111b5e80ad83863efca4bc14."
+    },
+    {
+      "id": "quest_pwa_icons",
+      "role": "pwa-icon",
+      "productionReady": false,
+      "path": "public/icons/",
+      "source": "UlugBeyVR Quest polish packaging",
+      "license": "original-project-generated",
+      "provenance": "Local PWA icons generated for the Uluğ Bey VR installable app.",
+      "notes": "192, 512, and maskable 512 PNG icons. SHA-256 of icon-512.png 1b17e8852b909408f00fb1a04a93e1bedd07371fa47d2c7bb1ac9a122b832255."
+    },
+    {
+      "id": "noto_sans_turkish_ui",
+      "role": "ui-font",
+      "productionReady": false,
+      "path": "public/fonts/NotoSans-Regular.ttf",
+      "source": "Noto Project OFL",
+      "license": "OFL-1.1",
+      "provenance": "Quest polish package fonts/NotoSans-Regular.ttf, NotoSans-Bold.ttf, NotoSerif-Bold.ttf with LICENSE.txt copied as public/fonts/Noto-OFL.txt.",
+      "notes": "Local Turkish-capable UI fonts for UIKitML and canvas panels."
     }
   ]
 }

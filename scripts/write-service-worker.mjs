@@ -55,6 +55,10 @@ export function writeServiceWorker(dist, template) {
     .replace('__FILES__', () => JSON.stringify(files, null, 2))
     .replace('__ON_REQUEST__', () => JSON.stringify(onRequest, null, 2));
   writeFileSync(join(dist, 'sw.js'), worker);
+  writeFileSync(
+    join(dist, 'offline-manifest.json'),
+    JSON.stringify({ release, files, onRequest }, null, 2),
+  );
   return { release, files, onRequest };
 }
 

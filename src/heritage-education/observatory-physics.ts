@@ -1,9 +1,12 @@
 import type { BufferGeometry, Object3D, World } from '@iwsdk/core';
 import type { FootPose, PhysicsAdapter } from './navigation-guard.js';
+import { inCityZone } from '../quest-polish/quest-polish.js';
+import { cityFloorTriangles, cityWallTriangles } from '../quest-polish/city-collision.js';
 import {
   floorIdForHeight,
   headNearWall,
   poseIsSafe,
+  snapFeetToSupport,
   sweepIsSafe,
   transitionIsSafe,
   wallSlideNormal,
@@ -99,9 +102,21 @@ export class ObservatoryPhysics implements PhysicsAdapter {
       this.ready = false;
       return false;
     }
+    if (
+      world.getSceneObject('samarkand-nav') != null ||
+      world.scene.getObjectByName('samarkand-nav') != null
+    ) {
+      floors.push(...cityFloorTriangles());
+      walls.push(...cityWallTriangles());
+    }
     this.worldData = { floors, walls };
     this.ready = true;
     return true;
+  }
+
+  public rebind(world: World): boolean {
+    this.ready = false;
+    return this.bindWorld(world);
   }
 
   public isReady(): boolean {
@@ -113,7 +128,11 @@ export class ObservatoryPhysics implements PhysicsAdapter {
   }
 
   public poseFromPlayer(x: number, y: number, z: number): FootPose {
-    return { x, y, z, floorId: floorIdForHeight(y) };
+    return { x, y, z, floorId: inCityZone(x, z) ? 'city' : floorIdForHeight(y) };
+  }
+
+  public snapToSupport(p: FootPose): FootPose {
+    return this.ready ? snapFeetToSupport(this.worldData, p) : p;
   }
 
   public safe(p: FootPose): boolean {

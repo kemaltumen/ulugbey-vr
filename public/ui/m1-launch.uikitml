@@ -1,4 +1,22 @@
 <style>
+  @font-face {
+    font-family: 'Noto Sans';
+    src: url('./fonts/NotoSans-Regular.ttf');
+    font-weight: 400;
+  }
+
+  @font-face {
+    font-family: 'Noto Sans';
+    src: url('./fonts/NotoSans-Bold.ttf') format('truetype');
+    font-weight: 700;
+  }
+
+  @font-face {
+    font-family: 'Noto Serif';
+    src: url('./fonts/NotoSerif-Bold.ttf') format('truetype');
+    font-weight: 700;
+  }
+
   .panel {
     width: 92;
     padding-top: 3.2;
@@ -11,6 +29,7 @@
     border-radius: 1.2;
     flex-direction: column;
     gap: 1.4;
+    font-family: 'Noto Sans';
   }
   .eyebrow {
     font-size: 1.6;
@@ -19,6 +38,8 @@
   .title {
     font-size: 3.4;
     color: #f3c889;
+    font-family: 'Noto Serif';
+    font-weight: 700;
   }
   .body {
     font-size: 1.8;
@@ -35,9 +56,8 @@
   }
 </style>
 <div class="panel" id="LaunchRoot">
-  <span class="eyebrow" id="LaunchEyebrow">M1.2 Rasathane</span>
-  <span class="title" id="LaunchTitle">Ulug Bey VR</span>
-  <span class="body" id="LaunchBody">1437 Semerkant rasathanesi. Kaynaklara dayali yaklasik rekonstruksiyon. Menuyu sol X veya Y ile acip kapatabilirsiniz. Tetik ile yildiz secilir.</span>
-  <button class="btn" id="Btn_ShowMenus">Menuyu goster</button>
+  <span class="eyebrow" id="LaunchEyebrow">1437 Semerkant rasathanesi</span>
+  <span class="title" id="LaunchTitle">Uluğ Bey VR</span>
+  <span class="body" id="LaunchBody">Kaynaklara dayalı yaklaşık rekonstrüksiyon. Menüyü sol X veya Y ile açıp kapatın. Katalog yıldızları sağ A ile açılır. Tetik ile yıldız seçilir.</span>
+  <button class="btn" id="Btn_ShowMenus">Menüyü göster</button>
 </div>
-

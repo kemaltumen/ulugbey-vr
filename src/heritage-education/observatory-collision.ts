@@ -1,5 +1,5 @@
 /** Capsule and floor tests against authored walk/wall triangles. Fail closed. */
-import { CAPSULE_RADIUS_M, FLOOR_VOLUMES, floorForHeight } from '../science/movement-safety.js';
+import { CAPSULE_RADIUS_M, CITY_FLOOR_Y, FLOOR_VOLUMES, floorForHeight } from '../science/movement-safety.js';
 import type { FootPose } from './navigation-guard.js';
 
 export interface Triangle {
@@ -27,6 +27,9 @@ export const TELEPORT_TARGETS: readonly FootPose[] = [
   { x: 12, y: -10, z: 6.65, floorId: 'study' },
   { x: 5.35, y: -20, z: 3.3, floorId: 'meridian' },
   { x: -10, y: -30, z: 15, floorId: 'gallery' },
+  { x: 180, y: 0.03, z: 94, floorId: 'city' },
+  { x: 180, y: 0.03, z: 85, floorId: 'city' },
+  { x: 180, y: 0.03, z: 68, floorId: 'city' },
 ];
 
 export function floorIdForHeight(y: number): string {
@@ -34,8 +37,25 @@ export function floorIdForHeight(y: number): string {
 }
 
 export function expectedFloorY(floorId: string): number | null {
+  if (floorId === 'city') return CITY_FLOOR_Y;
   const floor = FLOOR_VOLUMES.find((item) => item.id === floorId);
   return floor?.floorY ?? null;
+}
+
+export const FLOOR_BAND_M = 0.45;
+
+/** Lift a same-floor pose back onto authored support after navmesh contact.
+ * Drops beyond the 0.45 m floor band stay unsapped so the guard can reject them. */
+export function snapFeetToSupport(world: CollisionWorld, p: FootPose): FootPose {
+  const expected = expectedFloorY(p.floorId);
+  if (expected == null) return p;
+  if (Math.abs(p.y - expected) > FLOOR_BAND_M) return p;
+  const support = floorSupportY(world, p.x, p.z, expected);
+  if (support == null) return p;
+  const delta = Math.abs(p.y - support);
+  // Leave ordinary navmesh contact alone so slidingSpeed is not fought every frame.
+  if (delta < 0.08 || delta > FLOOR_BAND_M) return p;
+  return { ...p, y: support };
 }
 
 function finitePose(p: FootPose): boolean {
@@ -185,7 +205,7 @@ export function poseIsSafe(world: CollisionWorld, p: FootPose): boolean {
   if (!finitePose(p) || world.floors.length === 0) return false;
   const expected = expectedFloorY(p.floorId);
   if (expected == null) return false;
-  if (Math.abs(p.y - expected) > 0.45) return false;
+  if (Math.abs(p.y - expected) > FLOOR_BAND_M) return false;
   const support = floorSupportY(world, p.x, p.z, expected);
   if (support == null) return false;
   if (capsuleHitsWalls(world, p)) return false;

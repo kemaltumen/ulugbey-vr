@@ -52,6 +52,12 @@ tools/blender/m1/__pycache__/
 tools/blender/__pycache__/
 assets/source/*.blend1
 
+# Quest TWA signing material stays local.
+*.keystore
+*.jks
+twa/
+.bubblewrap/
+
 # Full catalog sources stay local; the M1 subset is published.
 data/catalogs/*.csv
 data/catalogs/*.bin

@@ -1,0 +1,82 @@
+{
+  "units": "meters",
+  "up": "+Y",
+  "north": "-Z",
+  "navmesh": "samarkand_nav.glb",
+  "visual": "samarkand_walk.glb",
+  "floorY": 0.03,
+  "spawnPoints": {
+    "entry": [
+      0,
+      0.03,
+      14
+    ],
+    "market": [
+      0,
+      0.03,
+      5
+    ],
+    "north": [
+      0,
+      0.03,
+      -12
+    ]
+  },
+  "walkBounds": {
+    "minX": -3.5,
+    "maxX": 3.5,
+    "minZ": -17.5,
+    "maxZ": 17.5
+  },
+  "boundaryColliders": [
+    {
+      "center": [
+        -3.5,
+        1.53,
+        0
+      ],
+      "size": [
+        0.15,
+        3,
+        35
+      ]
+    },
+    {
+      "center": [
+        3.5,
+        1.53,
+        0
+      ],
+      "size": [
+        0.15,
+        3,
+        35
+      ]
+    },
+    {
+      "center": [
+        0,
+        1.53,
+        -17.5
+      ],
+      "size": [
+        7,
+        3,
+        0.15
+      ]
+    },
+    {
+      "center": [
+        0,
+        1.53,
+        17.5
+      ],
+      "size": [
+        7,
+        3,
+        0.15
+      ]
+    }
+  ],
+  "notes": "Nav-only plane invisible at runtime; boundary colliders remain; transform entire zone identically; verify radius and walkable floor in existing PhysicsAdapter."
+}

@@ -24,7 +24,15 @@ import { M1SafetySystem } from './systems/m1-safety-system.js';
 import { M1SelectSystem } from './systems/m1-select-system.js';
 import { M1SkySystem } from './systems/m1-sky-system.js';
 import { M1UiSystem } from './systems/m1-ui-system.js';
+import { M1CatalogSystem } from './systems/m1-catalog-system.js';
+import { M1CitySystem } from './systems/m1-city-system.js';
+import { M1PanelSystem } from './systems/m1-panel-system.js';
+import { M1ScholarSystem } from './systems/m1-scholar-system.js';
+import { M1StarPanelSystem } from './systems/m1-star-panel-system.js';
+import { M1PanelTextSystem } from './systems/m1-panel-text-system.js';
 import { checkIdle, keepOfflineCopy, startOffline } from './offline.js';
+import { bindOfflineProgress } from './app/offline-progress.js';
+import { ensureTurkishFonts } from './quest-polish/fonts.js';
 
 function container(): HTMLDivElement {
   const element = document.getElementById('scene-container');
@@ -59,6 +67,7 @@ async function boot(): Promise<void> {
     return;
   }
 
+  void ensureTurkishFonts();
   const world = await World.create(container(), projectOptions);
   runtimeWorld = world;
   configureLocalDecoders(world, assets);
@@ -83,6 +92,12 @@ async function boot(): Promise<void> {
     world.registerSystem(M1ComfortSystem);
     world.registerSystem(M1SafetySystem);
     world.registerSystem(M1AudioSystem);
+    world.registerSystem(M1CatalogSystem);
+    world.registerSystem(M1StarPanelSystem);
+    world.registerSystem(M1PanelSystem);
+    world.registerSystem(M1ScholarSystem);
+    world.registerSystem(M1CitySystem);
+    world.registerSystem(M1PanelTextSystem);
     try {
       await prepareM1Runtime(world);
       setText('status-glb', 'M1.2 rasathane sahnede');
@@ -118,6 +133,17 @@ async function boot(): Promise<void> {
   } else {
     setMessage(capabilities.messages.join(' '), 'error');
   }
+
+  const nav = navigator as Navigator & {
+    xr?: { isSessionSupported?: (mode: string) => Promise<boolean> };
+  };
+  if ('getDigitalGoodsService' in window && nav.xr?.isSessionSupported) {
+    void nav.xr.isSessionSupported('immersive-vr').then((supported) => {
+      if (supported) world.launchXR();
+    }).catch(() => undefined);
+  }
+  bindOfflineProgress();
+  void ensureTurkishFonts();
 
   bindXrButtons(
     () => {

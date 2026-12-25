@@ -63,6 +63,11 @@ jobs:
           test -f dist/textures/sky/nasa_milkyway_2020_celestial_4k.jpg
           test -f dist/decoders/draco/gltf/draco_decoder.wasm
           test -f dist/decoders/basis/basis_transcoder.wasm
+          test -f dist/models/quest-polish/ulugh_beg_seated.glb
+          test -f dist/models/quest-polish/samarkand_walk.glb
+          test -f dist/fonts/NotoSans-Regular.ttf
+          test -f dist/manifest.webmanifest
+          test -f dist/offline-manifest.json
           test -f dist/.nojekyll
 
       - name: Upload Pages artifact

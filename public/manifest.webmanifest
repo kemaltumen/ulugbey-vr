@@ -1,0 +1,18 @@
+{
+  "name": "Uluğ Bey VR",
+  "short_name": "Uluğ Bey VR",
+  "description": "1437 Semerkant rasathanesi. Immersive WebXR.",
+  "id": "/ulugbey-vr/",
+  "start_url": "/ulugbey-vr/?source=pwa",
+  "scope": "/ulugbey-vr/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#091321",
+  "theme_color": "#091321",
+  "lang": "tr",
+  "icons": [
+    { "src": "/ulugbey-vr/icons/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "/ulugbey-vr/icons/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "/ulugbey-vr/icons/icon-512-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}
