@@ -1,0 +1,23 @@
+Uluğ Bey VR — çalışma katı varlık kaynakları
+
+Bu dosya, yayımlanan çalışma katı modellerinin kaynak ve lisans kaydıdır.
+Doğrulanmamış bir lisans, doğrulanmış gibi yazılmaz.
+
+Gerçekçi Uluğ Bey modeli
+  Dosya: models/heritage-integration/ulugh_beg_realistic.glb
+  Kaynak atfı: Bu model Meshy ile üretilmiştir.
+  Üretim: Meshy image-to-3d
+  Görev kimliği: 01a2afac-39d0-72f1-b1f1-0a4ad54867ee
+  SHA-256: a10f8b69ca4a50d696fdeada814eb2227eb624fefacb12e415aad3fe4d99bc62
+  Lisans durumu: doğrulanmamıştır.
+  Bu kayıt, modelin CC BY 4.0 veya Private lisansında olduğunu doğrulamaz.
+  Referans görsellerin kullanım ve kamu yayını hakları doğrulanmamıştır.
+  Model, doğrulanmış tarihî bir portre değildir.
+
+Çalışma odası eşyaları
+  ornate_celestial_globe.glb, ornate_celestial_globe_lod1.glb,
+  carved_stool.glb, bound_manuscripts.glb, open_folio_and_ink.glb
+  ve ornate_reading_table.glb özgün proje geometrileridir.
+  Yeniden kullanılan ahşap doku: Poly Haven wood_table_worn, CC0-1.0
+  https://polyhaven.com/a/wood_table_worn
+  https://polyhaven.com/license

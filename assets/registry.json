@@ -257,10 +257,10 @@
       "role": "interpretive-character",
       "productionReady": false,
       "path": "public/models/heritage-integration/ulugh_beg_realistic.glb",
-      "source": "UlugBeyVR_Heritage_Integration_5ee0c54.zip assets/ulugh_beg_realistic.glb",
-      "license": "user-supplied-meshy-image-to-3d",
-      "provenance": "Meshy image-to-3d task 01a2afac-39d0-72f1-b1f1-0a4ad54867ee from the user-supplied heritage package. Not a verified historical likeness.",
-      "notes": "Static standing mesh, 22496 triangles, 1.75 m, no rig. SHA-256 a10f8b69ca4a50d696fdeada814eb2227eb624fefacb12e415aad3fe4d99bc62. Public distribution rights for the Meshy output are unverified; productionReady stays false."
+      "source": "Meshy image-to-3d; shipped in UlugBeyVR_Heritage_Integration_5ee0c54.zip assets/ulugh_beg_realistic.glb",
+      "license": "unverified",
+      "provenance": "Produced with Meshy image-to-3d, task 01a2afac-39d0-72f1-b1f1-0a4ad54867ee, from the user-supplied heritage package. Not a verified historical likeness. CC BY 4.0 or Private status for this task is not confirmed. Reference-image usage and public-distribution rights are not established. Published notice: public/licenses/heritage-study-assets.txt.",
+      "notes": "Static standing mesh, 22496 triangles, 1.75 m, no rig. SHA-256 a10f8b69ca4a50d696fdeada814eb2227eb624fefacb12e415aad3fe4d99bc62. This record does not treat any Meshy license as verified. productionReady stays false."
     },
     {
       "id": "ornate_celestial_globe",
