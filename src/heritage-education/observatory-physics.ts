@@ -19,7 +19,7 @@ import {
 } from './observatory-collision.js';
 
 const FLOOR_IDS = ['heritage-nav-roof', 'heritage-nav-galleries', 'a01-terrace'] as const;
-const WALL_IDS = ['a02-arches', 'heritage-interior', 'heritage-meridian'] as const;
+const WALL_IDS = ['a02-arches', 'heritage-interior', 'heritage-meridian', 'heritage-study-colliders'] as const;
 
 function meshGeometry(object: Object3D): BufferGeometry | undefined {
   const candidate = object as Object3D & { isMesh?: boolean; geometry?: BufferGeometry };
@@ -100,7 +100,11 @@ export class ObservatoryPhysics implements PhysicsAdapter {
       collectTriangles(world.getSceneObject(id) ?? undefined, floors, false);
     }
     for (const id of WALL_IDS) {
-      collectTriangles(world.getSceneObject(id) ?? undefined, walls, true);
+      collectTriangles(
+        world.getSceneObject(id) ?? world.scene.getObjectByName(id) ?? undefined,
+        walls,
+        true,
+      );
     }
     if (floors.length === 0 || walls.length === 0) {
       this.ready = false;

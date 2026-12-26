@@ -250,7 +250,77 @@
       "source": "UlugBeyVR_Quest_Polish_Package.zip assets/ulugh_beg_seated.glb",
       "license": "original-project-generated",
       "provenance": "Prepared seated scholar GLB from the Quest polish package. Smithsonian F1946.26 miniature and Encyclopaedia Iranica clothing notes informed the costume; the face is not a historical portrait.",
-      "notes": "Interpretive reconstruction inspired by period dress. SHA-256 a0043208d81430c3923fbb79c7538b79e0fa71573892bd0128cc5333efbd2e68."
+      "notes": "Interpretive reconstruction inspired by period dress. SHA-256 a0043208d81430c3923fbb79c7538b79e0fa71573892bd0128cc5333efbd2e68. Runtime study placement now uses ulugh_beg_realistic; this file is retained and is not loaded by M1ScholarSystem."
+    },
+    {
+      "id": "ulugh_beg_realistic",
+      "role": "interpretive-character",
+      "productionReady": false,
+      "path": "public/models/heritage-integration/ulugh_beg_realistic.glb",
+      "source": "UlugBeyVR_Heritage_Integration_5ee0c54.zip assets/ulugh_beg_realistic.glb",
+      "license": "user-supplied-meshy-image-to-3d",
+      "provenance": "Meshy image-to-3d task 01a2afac-39d0-72f1-b1f1-0a4ad54867ee from the user-supplied heritage package. Not a verified historical likeness.",
+      "notes": "Static standing mesh, 22496 triangles, 1.75 m, no rig. SHA-256 a10f8b69ca4a50d696fdeada814eb2227eb624fefacb12e415aad3fe4d99bc62. Public distribution rights for the Meshy output are unverified; productionReady stays false."
+    },
+    {
+      "id": "ornate_celestial_globe",
+      "role": "historical-decor",
+      "productionReady": false,
+      "path": "public/models/heritage-integration/ornate_celestial_globe.glb",
+      "source": "UlugBeyVR_Heritage_Integration_5ee0c54.zip props/assets/ornate_celestial_globe.glb",
+      "license": "original-project-generated; wood texture Poly Haven wood_table_worn CC0-1.0",
+      "provenance": "Prepared study-room globe from the heritage integration package. Historical decor only; not the interactive ringed globe.",
+      "notes": "Near LOD, about 2.08 m high. SHA-256 9e62652e3b18d5230465a0a79343e9a7de241bee96359d04967ed9b95079f797."
+    },
+    {
+      "id": "ornate_celestial_globe_lod1",
+      "role": "historical-decor",
+      "productionReady": false,
+      "path": "public/models/heritage-integration/ornate_celestial_globe_lod1.glb",
+      "source": "UlugBeyVR_Heritage_Integration_5ee0c54.zip props/assets/ornate_celestial_globe_lod1.glb",
+      "license": "original-project-generated; wood texture Poly Haven wood_table_worn CC0-1.0",
+      "provenance": "Prepared far LOD of the study-room globe from the heritage integration package.",
+      "notes": "Far LOD. SHA-256 125488d1cfefd215958c4a0ca73df9b0ef4321ebb7f7b62f9dfa1ae38b8a097e."
+    },
+    {
+      "id": "carved_stool",
+      "role": "historical-decor",
+      "productionReady": false,
+      "path": "public/models/heritage-integration/carved_stool.glb",
+      "source": "UlugBeyVR_Heritage_Integration_5ee0c54.zip props/assets/carved_stool.glb",
+      "license": "original-project-generated; wood texture Poly Haven wood_table_worn CC0-1.0",
+      "provenance": "Prepared carved stool from the heritage integration package.",
+      "notes": "0.484 m high. SHA-256 7e2453e9ef5eb181ba281687dc3bf2f36b2c98803f49d0deb4ffe87c156b1a6c."
+    },
+    {
+      "id": "bound_manuscripts",
+      "role": "historical-decor",
+      "productionReady": false,
+      "path": "public/models/heritage-integration/bound_manuscripts.glb",
+      "source": "UlugBeyVR_Heritage_Integration_5ee0c54.zip props/assets/bound_manuscripts.glb",
+      "license": "original-project-generated",
+      "provenance": "Prepared bound manuscripts from the heritage integration package.",
+      "notes": "Placed on the existing study table surface. SHA-256 bb66bfee2ee92d1047e729fcb6de03ec99ac65893b064de3de9b8ef0cc87be46."
+    },
+    {
+      "id": "open_folio_and_ink",
+      "role": "historical-decor",
+      "productionReady": false,
+      "path": "public/models/heritage-integration/open_folio_and_ink.glb",
+      "source": "UlugBeyVR_Heritage_Integration_5ee0c54.zip props/assets/open_folio_and_ink.glb",
+      "license": "original-project-generated",
+      "provenance": "Prepared open folio and ink from the heritage integration package.",
+      "notes": "Placed on the existing study table surface without covering A09. SHA-256 94a2a535788b3ed7b303728a1b513d599cab12b8bcb0a59247a80deffd752af7."
+    },
+    {
+      "id": "ornate_reading_table",
+      "role": "historical-decor",
+      "productionReady": false,
+      "path": "public/models/heritage-integration/ornate_reading_table.glb",
+      "source": "UlugBeyVR_Heritage_Integration_5ee0c54.zip props/assets/ornate_reading_table.glb",
+      "license": "original-project-generated; wood texture Poly Haven wood_table_worn CC0-1.0",
+      "provenance": "Prepared reading table from the heritage integration package. Surface height 0.79 m.",
+      "notes": "SHA-256 5f42dc40ad7c67f30e1f51295750bc59548a6244ff1688a284e5a3f00a3939d6. Not swapped into the room because A09 is bound to the existing 0.82 m tabletop and scholar_room.glb is one architecture mesh."
     },
     {
       "id": "samarkand_walk_street",
