@@ -15,7 +15,6 @@ import { buildStarPanelModel, headerDateLine, type StarPanelModel } from '../que
 import { ensureTurkishFonts } from '../quest-polish/fonts.js';
 import { stepStar } from '../quest-polish/quest-polish.js';
 import { M1AudioSystem } from './m1-audio-system.js';
-import { M1CatalogSystem } from './m1-catalog-system.js';
 import { M1SkySystem } from './m1-sky-system.js';
 
 type PanelAction = 'close' | 'prev' | 'next' | 'listen' | 'recenter';
@@ -123,11 +122,10 @@ export class M1StarPanelSystem extends createSystem({
   }
 
   private visibleIds(): number[] {
-    const catalog = this.world.getSystem(M1CatalogSystem);
-    const markers = catalog?.markersNow() ?? [];
-    if (markers.length > 0) return markers.map((item) => item.id);
     const sky = this.world.getSystem(M1SkySystem);
-    return sky?.catalogStars().filter((star) => star.hip != null).map((star) => star.id) ?? [];
+    if (sky == null) return [];
+    const source = sky.showHistoricalSky && sky.mode !== 'today' ? sky.stars : sky.modernVisibleStars();
+    return source.map((star) => star.catalog.id);
   }
 
   private model(): StarPanelModel | null {

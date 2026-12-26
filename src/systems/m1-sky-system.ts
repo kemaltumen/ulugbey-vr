@@ -9,9 +9,7 @@ import {
   LineBasicMaterial,
   LineSegments,
   Mesh,
-  MeshBasicMaterial,
   Points,
-  RayInteractable,
   ShaderMaterial,
   SphereGeometry,
   Sprite,
@@ -19,6 +17,7 @@ import {
   SRGBColorSpace,
   Vector3,
   createSystem,
+  type MeshBasicMaterial,
   type Texture,
 } from '@iwsdk/core';
 import { bvToRgb, equatorialToHorizontal, horizontalToDirection, precessJ2000, type CatalogStar, type PropagatedStar } from '../science/m1-sky.js';
@@ -37,7 +36,8 @@ import {
 import { historicalCataloguePosition, loadZij, type ZijRow } from '../science/zij-comparison.js';
 import { FEATURED_STARS } from '../science/featured-stars.js';
 import { M1_OBSERVATION } from '../science/m1-observation.js';
-import { PICK_RADIUS, SKY_RADIUS } from './heritage-layout.js';
+import { SKY_RADIUS } from './heritage-layout.js';
+import { QUEST_POLISH } from '../quest-polish/quest-polish.js';
 
 interface CatalogFile { stars: CatalogStar[] }
 const VERT = `attribute float size; attribute vec3 color; varying vec3 vColor;
@@ -48,7 +48,6 @@ const FRAG_DIAMOND = `varying vec3 vColor;
 void main(){vec2 p=abs(gl_PointCoord-vec2(.5));if(p.x+p.y>.5)discard;gl_FragColor=vec4(vColor,1.);}`;
 const FRAG_CROSS = `varying vec3 vColor;
 void main(){vec2 p=abs(gl_PointCoord-vec2(.5));if(min(p.x,p.y)>.12||length(p)>.5)discard;gl_FragColor=vec4(vColor,1.);}`;
-const label = (s: CatalogStar) => s.proper ?? s.bayer ?? `HYG ${s.id}`;
 const direction = (s: PropagatedStar, r = SKY_RADIUS) => new Vector3(...horizontalToDirection(s.azDeg,s.altDeg,r));
 const refSet = new Set<number>(REFERENCE_HIPS);
 const CONSTELLATION_PATHS = [
@@ -79,6 +78,7 @@ function makeLines(vertices:number[],color:number,opacity:number){
 }
 export class M1SkySystem extends createSystem({}) {
   public stars: PropagatedStar[] = [];
+  public modernStars: PropagatedStar[] = [];
   public mode: SkyEpochMode = 'historical';
   public selectedId: number | null = null;
   public showGrid = false;
@@ -86,7 +86,7 @@ export class M1SkySystem extends createSystem({}) {
   public showHistoricalSky = true;
   public showModernSky = false;
   public showZijSky = false;
-  public showStarNames = true;
+  public showStarNames = false;
   public showAtmosphere = true;
   public showMilkyWay = true;
   public lightPollution = 0.15;
@@ -102,7 +102,6 @@ export class M1SkySystem extends createSystem({}) {
   private catalog: CatalogStar[] = [];
   private full = new Map<number,PropagatedStar>();
   private infoCache = new Map<number,string>();
-  private pickMeshes = new Map<number,Mesh>();
   private root = new Group();
   private center = new Vector3();
   private starPoints: Points | null = null;
@@ -112,8 +111,6 @@ export class M1SkySystem extends createSystem({}) {
   private grid: LineSegments | null = null;
   private constellations: LineSegments | null = null;
   private comparisonRoot = new Group();
-  private pickGeo = new SphereGeometry(.68,8,8);
-  private pickMat = new MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
   public override init(): void {
     this.root.name='heritage-camera-centered-sky';
     this.world.createTransformEntity(this.root);
@@ -128,15 +125,6 @@ export class M1SkySystem extends createSystem({}) {
     const data=(await res.json()) as CatalogFile;
     // The HYG Sol placeholder is NOT a valid solar ephemeris. Exclude it.
     this.catalog=data.stars.filter(s=>s.id!==0&&s.proper!=='Sol');
-    for(const s of this.catalog){
-      if(s.proper===null&&s.mag>1.5&&!refSet.has(s.hip??-1))continue;
-      const m=new Mesh(this.pickGeo,this.pickMat);m.name=`heritage-star-${s.id}`;
-      m.userData.starId=s.id;m.userData.starLabel=label(s);
-      const ent=this.world.createTransformEntity(m);
-      ent.addComponent(RayInteractable);
-      // Keep entity transform parent stable. Position directly in world coordinates in update().
-      this.pickMeshes.set(s.id,m);
-    }
     this.rebuild();
     void this.loadMilkyWay();
     void loadZij()
@@ -191,6 +179,9 @@ export class M1SkySystem extends createSystem({}) {
   }
   public catalogStars():CatalogStar[]{
     return this.catalog;
+  }
+  public modernVisibleStars():PropagatedStar[]{
+    return this.modernStars;
   }
   public zijRows():ZijRow[]{
     return this.zij;
@@ -269,7 +260,7 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
     this.starPoints.visible=this.showHistoricalSky && this.mode!=='today';
     this.buildModernLayer();
     this.buildMilkyWay();
-    this.buildGrid();this.buildConstellations();this.updateComparison();this.buildBodies();this.buildZijLayer();this.buildNames();
+    this.buildGrid();this.buildConstellations();this.updateComparison();this.buildBodies();this.buildZijLayer();
   }
   private makeStarPoints(stars:PropagatedStar[], tint?:[number,number,number]):Points{
     const n=stars.length;
@@ -291,9 +282,10 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
   }
   private buildModernLayer():void{
     if(this.modernPoints){this.root.remove(this.modernPoints);this.modernPoints.geometry.dispose();(this.modernPoints.material as ShaderMaterial).dispose();this.modernPoints=null;}
-    if(!this.showModernSky && this.mode!=='today')return;
+    if(!this.showModernSky && this.mode!=='today'){this.modernStars=[];return;}
     const epoch=epochWithHourOffset(this.modern,this.hourOffset);
     const stars=this.catalog.map(s=>propagateAtEpoch(s,epoch)).filter(s=>s.altDeg>=0);
+    this.modernStars=stars;
     this.modernPoints=this.makeStarPoints(stars, this.mode==='today'?undefined:[0.45,0.82,1]);
     this.modernPoints.name='heritage-modern-layer';
     this.root.add(this.modernPoints);
@@ -337,7 +329,7 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
       uniforms:{
         milkyMap:{value:this.milkyTexture},
         skyBase:{value:this.nightColor.clone()},
-        skyStrength:{value:0.075},
+        skyStrength:{value:QUEST_POLISH.milkyStrength},
       },
       vertexShader:`
         varying vec2 vSkyUv;
@@ -358,6 +350,9 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
           // Stylized horizon extinction; not a physical atmospheric model.
           float horizonFade=smoothstep(0.0,0.20791169,sinAlt);
           vec3 milky=texture2D(milkyMap,vSkyUv).rgb;
+          float luma=dot(milky,vec3(0.30,0.50,0.20));
+          milky=mix(vec3(luma),milky,0.52);
+          milky=milky/(1.0+milky);
           vec3 sky=skyBase + milky*skyStrength*horizonFade;
           gl_FragColor=vec4(sky,1.0);
           #include <tonemapping_fragment>
@@ -392,11 +387,6 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
         return;
       }
       if (!(o instanceof Points || o instanceof LineSegments || o instanceof Mesh)) return;
-      if (o instanceof Mesh && o.geometry === this.pickGeo) {
-        const markerMat = o.material as MeshBasicMaterial;
-        markerMat.dispose();
-        return;
-      }
       const geometry = o.geometry as BufferGeometry;
       geometry.dispose();
       const mat = o.material as LineBasicMaterial | ShaderMaterial | MeshBasicMaterial | Array<LineBasicMaterial | ShaderMaterial | MeshBasicMaterial>;
@@ -460,34 +450,6 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
     points.frustumCulled = false;
     points.name = 'heritage-zij-layer';
     this.overlay.add(points);
-  }
-  private buildNames(): void {
-    if (!this.showStarNames) return;
-    for (const featured of FEATURED_STARS) {
-      const star = this.stars.find((item) => item.catalog.hip === featured.hip);
-      if (star == null) continue;
-      const marker = new Mesh(this.pickGeo, new MeshBasicMaterial({ color: 0xf3c889, transparent: true, opacity: 0.35, depthWrite: false }));
-      marker.position.copy(direction(star, SKY_RADIUS - 8));
-      marker.scale.setScalar(1.6);
-      marker.name = `label-${featured.name}`;
-      this.overlay.add(marker);
-      const canvas = document.createElement('canvas');
-      canvas.width = 256;
-      canvas.height = 64;
-      const ctx = canvas.getContext('2d');
-      if (ctx != null) {
-        ctx.fillStyle = '#091321cc';
-        ctx.fillRect(0, 0, 256, 64);
-        ctx.fillStyle = '#f3c889';
-        ctx.font = '28px Georgia, serif';
-        ctx.fillText(featured.name, 12, 40);
-        const sprite = new Sprite(new SpriteMaterial({ map: new CanvasTexture(canvas), transparent: true, depthWrite: false }));
-        sprite.position.copy(direction(star, SKY_RADIUS - 12));
-        sprite.scale.set(18, 4.5, 1);
-        sprite.name = `name-${featured.name}`;
-        this.overlay.add(sprite);
-      }
-    }
   }
   private buildGrid():void{
     if(this.grid){this.root.remove(this.grid);this.grid.geometry.dispose();(this.grid.material as LineBasicMaterial).dispose();}
@@ -602,12 +564,7 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
       // Optional artificial light lift suppresses the faint galactic background.
       const pollution=this.showAtmosphere?Math.max(0,Math.min(1,this.lightPollution)):0;
       const skyStrength=skyMat.uniforms['skyStrength'];
-      if(skyStrength)skyStrength.value=0.075*(1-0.75*pollution);
-    }
-    for(const [id,m] of this.pickMeshes){
-      const s=this.full.get(id);
-      if(!s||s.altDeg<0){m.visible=false;m.position.set(0,-10000,0);continue;}
-      m.visible=true;m.position.copy(direction(s,PICK_RADIUS).add(this.center));
+      if(skyStrength)skyStrength.value=QUEST_POLISH.milkyStrength*(1-0.75*pollution);
     }
   }
   public override destroy():void{
@@ -624,8 +581,6 @@ ${zijLine}${featured?` ${featured.historicalNote}`:''}`;
       if(!Array.isArray(mat))mat.dispose();
     });
     this.root.removeFromParent();
-    for(const m of this.pickMeshes.values())m.visible=false;
-    this.pickGeo.dispose();this.pickMat.dispose();this.pickMeshes.clear();
     this.milkyTexture?.dispose();
   }
 }

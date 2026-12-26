@@ -45,11 +45,11 @@ export class M1PanelSystem extends createSystem({
       return;
     }
 
-    this.setVisible('LaunchPanel', menusHidden && !starOpen);
+    this.setVisible('LaunchPanel', false);
     this.setVisible('ObservePanel', !menusHidden);
     this.setVisible('StarPanel', starOpen && menusHidden);
 
-    const activeId = !menusHidden ? 'ObservePanel' : starOpen ? 'StarPanel' : 'LaunchPanel';
+    const activeId = !menusHidden ? 'ObservePanel' : starOpen ? 'StarPanel' : '';
     const opened = activeId !== this.lastActive || skyOnly !== this.lastSkyOnly;
     const recentered = recenter !== this.lastRecenter;
     this.lastActive = activeId;
@@ -59,6 +59,10 @@ export class M1PanelSystem extends createSystem({
       return;
     }
 
+    if (activeId.length === 0) {
+      this.lock.reset();
+      return;
+    }
     const panel =
       this.world.getSceneObject(activeId) ?? this.world.scene.getObjectByName(activeId) ?? null;
     if (panel == null) return;

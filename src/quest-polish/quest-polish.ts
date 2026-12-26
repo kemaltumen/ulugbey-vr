@@ -18,13 +18,14 @@ export type Marker = MarkerInput & {
   showLabel: boolean;
 };
 
-export const SPEED_PRESETS = { precision: 1.2, medium: 2.5, normal: 5.0 } as const;
+export const SPEED_PRESETS = { precision: 1.2, medium: 2.4, normal: 3.2 } as const;
 export type SpeedPresetId = keyof typeof SPEED_PRESETS;
 
 export const QUEST_POLISH = Object.freeze({
-  defaultSpeed: 'normal' as const,
+  defaultSpeed: 'medium' as const,
   markerVisualDiameterDeg: 0.62,
-  markerHitRadiusDeg: 1.45,
+  markerHitRadiusDeg: 1.55,
+  markerHysteresisDeg: 0.45,
   markerLabelSeparationDeg: 3.5,
   markerMaxLabels: 18,
   panelDistanceM: 1.4,
@@ -34,12 +35,13 @@ export const QUEST_POLISH = Object.freeze({
   panelMaxHeightM: 0.57,
   panelDropM: 0.18,
   hitTargetMinM: 0.065,
-  milkyStrength: 0.075,
+  milkyStrength: 0.022,
   followDeadzoneM: 0.28,
   followYawDeadzoneRad: 0.32,
   followHysteresisRad: 0.18,
   followLerp: 6.5,
-  cityOrigin: [180, 0, 80] as V3,
+  cityOrigin: [-270, -55, 216] as V3,
+  cityGroundY: -55,
 });
 
 export const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -148,10 +150,14 @@ export const CITY_ZONE = {
   navBounds: { minX: -3.5, maxX: 3.5, minZ: -17.5, maxZ: 17.5, floorY: 0.03 },
 };
 
+export function cityFloorWorldY(): number {
+  return QUEST_POLISH.cityOrigin[1] + CITY_ZONE.navBounds.floorY;
+}
+
 export function cityWorldPoint(local: V3): V3 {
   return [
     QUEST_POLISH.cityOrigin[0] + local[0],
-    local[1],
+    QUEST_POLISH.cityOrigin[1] + local[1],
     QUEST_POLISH.cityOrigin[2] + local[2],
   ];
 }
@@ -183,8 +189,21 @@ export function rideTransition(
 
 export function speedValue(id: string): number {
   if (id === 'precision') return SPEED_PRESETS.precision;
-  if (id === 'medium') return SPEED_PRESETS.medium;
-  return SPEED_PRESETS.normal;
+  if (id === 'normal') return SPEED_PRESETS.normal;
+  return SPEED_PRESETS.medium;
+}
+
+export function speedLabel(id: string): string {
+  if (id === 'precision') return 'Hassas';
+  if (id === 'normal') return 'Hızlı';
+  return 'Normal';
+}
+
+export function clampStick(x: number, y: number): { x: number; y: number; mag: number } {
+  const mag = Math.hypot(x, y);
+  if (!(mag > 0)) return { x: 0, y: 0, mag: 0 };
+  if (mag <= 1) return { x, y, mag };
+  return { x: x / mag, y: y / mag, mag: 1 };
 }
 
 export function wrapAngle(rad: number): number {

@@ -26,12 +26,12 @@ function pushQuad(
   );
 }
 
-function boxWalls(box: BoxCollider, ox: number, oz: number, out: Triangle[]): void {
+function boxWalls(box: BoxCollider, ox: number, oy: number, oz: number, out: Triangle[]): void {
   const hx = box.size[0] / 2;
   const hy = box.size[1] / 2;
   const hz = box.size[2] / 2;
   const cx = ox + box.center[0];
-  const cy = box.center[1];
+  const cy = oy + box.center[1];
   const cz = oz + box.center[2];
   const x0 = cx - hx;
   const x1 = cx + hx;
@@ -48,9 +48,10 @@ function boxWalls(box: BoxCollider, ox: number, oz: number, out: Triangle[]): vo
 export function cityWallTriangles(): Triangle[] {
   const out: Triangle[] = [];
   const ox = QUEST_POLISH.cityOrigin[0];
+  const oy = QUEST_POLISH.cityOrigin[1];
   const oz = QUEST_POLISH.cityOrigin[2];
   for (const box of CITY_BOXES) {
-    boxWalls(box, ox, oz, out);
+    boxWalls(box, ox, oy, oz, out);
   }
   return out;
 }
@@ -58,7 +59,7 @@ export function cityWallTriangles(): Triangle[] {
 export function cityFloorTriangles(): Triangle[] {
   const ox = QUEST_POLISH.cityOrigin[0];
   const oz = QUEST_POLISH.cityOrigin[2];
-  const y = 0.03;
+  const y = QUEST_POLISH.cityOrigin[1] + 0.03;
   const x0 = ox - 3.5;
   const x1 = ox + 3.5;
   const z0 = oz - 17.5;

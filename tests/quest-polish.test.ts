@@ -13,6 +13,9 @@ import {
 import { WorldLockedPanel, targetPanelPose } from '../src/quest-polish/spatial-panel.js';
 import { headerDateLine } from '../src/quest-polish/star-science.js';
 import { cityFloorTriangles, cityWallTriangles } from '../src/quest-polish/city-collision.js';
+import { StarPickIndex } from '../src/quest-polish/star-pick.js';
+import { clampStick } from '../src/quest-polish/quest-polish.js';
+import { groundsFloorTriangles } from '../src/heritage-education/grounds-collision.js';
 
 const row = (
   id: number,
@@ -61,9 +64,9 @@ describe('quest polish helpers', () => {
     expect(rideTransition('idle', 'go')).toBe('idle');
     expect(rideTransition('mounted', 'go')).toBe('moving');
     expect(rideTransition('moving', 'exit')).toBe('moving');
-    expect(SPEED_PRESETS.normal).toBe(5);
+    expect(SPEED_PRESETS.normal).toBe(3.2);
     expect(SPEED_PRESETS.precision).toBe(1.2);
-    expect(SPEED_PRESETS.medium).toBe(2.5);
+    expect(SPEED_PRESETS.medium).toBe(2.4);
   });
 
   it('places a world-locked panel 1.2 m ahead and does not follow later motion', () => {
@@ -98,20 +101,53 @@ describe('quest polish helpers', () => {
     expect(cityWallTriangles().length).toBeGreaterThan(8);
   });
 
-  it('keeps every visible menu button wired and uses the 0.075 Milky Way strength', () => {
+  it('keeps every visible menu button wired and uses the reduced Milky Way strength', () => {
     const ui = readFileSync(resolve('public/ui/m1-observe.uikitml'), 'utf8');
-    const launch = readFileSync(resolve('public/ui/m1-launch.uikitml'), 'utf8');
     const handlers = readFileSync(resolve('src/systems/m1-ui-system.ts'), 'utf8');
     const ids = [...ui.matchAll(/id="((?:Btn_|Nav_)[^"]+)"/g)].map((match) => match[1]);
-    expect(ids.length).toBeGreaterThan(60);
+    expect(ids.length).toBeGreaterThan(55);
     for (const id of ids) {
       expect(handlers.includes(`'${id}'`), id).toBe(true);
     }
-    expect(launch.includes('Btn_ShowMenus')).toBe(true);
-    expect(handlers.includes('Btn_ShowMenus')).toBe(true);
+    expect(ui.includes('Btn_Names')).toBe(false);
+    expect(ui.includes('Btn_TourStop')).toBe(true);
+    expect(ui.includes('Btn_TourClose')).toBe(true);
     const sky = readFileSync(resolve('src/systems/m1-sky-system.ts'), 'utf8');
-    expect(sky.includes('skyStrength:{value:0.075}')).toBe(true);
-    expect(sky.includes('0.075*(1-0.75*pollution)')).toBe(true);
+    expect(sky.includes('QUEST_POLISH.milkyStrength')).toBe(true);
+    expect(sky.includes('buildNames')).toBe(false);
+    expect(sky.includes('pickMeshes')).toBe(false);
     expect(sky.includes('0.12')).toBe(false);
+  });
+
+  it('picks catalog stars by angle, holds hysteresis, and ignores the horizon', () => {
+    const index = new StarPickIndex();
+    index.rebuild(
+      [
+        { id: 1, name: 'A', azDeg: 10, altDeg: 40 },
+        { id: 2, name: 'B', azDeg: 11.2, altDeg: 40 },
+        { id: 3, name: 'Low', azDeg: 10, altDeg: -2 },
+      ],
+      't1',
+    );
+    const ray = azAltDirection({ azDeg: 10.1, altDeg: 40 });
+    expect(index.nearest(ray, () => false, null)?.id).toBe(1);
+    const drifted = azAltDirection({ azDeg: 10.7, altDeg: 40 });
+    expect(index.nearest(drifted, () => false, null)?.id).toBe(2);
+    expect(index.nearest(drifted, () => false, 1)?.id).toBe(1);
+    expect(index.nearest(azAltDirection({ azDeg: 10, altDeg: -1 }), () => false, null)).toBeNull();
+    expect(index.get(3)).toBeUndefined();
+  });
+
+  it('clamps diagonal stick input and keeps grounds support outside the cylinder', () => {
+    const stick = clampStick(0.8, 0.8);
+    expect(stick.mag).toBeCloseTo(1, 5);
+    const floors = groundsFloorTriangles();
+    expect(floors.length).toBe(96);
+    const inside = floors.some((tri) => {
+      const cx = (tri.ax + tri.bx + tri.cx) / 3;
+      const cz = (tri.az + tri.bz + tri.cz) / 3;
+      return Math.hypot(cx, cz) < 18;
+    });
+    expect(inside).toBe(false);
   });
 });

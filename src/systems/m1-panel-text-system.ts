@@ -64,7 +64,6 @@ const OBSERVE_IDS = [
   'Btn_LayerModern',
   'Btn_Grid',
   'Btn_Constellations',
-  'Btn_Names',
   'Btn_TimeBack',
   'Btn_TimeFwd',
   'Btn_TimePlay',
@@ -72,7 +71,6 @@ const OBSERVE_IDS = [
   'Btn_MilkyWay',
   'Btn_Atmosphere',
   'Btn_Light',
-  'Btn_CatalogStars',
   'SkyHint',
   'Btn_Precess',
   'Btn_Magnify',
@@ -116,12 +114,13 @@ const OBSERVE_IDS = [
   'Btn_QuizB',
   'Btn_QuizC',
   'Btn_QuizNext',
+  'TourTitle',
   'TourInfo',
   'Btn_ModeTour',
   'Btn_TourPrev',
   'Btn_TourNext',
-  'Btn_TourGo',
-  'Btn_ReplayAudio',
+  'Btn_TourStop',
+  'Btn_TourClose',
   'Btn_Observe',
   'Btn_West',
   'Btn_Table',
@@ -146,6 +145,7 @@ const OBSERVE_IDS = [
   'Btn_SpeedPrecise',
   'Btn_SpeedMedium',
   'Btn_SpeedNormal',
+  'Btn_Fps',
   'Btn_RecenterPanel',
 ] as const;
 
@@ -260,7 +260,6 @@ export class M1PanelTextSystem extends createSystem({
 
   public override update(): void {
     this.forwardClick();
-    this.sync('LaunchPanel', LAUNCH_IDS, 92, 28);
     this.sync('ObservePanel', OBSERVE_IDS, 78, 40);
   }
 
@@ -407,7 +406,7 @@ export class M1PanelTextSystem extends createSystem({
   private createOverlay(id: string, fallbackW: number, fallbackH: number): Overlay {
     const canvas = document.createElement('canvas');
     canvas.width = 1024;
-    canvas.height = 640;
+    canvas.height = 896;
     const texture = new CanvasTexture(canvas);
     const mesh = new Mesh(
       new PlaneGeometry(fallbackW / 100, fallbackH / 100),
@@ -485,17 +484,17 @@ export class M1PanelTextSystem extends createSystem({
       const text = collectText(element);
       if (text.length === 0) continue;
       const size = readPair(element.size);
-      if (size == null || size[0] < 0.4 || size[1] < 0.4) continue;
+      if (size == null) continue;
+      const meters = size[0] > 0 && size[0] < 2;
+      const w = meters && panelW > 5 ? size[0] * 100 : size[0];
+      const h = meters && panelH > 5 ? size[1] * 100 : size[1];
+      if (w < 0.4 || h < 0.4) continue;
       const accumulated = panelCenter(element);
       let cx: number;
       let cy: number;
       if (accumulated != null) {
         cx = accumulated[0];
         cy = accumulated[1];
-        if (panelW > 5 && Math.hypot(cx, cy) < 2.5) {
-          cx *= 100;
-          cy *= 100;
-        }
       } else {
         const object = element as UiElement & Partial<Object3D>;
         if (typeof object.getWorldPosition !== 'function') continue;
@@ -504,18 +503,18 @@ export class M1PanelTextSystem extends createSystem({
         root.worldToLocal(this.worldPos);
         cx = this.worldPos.x;
         cy = this.worldPos.y;
-        if (panelW > 5 && Math.hypot(cx, cy) < 2.5) {
-          cx *= 100;
-          cy *= 100;
-        }
+      }
+      if (meters && panelW > 5) {
+        cx *= 100;
+        cy *= 100;
       }
       labels.push({
         id,
         text,
         cx,
         cy,
-        w: size[0] > 0 && size[0] < 0.5 && panelW > 5 ? size[0] * 100 : size[0],
-        h: size[1] > 0 && size[1] < 0.5 && panelH > 5 ? size[1] * 100 : size[1],
+        w,
+        h,
         button: id.startsWith('Btn_') || id.startsWith('Nav_'),
       });
     }
@@ -553,13 +552,76 @@ export class M1PanelTextSystem extends createSystem({
         ctx.lineWidth = hovered || pressed ? 4 : 2;
         ctx.strokeRect(x - w / 2, y - h / 2, w, h);
       }
-      ctx.fillStyle = label.button ? '#fbf6e7' : '#f3c889';
-      const fontPx = Math.max(20, Math.min(48, h * 0.5));
-      ctx.font = `700 ${fontPx}px "Noto Sans", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(label.text, x, y, Math.max(24, w - 16));
+      const body = !label.button && (label.id.endsWith('Info') || label.id.endsWith('Hint') || label.id === 'ModeLabel');
+      ctx.fillStyle = label.button ? '#fbf6e7' : body ? '#f4efe4' : '#f3c889';
+      const maxTextW = Math.max(24, w - 16);
+      if (body) {
+        this.drawWrapped(ctx, label.text, x, y, maxTextW, Math.max(18, h - 8), label.id === 'TourInfo' ? 32 : 28);
+      } else {
+        const fontPx = Math.max(20, Math.min(48, h * 0.5));
+        ctx.font = `700 ${fontPx}px "Noto Sans", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label.text, x, y, maxTextW);
+      }
     }
     overlay.texture.needsUpdate = true;
+  }
+
+  private drawWrapped(
+    ctx: CanvasRenderingContext2D,
+    text: string,
+    x: number,
+    y: number,
+    maxWidth: number,
+    maxHeight: number,
+    preferredPx: number,
+  ): void {
+    let fontPx = preferredPx;
+    let lines = this.wrapLines(ctx, text, maxWidth, fontPx);
+    while (fontPx > 22 && lines.length * fontPx * 1.28 > maxHeight) {
+      fontPx -= 1;
+      lines = this.wrapLines(ctx, text, maxWidth, fontPx);
+    }
+    const lineH = fontPx * 1.28;
+    const maxLines = Math.max(1, Math.floor(maxHeight / lineH));
+    const shown = lines.slice(0, maxLines);
+    const last = shown[shown.length - 1];
+    if (lines.length > maxLines && last != null) {
+      shown[shown.length - 1] = `${last.replace(/\s+\S*$/, '')}...`;
+    }
+    const blockH = shown.length * lineH;
+    let cursorY = y - blockH / 2 + lineH / 2;
+    ctx.font = `700 ${fontPx}px "Noto Sans", sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const left = x - maxWidth / 2;
+    for (const line of shown) {
+      ctx.fillText(line, left, cursorY);
+      cursorY += lineH;
+    }
+  }
+
+  private wrapLines(
+    ctx: CanvasRenderingContext2D,
+    text: string,
+    maxWidth: number,
+    fontPx: number,
+  ): string[] {
+    ctx.font = `700 ${fontPx}px "Noto Sans", sans-serif`;
+    const words = text.split(/\s+/).filter((word) => word.length > 0);
+    const lines: string[] = [];
+    let current = '';
+    for (const word of words) {
+      const next = current.length === 0 ? word : `${current} ${word}`;
+      if (current.length > 0 && ctx.measureText(next).width > maxWidth) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = next;
+      }
+    }
+    if (current.length > 0) lines.push(current);
+    return lines.length > 0 ? lines : [''];
   }
 }

@@ -17,7 +17,7 @@ import {
   type HeritageContent,
 } from '../heritage-education/content.js';
 import { M1CitySystem } from './m1-city-system.js';
-import { speedValue } from '../quest-polish/quest-polish.js';
+import { speedLabel, speedValue } from '../quest-polish/quest-polish.js';
 import {
   measurementCsv,
   polarDistanceDeg,
@@ -60,6 +60,8 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
   private lastQuiz='';
   private playFrames=0;
   private lastClip='';
+  private fpsFrames=0;
+  private fpsStamp=0;
   private menuStack:string[]=['home'];
   private lastPoint='';
   private readonly menuPages=['home','sky','epoch','layers','clock','appearance','precession','stars','starDetails','starObservation','starScience','starSources','zij','research','instruments','meridian','experiments','measurements','quiz','tour','places','city','settings','audio','comfort'] as const;
@@ -176,10 +178,9 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     click('Btn_LayerZij',()=>{const s=sky();if(!s)return;s.showZijSky=!s.showZijSky;this.stateEntity()?.setValue(M1ExperienceState,'showZijSky',s.showZijSky);s.refreshLayers();});
     click('Btn_LayerHist',()=>{const s=sky();if(!s)return;s.showHistoricalSky=!s.showHistoricalSky;this.stateEntity()?.setValue(M1ExperienceState,'showHistoricalSky',s.showHistoricalSky);s.refreshLayers();});
     click('Btn_LayerModern',()=>{const s=sky();if(!s)return;s.showModernSky=!s.showModernSky;this.stateEntity()?.setValue(M1ExperienceState,'showModernSky',s.showModernSky);s.refreshLayers();});
-    click('Btn_Names',()=>{const s=sky();if(!s)return;s.showStarNames=!s.showStarNames;this.stateEntity()?.setValue(M1ExperienceState,'showStarNames',s.showStarNames);s.refreshLayers();});
-    click('Btn_CatalogStars',()=>{
-      const next=this.stateEntity()?.getValue(M1ExperienceState,'catalogMarkers')!==true;
-      this.stateEntity()?.setValue(M1ExperienceState,'catalogMarkers',next);
+    click('Btn_Fps',()=>{
+      const next=this.stateEntity()?.getValue(M1ExperienceState,'fpsVisible')!==true;
+      this.stateEntity()?.setValue(M1ExperienceState,'fpsVisible',next);
     });
     click('Btn_TimeBack',()=>{const s=sky();if(!s)return;s.setHourOffset(s.hourOffset-1);this.stateEntity()?.setValue(M1ExperienceState,'hourOffset',s.hourOffset);});
     click('Btn_TimeFwd',()=>{const s=sky();if(!s)return;s.setHourOffset(s.hourOffset+1);this.stateEntity()?.setValue(M1ExperienceState,'hourOffset',s.hourOffset);});
@@ -297,7 +298,8 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     });
     click('Btn_TourPrev',()=>{this.stepTour(-1);});
     click('Btn_TourNext',()=>{this.stepTour(1);});
-    click('Btn_TourGo',()=>{this.goTourPoint();});
+    click('Btn_TourStop',()=>{this.audio()?.stopNarration(); this.text('TourInfo','Anlatım durduruldu. Bölüm metni panelde duruyor.');});
+    click('Btn_TourClose',()=>{this.audio()?.stopNarration(); this.stateEntity()?.setValue(M1ExperienceState,'experienceMode','free'); this.closeMenu();});
     click('Btn_QuizA',()=>{this.answerQuiz(0);});
     click('Btn_QuizB',()=>{this.answerQuiz(1);});
     click('Btn_QuizC',()=>{this.answerQuiz(2);});
@@ -331,14 +333,15 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     this.showMenuPage();
     this.closeMenu();
     this.setCart(this.cartAltitude);
-    const stored=window.localStorage.getItem('ulugbey-walk-speed')??'normal';
+    const stored=window.localStorage.getItem('ulugbey-walk-speed-v2')??'medium';
     this.setWalkSpeed(stored);
+    this.ensureFpsOverlay();
   }
   private setWalkSpeed(id:string):void{
-    const speed=id==='precision'||id==='medium'||id==='normal'?id:'normal';
+    const speed=id==='precision'||id==='medium'||id==='normal'?id:'medium';
     this.stateEntity()?.setValue(M1ExperienceState,'walkSpeed',speed);
-    window.localStorage.setItem('ulugbey-walk-speed',speed);
-    this.text('LabInfo',`Yürüme hızı: ${speed==='precision'?'Hassas':speed==='medium'?'Orta':'Normal'} · SDK slidingSpeed ${speedValue(speed).toFixed(1)}.`);
+    window.localStorage.setItem('ulugbey-walk-speed-v2',speed);
+    this.text('LabInfo',`Yürüme hızı: ${speedLabel(speed)} · ${speedValue(speed).toFixed(1)} m/s.`);
   }
   private setPageDisplay(id:string,visible:boolean):void{
     const el=this.panel()?.getElementById(id) as {setProperties?:(props:{display:string})=>void}|undefined;
@@ -377,7 +380,7 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
   private closeMenu():void{
     this.stateEntity()?.setValue(M1ExperienceState,'menusHidden',true);
     this.setNodeVisible('ObservePanel',false);
-    this.setNodeVisible('LaunchPanel',true);
+    this.setNodeVisible('LaunchPanel',false);
   }
   private pollMenuToggle():void{
     const left=this.input.xr.gamepads.left;
@@ -547,25 +550,6 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     this.stateEntity()?.setValue(M1ExperienceState,'tourStep',next);
     this.applyTour(next);
   }
-  private goTourPoint():void{
-    const step=this.stateEntity()?.getValue(M1ExperienceState,'tourStep')??0;
-    const section=this.content?.tour[step];
-    if(section==null)return;
-    if(section.action==='meridian')this.stateEntity()?.setValue(M1ExperienceState,'observationPoint','meridian');
-    else if(section.action==='polaris'){
-      const sky=this.world.getSystem(M1SkySystem);
-      const polaris=sky?.catalogStars().find((star)=>star.hip===11767);
-      if(polaris&&sky){
-        sky.setSelected(polaris.id);
-        this.stateEntity()?.setValue(M1ExperienceState,'selectedStar','Polaris');
-      }
-    }else if(section.action==='compare'){
-      this.world.getSystem(M1SkySystem)?.setMode('compare');
-    }else{
-      this.stateEntity()?.setValue(M1ExperienceState,'observationPoint','observe');
-    }
-    this.text('TourInfo','Nokta kullanıcı onayıyla değişti. Baş yönü zorlanmadı.');
-  }
   private async showZij():Promise<void>{
     const star=this.world.getSystem(M1SkySystem)?.selectedStar();
     if(!star||star.catalog.hip===null){this.text('ZijInfo','Önce HIP kimlikli bir yıldız seçin.');return;}
@@ -593,7 +577,7 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
       this.setNodeVisible('ObservePanel',false);
     }else{
       const hidden=this.stateEntity()?.getValue(M1ExperienceState,'menusHidden')===true;
-      this.setNodeVisible('LaunchPanel',hidden);
+      this.setNodeVisible('LaunchPanel',false);
       this.setNodeVisible('ObservePanel',!hidden);
     }
     this.setNodeVisible('heritage-nav-roof',true);
@@ -615,20 +599,18 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
   public override update():void{
     if(!this.ready)this.bind();
     this.pollMenuToggle();
+    this.setNodeVisible('LaunchPanel',false);
     if(this.skyOnlyOn()){
-      this.setNodeVisible('LaunchPanel',false);
       this.setNodeVisible('ObservePanel',false);
-    }else{
-      const hidden=this.stateEntity()?.getValue(M1ExperienceState,'menusHidden')===true;
-      if(hidden){
-        this.setNodeVisible('LaunchPanel',true);
-        this.setNodeVisible('ObservePanel',false);
-      }
     }
+    this.updateFpsOverlay();
+    const touring=this.stateEntity()?.getValue(M1ExperienceState,'experienceMode')==='tour';
+    this.setPageDisplay('Btn_ModeTour',!touring);
+    this.setPageDisplay('ModeLabel',!touring);
     const state=this.stateEntity(),sky=this.world.getSystem(M1SkySystem);if(!state||!sky)return;
     const point=state.getValue(M1ExperienceState,'observationPoint')??'';
     if(point.length>0&&point!==this.lastPoint){
-      if(this.lastPoint.length>0)this.closeMenu();
+      if(this.lastPoint.length>0 && state.getValue(M1ExperienceState,'experienceMode')!=='tour')this.closeMenu();
       this.lastPoint=point;
     }
     const epoch=sky.epochLabel;if(epoch!==this.lastEpoch){this.lastEpoch=epoch;this.text('EpochLabel',epoch);}
@@ -667,8 +649,12 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
       const section=this.content?.tour[step];
       const tour=section==null
         ? `Tur ${step+1}/4.`
-        : `Tur ${step+1}/4 ${section.title}. ${section.text} Hareket zorunlu degil.`;
-      if(tour!==this.lastTour){this.lastTour=tour;this.text('TourInfo',tour);}
+        : section.text;
+      if(tour!==this.lastTour){
+        this.lastTour=tour;
+        this.text('TourTitle', section==null ? 'Rehberli tur' : `${step+1}/4 ${section.title}`);
+        this.text('TourInfo',tour);
+      }
     }
     const quiz=String(state.getValue(M1ExperienceState,'quizIndex')??0);
     if(quiz!==this.lastQuiz && this.content!=null){
@@ -688,21 +674,70 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
     this.stateEntity()?.setValue(M1ExperienceState,'selectedStar',next.name);
     this.stateEntity()?.setValue(M1ExperienceState,'selectedStarInfo',sky.selectionInfo(star.id));
   }
+  private tourPoint(action:string):ObservationPointId{
+    if(action==='meridian')return 'meridian';
+    if(action==='compare'||action==='polaris')return 'observe';
+    return 'observe';
+  }
   private applyTour(step:number):void{
     const section=this.content?.tour[step];
     if(section==null){
       this.text('TourInfo',`Tur ${step+1}/4.`);
       return;
     }
-    this.text('TourInfo',`Tur ${step+1}/4 ${section.title}. ${section.text} Hareket zorunlu degil; basa donus yok.`);
-    this.playClip(section.audio);
-    if(section.action==='polaris'){
-      const sky=this.world.getSystem(M1SkySystem);
-      const polaris=sky?.catalogStars().find((star)=>star.hip===11767);
-      if(polaris&&sky){
-        sky.setSelected(polaris.id);
-        this.stateEntity()?.setValue(M1ExperienceState,'selectedStar','Polaris');
+    this.text('TourTitle',`${step+1}/4 ${section.title}`);
+    this.text('TourInfo',section.text);
+    this.fadeThen(()=>{
+      const point=this.tourPoint(section.action);
+      this.stateEntity()?.setValue(M1ExperienceState,'observationPoint',point);
+      const token=(this.stateEntity()?.getValue(M1ExperienceState,'panelRecenter')??0)+1;
+      this.stateEntity()?.setValue(M1ExperienceState,'panelRecenter',token);
+      if(section.action==='compare')this.world.getSystem(M1SkySystem)?.setMode('compare');
+      if(section.action==='polaris'){
+        const sky=this.world.getSystem(M1SkySystem);
+        const polaris=sky?.catalogStars().find((star)=>star.hip===11767);
+        if(polaris&&sky){
+          sky.setSelected(polaris.id);
+          this.stateEntity()?.setValue(M1ExperienceState,'selectedStar','Polaris');
+        }
       }
+      window.setTimeout(()=>{this.playClip(section.audio);}, 420);
+    });
+  }
+  private fadeThen(done:()=>void):void{
+    let fade=document.getElementById('tour-fade') as HTMLDivElement|null;
+    if(fade==null){
+      fade=document.createElement('div');
+      fade.id='tour-fade';
+      fade.style.cssText='pointer-events:none;position:fixed;inset:0;z-index:19;opacity:0;transition:opacity 160ms linear;background:#091321';
+      document.body.appendChild(fade);
+    }
+    fade.style.opacity='1';
+    window.setTimeout(()=>{
+      done();
+      window.setTimeout(()=>{fade.style.opacity='0';}, 180);
+    }, 180);
+  }
+  private ensureFpsOverlay():void{
+    if(document.getElementById('fps-diag')!=null)return;
+    const el=document.createElement('div');
+    el.id='fps-diag';
+    el.style.cssText='display:none;pointer-events:none;position:fixed;left:12px;top:12px;z-index:30;padding:8px 10px;background:#091321dd;color:#f3c889;font:16px sans-serif';
+    document.body.appendChild(el);
+  }
+  private updateFpsOverlay():void{
+    const el=document.getElementById('fps-diag');
+    if(el==null)return;
+    const on=this.stateEntity()?.getValue(M1ExperienceState,'fpsVisible')===true;
+    el.style.display=on?'block':'none';
+    if(!on)return;
+    const now=performance.now();
+    this.fpsFrames+=1;
+    if(now-this.fpsStamp>=500){
+      const fps=(this.fpsFrames*1000)/(now-this.fpsStamp);
+      el.textContent=`FPS ${fps.toFixed(0)} · tanı, fiziksel kabul değildir`;
+      this.fpsFrames=0;
+      this.fpsStamp=now;
     }
   }
   private currentLook():{azDeg:number;altDeg:number}{

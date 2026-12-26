@@ -20,14 +20,18 @@ export class NavigationGuard {
   private valid(p:FootPose):boolean{return finite(p)&&this.physics.safe(p);}
   public get current():FootPose{return {...this.last};}
   private canMove(from:FootPose,to:FootPose):boolean{
-    return to.floorId===from.floorId&&this.valid(to)&&this.physics.sweep(from,to);
+    const sameFloor=to.floorId===from.floorId;
+    const groundsSwap=(from.floorId==='gallery'&&to.floorId==='grounds')||(from.floorId==='grounds'&&to.floorId==='gallery');
+    const heightOk=sameFloor||(groundsSwap&&Math.abs(to.y-from.y)<0.12);
+    return heightOk&&this.valid(to)&&this.physics.sweep(from,to);
   }
   private commit(p:FootPose):FootPose{this.last={...p};return this.current;}
 
   public move(candidate:FootPose):FootPose{
     const from=this.last;
     // A fall, invalid number, or implicit level transition must never turn into a slide.
-    if(!finite(candidate)||candidate.floorId!==from.floorId)return this.current;
+    const groundsSwap=(from.floorId==='gallery'&&candidate.floorId==='grounds')||(from.floorId==='grounds'&&candidate.floorId==='gallery');
+    if(!finite(candidate)||(candidate.floorId!==from.floorId&&!groundsSwap))return this.current;
     if(this.canMove(from,candidate))return this.commit(candidate);
     if(!this.valid(from)||Math.abs(candidate.y-from.y)>0.12)return this.current;
     const dx=candidate.x-from.x,dz=candidate.z-from.z;

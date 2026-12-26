@@ -4,13 +4,17 @@ import {
   RayDisplayMode,
   RingGeometry,
   Vector3,
+  Visibility,
   createSystem,
 } from '@iwsdk/core';
 import { readAimRay, rayHitsPanel } from '../quest-polish/xr-ray.js';
+import { M1CatalogSystem } from './m1-catalog-system.js';
+import { SKY_RADIUS } from './heritage-layout.js';
+import { azAltDirection } from '../quest-polish/quest-polish.js';
 
 type RayVisual = {
   rayDisplayMode: number;
-  ray?: { visible: boolean };
+  ray?: { visible: boolean; scale?: { z: number; setZ?: (z: number) => void } };
 };
 
 type RayHandle = {
@@ -19,16 +23,16 @@ type RayHandle = {
 
 const PANELS: Array<[string, number, number]> = [
   ['ObservePanel', 0.42, 0.3],
-  ['LaunchPanel', 0.5, 0.32],
   ['StarPanel', 0.56, 0.32],
 ];
 
-/** Keep both controller selection rays visible and mark the menu contact point. */
+/** Keep both controller selection rays visible and mark the contact point. */
 export class M1PointerSystem extends createSystem({}) {
   private readonly origin = new Vector3();
   private readonly direction = new Vector3();
   private readonly hit = new Vector3();
   private readonly normal = new Vector3();
+  private readonly center = new Vector3();
   private readonly cursors: Record<'left' | 'right', Mesh> = {
     left: this.makeCursor('left'),
     right: this.makeCursor('right'),
@@ -45,16 +49,11 @@ export class M1PointerSystem extends createSystem({}) {
       this.cursors.right.visible = false;
       return;
     }
+    this.world.camera.getWorldPosition(this.center);
     const left = this.world.input.xr.multiPointers.left as unknown as RayHandle;
     const right = this.world.input.xr.multiPointers.right as unknown as RayHandle;
-    for (const pointer of [left, right]) {
-      const visual = pointer.ray?.visual;
-      if (visual == null) continue;
-      visual.rayDisplayMode = RayDisplayMode.Visible;
-      if (visual.ray != null) visual.ray.visible = true;
-    }
-    this.placeCursor('left');
-    this.placeCursor('right');
+    this.placeCursor('left', left);
+    this.placeCursor('right', right);
   }
 
   private makeCursor(hand: 'left' | 'right'): Mesh {
@@ -75,12 +74,15 @@ export class M1PointerSystem extends createSystem({}) {
     return cursor;
   }
 
-  private placeCursor(hand: 'left' | 'right'): void {
+  private placeCursor(hand: 'left' | 'right', pointer: RayHandle): void {
     const cursor = this.cursors[hand];
     readAimRay(this.world, this.origin, this.direction, hand);
+    const visual = pointer.ray?.visual;
     for (const [id, halfW, halfH] of PANELS) {
+      const entity = this.world.getSceneEntity(id);
+      if (entity != null && entity.getValue(Visibility, 'isVisible') !== true) continue;
       const panel = this.world.getSceneObject(id) ?? this.world.scene.getObjectByName(id);
-      if (panel == null || !panel.visible) continue;
+      if (panel == null) continue;
       if (!rayHitsPanel(panel, this.origin, this.direction, halfW, halfH)) continue;
       panel.getWorldPosition(this.hit);
       panel.getWorldDirection(this.normal);
@@ -92,8 +94,33 @@ export class M1PointerSystem extends createSystem({}) {
       cursor.position.addScaledVector(this.normal, 0.008);
       cursor.lookAt(this.origin);
       cursor.visible = true;
+      this.setRay(visual, true, Math.min(8, t));
+      return;
+    }
+    const hover = this.world.getSystem(M1CatalogSystem)?.hoverStar() ?? null;
+    if (hover != null) {
+      const dir = azAltDirection({ azDeg: hover.azDeg, altDeg: hover.altDeg });
+      const radius = SKY_RADIUS - 14;
+      cursor.position.set(
+        this.center.x + dir[0] * radius,
+        this.center.y + dir[1] * radius,
+        this.center.z + dir[2] * radius,
+      );
+      cursor.lookAt(this.center);
+      cursor.visible = true;
+      this.setRay(visual, true, 6);
       return;
     }
     cursor.visible = false;
+    this.setRay(visual, this.direction.y < 0.15, 2.4);
+  }
+
+  private setRay(visual: RayVisual | undefined, visible: boolean, length: number): void {
+    if (visual == null) return;
+    visual.rayDisplayMode = RayDisplayMode.Visible;
+    if (visual.ray != null) {
+      visual.ray.visible = visible;
+      if (visual.ray.scale != null) visual.ray.scale.z = length;
+    }
   }
 }

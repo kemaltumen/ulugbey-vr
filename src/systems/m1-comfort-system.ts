@@ -6,6 +6,7 @@ export { OBSERVATION_POINTS, type ObservationPointId };
 export class M1ComfortSystem extends createSystem({state:{required:[M1ExperienceState]}}){
   private lastPoint='';
   private failedPoint='';
+  private lastTourStep=-1;
   private readonly target=new Vector3();
   public teleportToPoint(world:World,id:ObservationPointId, options?: { rotateRig?: boolean }):boolean {
     const p=OBSERVATION_POINTS[id];
@@ -37,9 +38,12 @@ export class M1ComfortSystem extends createSystem({state:{required:[M1Experience
     const p=state?.getValue(M1ExperienceState,'observationPoint')??'';
     if(p.length===0||!(p in OBSERVATION_POINTS))return;
     if(p!==this.failedPoint)this.failedPoint='';
-    if(p===this.lastPoint||p===this.failedPoint)return;
     const tour = state?.getValue(M1ExperienceState,'experienceMode')==='tour';
+    const tourStep = state?.getValue(M1ExperienceState,'tourStep') ?? 0;
+    if (tour && tourStep !== this.lastTourStep) this.lastPoint = '';
+    if (p===this.lastPoint||p===this.failedPoint)return;
     const accepted=this.teleportToPoint(this.world,p as ObservationPointId, { rotateRig: !tour });
+    if(accepted) this.lastTourStep = tourStep;
     if(accepted){
       this.lastPoint=p;
       this.failedPoint='';

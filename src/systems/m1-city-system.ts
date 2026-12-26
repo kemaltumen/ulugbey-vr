@@ -49,9 +49,10 @@ export class M1CitySystem extends createSystem({
     const nav = asObject3D(AssetManager.getGLTF('samarkand-nav'));
     if (walk == null || nav == null) return;
     const ox = QUEST_POLISH.cityOrigin[0];
+    const oy = QUEST_POLISH.cityOrigin[1];
     const oz = QUEST_POLISH.cityOrigin[2];
-    walk.position.set(ox, 0, oz);
-    nav.position.set(ox, 0, oz);
+    walk.position.set(ox, oy, oz);
+    nav.position.set(ox, oy, oz);
     walk.name = 'samarkand-walk';
     nav.name = 'samarkand-nav';
     nav.traverse((child) => {

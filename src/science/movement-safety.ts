@@ -6,7 +6,7 @@ export const STANDING_EYE_M = 1.65;
 export const SEATED_EYE_M = 1.2;
 
 export interface FloorVolume {
-  id: 'roof' | 'study' | 'meridian' | 'gallery';
+  id: 'roof' | 'study' | 'meridian' | 'gallery' | 'grounds';
   floorY: number;
   radiusM: number;
 }
@@ -16,7 +16,11 @@ export const FLOOR_VOLUMES: readonly FloorVolume[] = [
   { id: 'study', floorY: -10, radiusM: 20.2 },
   { id: 'meridian', floorY: -20, radiusM: 20.2 },
   { id: 'gallery', floorY: -30, radiusM: 20.2 },
+  { id: 'grounds', floorY: -29.96, radiusM: 28.4 },
 ];
+
+export const GROUNDS_FLOOR_Y = -29.96;
+export const GROUNDS_RADIUS_M = 28.4;
 
 export interface PlayerPose {
   x: number;
@@ -24,7 +28,7 @@ export interface PlayerPose {
   z: number;
 }
 
-export const CITY_FLOOR_Y = 0.03;
+export const CITY_FLOOR_Y = -54.97;
 
 export function floorForHeight(y: number): FloorVolume {
   let best = FLOOR_VOLUMES[0] as FloorVolume;

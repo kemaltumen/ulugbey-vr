@@ -17,7 +17,7 @@
     font-weight: 700;
   }
 
-.panel { width: 78; max-height: 52; padding-top: 1.6; padding-right: 1.8; padding-bottom: 1.6; padding-left: 1.8; background-color: #091321f2; border-color: #176B78; border-width: 0.28; border-radius: 1.2; flex-direction: column; gap: 1.4; font-family: 'Noto Sans'; }
+.panel { width: 78; max-height: 64; padding-top: 1.6; padding-right: 1.8; padding-bottom: 1.6; padding-left: 1.8; background-color: #091321f2; border-color: #176B78; border-width: 0.28; border-radius: 1.2; flex-direction: column; gap: 1.4; font-family: 'Noto Sans'; }
 .header { flex-direction: row; gap: 1.4; align-items: center; }
 .headerText { flex-grow: 1; flex-direction: column; gap: 0.4; }
 .title { font-size: 2.8; color: #F3C889; font-family: 'Noto Serif'; font-weight: 700; }
@@ -28,6 +28,8 @@
 .half { width: 36.3; }
 .page { display: none; flex-direction: column; gap: 1.4; }
 .pageHome { display: flex; flex-direction: column; gap: 1.4; }
+.tourTitle { font-size: 2.8; color: #F3C889; font-family: 'Noto Serif'; font-weight: 700; }
+.tourBody { min-height: 26; font-size: 2.45; color: #f4efe4; font-family: 'Noto Sans'; }
 </style>
 <div class="panel" id="ObserveRoot">
 <div class="header">
@@ -57,7 +59,7 @@
 <div class="page" id="Page_layers">
 <div class="row"><button class="btn half" id="Btn_LayerZij">Zîc ölçümleri</button><button class="btn half" id="Btn_LayerHist">1437 hesaplanan</button></div>
 <div class="row"><button class="btn half" id="Btn_LayerModern">Bugün hesaplanan</button><button class="btn half" id="Btn_Grid">Koordinat çizgileri</button></div>
-<div class="row"><button class="btn half" id="Btn_Constellations">Takımyıldızlar</button><button class="btn half" id="Btn_Names">Yıldız adları</button></div>
+<button class="btn" id="Btn_Constellations">Takımyıldızlar</button>
 </div>
 <div class="page" id="Page_clock">
 <div class="row"><button class="btn half" id="Btn_TimeBack">1 saat geri</button><button class="btn half" id="Btn_TimeFwd">1 saat ileri</button></div>
@@ -67,8 +69,7 @@
 <button class="btn" id="Btn_MilkyWay">Samanyolu</button>
 <button class="btn" id="Btn_Atmosphere">Atmosfer görünümü</button>
 <button class="btn" id="Btn_Light">Işık kirliliği</button>
-<button class="btn" id="Btn_CatalogStars">Katalog yıldızları</button>
-<span class="body" id="SkyHint">Ufuk geçişi basitleştirilmiş atmosferdir; fiziksel saçılma modeli değildir.</span>
+<span class="body" id="SkyHint">Yıldız adları bilgi panelinde ve aramada yer alır. Ufuk geçişi basitleştirilmiş atmosferdir.</span>
 </div>
 <div class="page" id="Page_precession">
 <button class="btn" id="Btn_Precess">Presesyon adımı</button>
@@ -129,10 +130,11 @@
 <div class="row"><button class="btn half" id="Btn_QuizC">C seçeneği</button><button class="btn half" id="Btn_QuizNext">Sonraki soru</button></div>
 </div>
 <div class="page" id="Page_tour">
-<span class="body" id="TourInfo">Rehberli tur kapalı.</span>
+<span class="tourTitle" id="TourTitle">Rehberli tur</span>
+<span class="tourBody" id="TourInfo">Turu başlatın. Her bölüm ilgili gözlem noktasına kısa kararma ile alınır.</span>
 <button class="btn" id="Btn_ModeTour">Turu başlat</button>
-<div class="row"><button class="btn half" id="Btn_TourPrev">Önceki bölüm</button><button class="btn half" id="Btn_TourNext">Sonraki bölüm</button></div>
-<div class="row"><button class="btn half" id="Btn_TourGo">Konuma git</button><button class="btn half" id="Btn_ReplayAudio">Anlatımı yeniden dinle</button></div>
+<div class="row"><button class="btn half" id="Btn_TourPrev">Önceki</button><button class="btn half" id="Btn_TourNext">Sonraki</button></div>
+<div class="row"><button class="btn half" id="Btn_TourStop">Durdur</button><button class="btn half" id="Btn_TourClose">Kapat</button></div>
 </div>
 <div class="page" id="Page_places">
 <div class="row"><button class="btn half" id="Btn_Observe">Gözlem terası</button><button class="btn half" id="Btn_West">Batı terası</button></div>
@@ -156,7 +158,8 @@
 </div>
 <div class="page" id="Page_comfort">
 <button class="btn" id="Btn_SitStand">Otur / ayakta</button>
-<div class="row"><button class="btn half" id="Btn_SpeedPrecise">Hassas hız</button><button class="btn half" id="Btn_SpeedMedium">Orta hız</button></div>
-<div class="row"><button class="btn half" id="Btn_SpeedNormal">Normal hız</button><button class="btn half" id="Btn_RecenterPanel">Paneli ortala</button></div>
+<div class="row"><button class="btn half" id="Btn_SpeedPrecise">Hassas hız</button><button class="btn half" id="Btn_SpeedMedium">Normal hız</button></div>
+<div class="row"><button class="btn half" id="Btn_SpeedNormal">Hızlı yürüyüş</button><button class="btn half" id="Btn_Fps">FPS tanısı</button></div>
+<button class="btn" id="Btn_RecenterPanel">Paneli ortala</button>
 </div>
 </div>

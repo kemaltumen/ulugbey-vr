@@ -2,6 +2,8 @@ import type { BufferGeometry, Object3D, World } from '@iwsdk/core';
 import type { FootPose, PhysicsAdapter } from './navigation-guard.js';
 import { inCityZone } from '../quest-polish/quest-polish.js';
 import { cityFloorTriangles, cityWallTriangles } from '../quest-polish/city-collision.js';
+import { groundsFloorTriangles, groundsWallTriangles, studyHoleFloorTriangles } from './grounds-collision.js';
+import { CYLINDER_CENTER, GROUNDS_RADIUS_M } from '../science/movement-safety.js';
 import {
   authoritativeFeet,
   capsuleHitsWalls,
@@ -18,7 +20,7 @@ import {
   type Triangle,
 } from './observatory-collision.js';
 
-const FLOOR_IDS = ['heritage-nav-roof', 'heritage-nav-galleries', 'a01-terrace'] as const;
+const FLOOR_IDS = ['heritage-nav-roof', 'heritage-nav-galleries'] as const;
 const WALL_IDS = ['a02-arches', 'heritage-interior', 'heritage-meridian', 'heritage-study-colliders'] as const;
 
 function meshGeometry(object: Object3D): BufferGeometry | undefined {
@@ -110,6 +112,8 @@ export class ObservatoryPhysics implements PhysicsAdapter {
       this.ready = false;
       return false;
     }
+    floors.push(...studyHoleFloorTriangles(), ...groundsFloorTriangles());
+    walls.push(...groundsWallTriangles());
     if (
       world.getSceneObject('samarkand-nav') != null ||
       world.scene.getObjectByName('samarkand-nav') != null
@@ -135,8 +139,16 @@ export class ObservatoryPhysics implements PhysicsAdapter {
     return this.worldData;
   }
 
-  public poseFromPlayer(x: number, y: number, z: number): FootPose {
-    return { x, y, z, floorId: inCityZone(x, z) ? 'city' : floorIdForHeight(y) };
+  public poseFromPlayer(x: number, y: number, z: number, lastFloorId?: string): FootPose {
+    if (inCityZone(x, z)) return { x, y, z, floorId: 'city' };
+    const radial = Math.hypot(x - CYLINDER_CENTER.x, z - CYLINDER_CENTER.z);
+    if (radial > 21.2 && radial <= GROUNDS_RADIUS_M + 0.2 && y > -31.2 && y < -28.4) {
+      return { x, y, z, floorId: 'grounds' };
+    }
+    if (lastFloorId != null && lastFloorId !== 'city') {
+      return { x, y, z, floorId: lastFloorId };
+    }
+    return { x, y, z, floorId: floorIdForHeight(y) };
   }
 
   public snapToSupport(p: FootPose): FootPose {

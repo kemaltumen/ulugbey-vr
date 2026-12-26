@@ -27,9 +27,10 @@ export const TELEPORT_TARGETS: readonly FootPose[] = [
   { x: 12, y: -10, z: 6.65, floorId: 'study' },
   { x: 5.35, y: -20, z: 3.3, floorId: 'meridian' },
   { x: -10, y: -30, z: 15, floorId: 'gallery' },
-  { x: 180, y: 0.03, z: 94, floorId: 'city' },
-  { x: 180, y: 0.03, z: 85, floorId: 'city' },
-  { x: 180, y: 0.03, z: 68, floorId: 'city' },
+  { x: -270, y: -54.97, z: 230, floorId: 'city' },
+  { x: -270, y: -54.97, z: 221, floorId: 'city' },
+  { x: -270, y: -54.97, z: 204, floorId: 'city' },
+  { x: 24, y: -29.96, z: 0, floorId: 'grounds' },
 ];
 
 export function floorIdForHeight(y: number): string {
@@ -238,7 +239,10 @@ export function poseIsSafe(world: CollisionWorld, p: FootPose): boolean {
 }
 
 export function sweepIsSafe(world: CollisionWorld, from: FootPose, to: FootPose): boolean {
-  if (from.floorId !== to.floorId) return false;
+  const groundsSwap =
+    (from.floorId === 'gallery' && to.floorId === 'grounds') ||
+    (from.floorId === 'grounds' && to.floorId === 'gallery');
+  if (from.floorId !== to.floorId && !groundsSwap) return false;
   const dist = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
   const steps = Math.max(1, Math.ceil(dist / SWEEP_STEP_M));
   for (let i = 1; i <= steps; i += 1) {
@@ -247,7 +251,7 @@ export function sweepIsSafe(world: CollisionWorld, from: FootPose, to: FootPose)
       x: from.x + (to.x - from.x) * t,
       y: from.y + (to.y - from.y) * t,
       z: from.z + (to.z - from.z) * t,
-      floorId: from.floorId,
+      floorId: t < 0.5 ? from.floorId : to.floorId,
     };
     if (!poseIsSafe(world, sample)) return false;
   }
