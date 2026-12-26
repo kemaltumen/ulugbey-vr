@@ -13,33 +13,33 @@ export const FEATURED_STARS: readonly FeaturedStar[] = [
     name: 'Vega',
     hip: 91262,
     zijU: 148,
-    constellationTr: 'Lir / Calgi',
+    constellationTr: 'Lir / Çalgı',
     historicalNote:
-      'Orijinal egitim uygulamasi Vega yildizini isaretli karsilastirma yildizlarindan biri olarak kullanir. Knobel baskisinda Vega enlemi yildizlidir; Ptolemaios aktarimi olabilir. Bu not katalog kimligini degistirmez.',
+      'Orijinal eğitim uygulaması Vega yıldızını işaretli karşılaştırma yıldızlarından biri olarak kullanır. Knobel baskısında Vega enlemi yıldızlıdır; Ptolemaios aktarımı olabilir. Bu not katalog kimliğini değiştirmez.',
   },
   {
     name: 'Deneb',
     hip: 102098,
     zijU: 162,
-    constellationTr: 'Kugu',
+    constellationTr: 'Kuğu',
     historicalNote:
-      'Yaz ucgeninin bir kosesi. Tarihi Zic satiri HIP eslesmesi ile Verbunt ve van Gent 2012 kaynagindan alinir.',
+      'Yaz Üçgeni’nin bir köşesi. Tarihî Zîc satırı HIP eşleşmesi ile Verbunt ve van Gent 2012 kaynağından alınır.',
   },
   {
     name: 'Arcturus',
     hip: 69673,
     zijU: 110,
-    constellationTr: 'Coban',
+    constellationTr: 'Çoban',
     historicalNote:
-      'Buyuk oz hareketi vardir. 1437 ile gunumuz arasindaki gokyuzu farki olcum hatasi degildir.',
+      'Büyük öz hareketi vardır. 1437 ile günümüz arasındaki gökyüzü farkı ölçüm hatası değildir.',
   },
   {
     name: 'Rasalhague',
     hip: 86032,
     zijU: 232,
-    constellationTr: 'Yilanci',
+    constellationTr: 'Yılancı',
     historicalNote:
-      'Yilanci takimyildizinin basi. Karsilastirma, yayimlanmis Zic ekliptik koordinatlari ile hesaplanan 1437 yonunu ayirir.',
+      'Yılancı takımyıldızının başı. Karşılaştırma, yayımlanmış Zîc ekliptik koordinatları ile hesaplanan 1437 yönünü ayırır.',
   },
   {
     name: 'Antares',
@@ -47,23 +47,23 @@ export const FEATURED_STARS: readonly FeaturedStar[] = [
     zijU: 550,
     constellationTr: 'Akrep',
     historicalNote:
-      'Akrep takimyildizinin parlak kirmizi yildizi. Katalog rengi HYG B-V degerinden uretilir.',
+      'Akrep takımyıldızının parlak kırmızı yıldızı. Katalog rengi HYG B-V değerinden üretilir.',
   },
   {
     name: 'Spica',
     hip: 65474,
     zijU: 507,
-    constellationTr: 'Basak',
+    constellationTr: 'Başak',
     historicalNote:
-      '1437 Temmuz aksami ufka yakindir. Ufuk alti konumlar olcum icin kullanilamaz olarak isaretlenir.',
+      '1437 Temmuz akşamı ufka yakındır. Ufuk altı konumlar ölçüm için kullanılamaz olarak işaretlenir.',
   },
   {
     name: 'Polaris',
     hip: 11767,
     zijU: 1,
-    constellationTr: 'Kucuk Ayi',
+    constellationTr: 'Küçük Ayı',
     historicalNote:
-      'Kuzey isaretidir. 1437 yilinda gok kutbunda degildir; kutup uzakligi yaklasik 3,8 derecedir. Zic U1 satiri HIP 11767 ile eslesir.',
+      'Kuzey işaretidir. 1437 yılında gök kutbunda değildir; kutup uzaklığı yaklaşık 3,8 derecedir. Zîc U1 satırı HIP 11767 ile eşleşir.',
   },
 ];
 

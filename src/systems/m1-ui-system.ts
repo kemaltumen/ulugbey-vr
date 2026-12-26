@@ -474,7 +474,7 @@ export class M1UiSystem extends createSystem({state:{required:[M1ExperienceState
         instrumentId:'sky',
         source:'hesaplanan-donem-farki',
         qualityFlag:'not-a-measurement-error',
-        note:'cag farki olcum hatasi degildir',
+        note:'Çağ farkı ölçüm hatası değildir',
       });
       this.stateEntity()?.setValue(M1ExperienceState,'measurementReady',false);
       this.text('LabInfo',`Dönem farkı ${reference.toFixed(3)} derece. Bu ölçüm hatası değildir.`);

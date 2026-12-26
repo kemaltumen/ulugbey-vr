@@ -106,8 +106,8 @@
       "constellation": "Çalgı (Lyra)",
       "traditionalName": "En-Nesrü’l-vâki",
       "traditionalNameNote": "Orijinal uygulamadaki geleneksel ad; Zîc satırındaki birebir ad olarak sunulmaz.",
-      "description": "Yaz Üçgeni’nin köşelerinden biridir. Altair ve Deneb ile birlikte gökyüzünde kolay bulunabilen bir desen oluşturur.",
-      "narration": "Vega, Çalgı takımyıldızının parlak bir üyesidir. Deneb ve Altair ile Yaz Üçgeni’ni oluşturur. İki dönem arasındaki açısal farkını inceleyin.",
+      "description": "Yaz Üçgeni’nin üç köşesinden biridir. Vega, Deneb ve Altair gökyüzünde kolayca tanınabilen bir üçgen oluşturur.",
+      "narration": "Vega, Çalgı takımyıldızının parlak yıldızlarından biridir. Deneb ve Altair ile birlikte Yaz Üçgeni’ni oluşturur. İki dönem için hesaplanan konumlar arasındaki açısal farkı inceleyin.",
       "audio": "audio/star_vega.mp3",
       "sources": [
         "hyg",
@@ -123,7 +123,7 @@
         "angularErrorDeg",
         "epochSeparationDeg"
       ],
-      "durationSeconds": 16.032
+      "durationSeconds": 14.18
     },
     {
       "hip": 102098,
@@ -132,8 +132,8 @@
       "constellation": "Kuğu (Cygnus)",
       "traditionalName": null,
       "traditionalNameNote": null,
-      "description": "Yaz Üçgeni’nin bir üyesidir. Vega ve Altair ile işaretlenen desenin üçüncü köşesini bul.",
-      "narration": "Deneb, Kuğu takımyıldızındaki dikkat çekici yıldızdır. Yaz Üçgeni’nin diğer köşeleri Vega ve Altair’dir. Gökyüzünde bu üç yıldızı bulmayı deneyin.",
+      "description": "Kuğu takımyıldızındaki Deneb, Vega ve Altair ile Yaz Üçgeni’ni oluşturur.",
+      "narration": "Deneb, Kuğu takımyıldızında yer alan parlak bir yıldızdır. Yaz Üçgeni’nin diğer iki köşesinde Vega ve Altair bulunur. Gökyüzünde bu üç yıldızı bulmayı deneyin.",
       "audio": "audio/star_deneb.mp3",
       "sources": [
         "hyg",
@@ -149,7 +149,7 @@
         "angularErrorDeg",
         "epochSeparationDeg"
       ],
-      "durationSeconds": 16.032
+      "durationSeconds": 13.3
     },
     {
       "hip": 69673,
@@ -158,8 +158,8 @@
       "constellation": "Çoban (Boötes)",
       "traditionalName": null,
       "traditionalNameNote": null,
-      "description": "Sıcak renkli, parlak bir yıldızdır. Katalogdaki öz hareketini ve iki dönemin konum farkını ayrı olarak incele.",
-      "narration": "Arkturus, Çoban takımyıldızında yer alır. Belirgin sıcak renk tonu ve parlaklığıyla tanınır. Tarihî katalog ve hesaplanan konumunu karşılaştırabilirsiniz.",
+      "description": "Sıcak renk tonuyla dikkat çeken parlak bir yıldızdır. Öz hareketini ve iki dönem için hesaplanan açısal konum farkını inceleyin.",
+      "narration": "Arkturus, Çoban takımyıldızında yer alır. Sıcak renk tonu ve parlaklığıyla dikkat çeker. Tarihî katalog kaydıyla aynı dönem için hesaplanan konumu karşılaştırın.",
       "audio": "audio/star_arcturus.mp3",
       "sources": [
         "hyg",
@@ -175,7 +175,7 @@
         "angularErrorDeg",
         "epochSeparationDeg"
       ],
-      "durationSeconds": 16.032
+      "durationSeconds": 13.3
     },
     {
       "hip": 86032,
@@ -184,8 +184,8 @@
       "constellation": "Yılancı (Ophiuchus)",
       "traditionalName": null,
       "traditionalNameNote": null,
-      "description": "Azimut ve yüksekliğin gözlem zamanına bağlı olduğunu bu yıldız üzerinde incele.",
-      "narration": "Yılancı takımyıldızının alfa yıldızı seçili. Bu yıldızın ufuktan yüksekliği ve kuzeyden itibaren ölçülen azimutu, gözlem zamanına göre değişir.",
+      "description": "Yılancı takımyıldızının alfa yıldızıdır. Azimut ve yükseklik açıları, gözlem yerine ve zamanına bağlıdır.",
+      "narration": "Şu anda Yılancı takımyıldızının alfa yıldızını incelemekteyiz. Bu yıldızın ufuktan yüksekliği ve kuzeyden itibaren ölçülen yön açısı, gözlem zamanına göre değişir.",
       "audio": "audio/star_rasalhague.mp3",
       "sources": [
         "hyg",
@@ -201,7 +201,7 @@
         "angularErrorDeg",
         "epochSeparationDeg"
       ],
-      "durationSeconds": 16.032
+      "durationSeconds": 12.31
     },
     {
       "hip": 80763,
@@ -210,8 +210,8 @@
       "constellation": "Akrep (Scorpius)",
       "traditionalName": null,
       "traditionalNameNote": null,
-      "description": "Kırmızımsı görünümü ile tanınır. Kadir değerinin katalog değerini göster; değişkenlik nedeniyle tam sabit parlaklık iddiasında bulunma.",
-      "narration": "Antares, Akrep takımyıldızında yer alan kırmızımsı bir yıldızdır. Onu seçerek görünür parlaklığını ve farklı dönemler için hesaplanan konumunu inceleyin.",
+      "description": "Kırmızımsı görünümüyle tanınır. Değişken bir yıldız olduğundan gösterilen katalog parlaklığı sabit bir değer olarak yorumlanmamalıdır.",
+      "narration": "Antares, Akrep takımyıldızında yer alan kırmızımsı bir yıldızdır. Katalogdaki görünür parlaklık değerini ve farklı dönemler için hesaplanan konumlarını inceleyin. Parlaklığı zamanla değişebilir.",
       "audio": "audio/star_antares.mp3",
       "sources": [
         "hyg",
@@ -227,7 +227,7 @@
         "angularErrorDeg",
         "epochSeparationDeg"
       ],
-      "durationSeconds": 16.032
+      "durationSeconds": 14.78
     },
     {
       "hip": 65474,
@@ -236,8 +236,8 @@
       "constellation": "Başak (Virgo)",
       "traditionalName": null,
       "traditionalNameNote": null,
-      "description": "Işıltılı Başak yıldızı. Bir tarihsel ölçümü karşılaştırırken aynı koordinat çerçevesinin ve zamanın önemini göster.",
-      "narration": "Spika, Başak takımyıldızının parlak yıldızıdır. Yıldızın konumunu belirlerken ölçüm zamanı, gözlem yeri ve koordinat sistemi birlikte belirtilmelidir.",
+      "description": "Başak takımyıldızının parlak yıldızıdır. Tarihî ve modern konumları karşılaştırırken aynı gözlem zamanı ve koordinat sistemi kullanılmalıdır.",
+      "narration": "Spika, Başak takımyıldızının parlak yıldızıdır. Bir yıldızın konumunu doğru değerlendirmek için gözlem yeri, gözlem zamanı ve koordinat sistemi birlikte belirtilmelidir.",
       "audio": "audio/star_spica.mp3",
       "sources": [
         "hyg",
@@ -253,7 +253,7 @@
         "angularErrorDeg",
         "epochSeparationDeg"
       ],
-      "durationSeconds": 16.032
+      "durationSeconds": 12.58
     },
     {
       "hip": 11767,
@@ -262,8 +262,8 @@
       "constellation": "Küçük Ayı (Ursa Minor)",
       "traditionalName": "Kutup Yıldızı",
       "traditionalNameNote": "Türkçedeki yaygın ad.",
-      "description": "Kuzey yönünü bulmaya yardımcı olur; gök kutbunun tam kendisi değildir. İki dönemdeki kutup uzaklığını hesapla. Tarihî katalog değeri ancak eşleşme doğrulanmışsa gösterilir.",
-      "narration": "Polaris, günümüzün Kutup Yıldızı’dır. Tam gök kutbunda değildir. Dünya’nın eksen yönü değiştiği için geçmişte kutba bugünkünden farklı bir uzaklıktaydı.",
+      "description": "Kuzey yönünü bulmaya yardımcı olur, ancak tam gök kutbunda değildir. İki dönem için kutup uzaklığını karşılaştırın. Tarihî değer yalnızca katalog eşleşmesi doğrulanmışsa gösterilir.",
+      "narration": "Polaris, günümüzün Kutup Yıldızı’dır. Tam gök kutbunda değildir. Dünya’nın dönme ekseninin yönü zamanla değiştiği için geçmişte kutba olan uzaklığı bugünkünden farklıydı.",
       "audio": "audio/star_polaris.mp3",
       "sources": [
         "hyg",
@@ -279,79 +279,79 @@
         "angularErrorDeg",
         "epochSeparationDeg"
       ],
-      "durationSeconds": 16.032
+      "durationSeconds": 13.51
     }
   ],
   "tour": [
     {
       "id": "tour_01_welcome",
       "seconds": 41,
-      "text": "Uluğ Bey’in gökyüzüne hoş geldiniz. On beşinci yüzyılın Semerkant’ında, gökyüzünü anlamak bir bilimsel araştırmaydı. Uluğ Bey ve çalışma arkadaşları, teleskop çağından önce yıldızların konumlarını dikkatle ölçerek bir astronomi kataloğu hazırladılar. Çevrenizde gördüğünüz rasathane, tarihsel kaynaklar ve günümüze ulaşan kalıntılardan yararlanılarak oluşturulmuş yaklaşık bir rekonstrüksiyondur. Şimdi açık gözlem alanından yukarı bakın. Bu deneyimde mimariyi, tarihî ölçümleri ve modern astronominin hesapladığı gökyüzünü ayrı ayrı inceleyeceğiz.",
+      "text": "Uluğ Bey’in gökyüzüne hoş geldiniz. On beşinci yüzyılda, Semerkant’ta, gökyüzünü anlamak önemli bir bilimsel araştırmaydı. Uluğ Bey ve çalışma arkadaşları, teleskop henüz icat edilmeden önce yıldızların konumlarını ölçtüler ve bir yıldız kataloğu hazırladılar. Çevrenizdeki rasathane, tarihî kaynaklara ve günümüze ulaşan kalıntılara dayanılarak yaklaşık biçimde yeniden canlandırılmıştır. Şimdi gözlem alanından gökyüzüne bakın. Bu deneyimde tarihî ölçümleri, rasathane mimarisini ve modern astronominin hesapladığı gökyüzünü ayrı ayrı inceleyeceğiz.",
       "title": "Rasathaneye hoş geldiniz",
       "action": "observe",
       "audio": "audio/tour_01_welcome.mp3",
-      "durationSeconds": 41.04
+      "durationSeconds": 39.53
     },
     {
       "id": "tour_02_measure",
       "seconds": 43,
-      "text": "Rasathanenin en önemli araçlarından biri, kuzey güney doğrultusunda yerleştirilmiş dev meridyen yayıydı. Yaklaşık kırk metre yarıçaplı bu araç, gök cisimleri meridyenden geçerken yükseklik açılarını ölçmeye yarıyordu. Bir yıldızın ufka göre yüksekliğini ve yönünü belirlemek, gökyüzündeki konumunu tanımlamaya yardımcı olur. Şimdi bir yıldız seçin. Usturlap ve meridyen yayı gibi araçların çalışma prensiplerini inceleyin. Yaptığınız sanal ölçümü hesaplanan değerle karşılaştırın. Ölçümdeki farkın nedenlerini düşünün: araç hassasiyeti, okuma hatası ve gözlem şartları sonucu etkileyebilir.",
+      "text": "Rasathanenin en önemli araçlarından biri dev meridyen yayıydı. Kuzey-güney doğrultusunda yerleştirilen bu aracın yarıçapı yaklaşık kırk metreydi. Gök cisimleri meridyenden geçerken yükseklik açıları bu araçla ölçülüyordu. Bir yıldızın ufuktan yüksekliği ve kuzeye göre yönü, gökyüzündeki konumunu tanımlamaya yardımcı olur. Şimdi usturlabı ve meridyen yayını inceleyin. Sanal ölçümünüzü hesaplanan değerle karşılaştırın. Araç hassasiyeti, okuma hatası ve gözlem koşullarının sonucu nasıl etkileyebileceğini düşünün.",
       "title": "Gözlem ve ölçüm",
       "action": "meridian",
       "audio": "audio/tour_02_measure.mp3",
-      "durationSeconds": 43.032
+      "durationSeconds": 38.54
     },
     {
       "id": "tour_03_compare",
       "seconds": 43,
-      "text": "Bu gece için üç farklı bilgi katmanımız var. Birincisi, Uluğ Bey’in tarihî katalog kayıtları. İkincisi, modern yıldız verilerinden geriye doğru hesaplanan bin dört yüz otuz yedi gökyüzü. Üçüncüsü ise günümüzün gökyüzü. Tarihî ölçümün hata miktarını bulmak için ilk iki katmanı aynı tarih ve koordinat sisteminde karşılaştırırız. Geçmiş ile bugün arasındaki değişimi görmek için ikinci ve üçüncü katmanı kullanırız. Böylece bir ölçüm hatasını, gökyüzünün zamanla değişmesinden ayırabiliriz. Ekranda görülen açıları ve kaynakları birlikte inceleyin.",
+      "text": "Bu deneyimde üç bilgi katmanımız var. Birincisi, Uluğ Bey’in tarihî katalog kayıtları. İkincisi, günümüz yıldız verileri kullanılarak hesaplanan bin dört yüz otuz yedi yılı gökyüzü. Üçüncüsü ise günümüzün gökyüzü. Tarihî ölçümle hesaplanan değer arasındaki farkı bulmak için ilk iki katmanı, aynı tarih ve koordinat sisteminde karşılaştırın. Geçmişten bugüne gökyüzündeki değişimi incelemek için ikinci ve üçüncü katmanı kullanın. Böylece tarihî ölçüm farkını, gökyüzünün zamanla değişmesinden ayırabilirsiniz. Ekrandaki açıları ve kaynakları inceleyin.",
       "title": "Üç bilgi katmanı",
       "action": "compare",
       "audio": "audio/tour_03_compare.mp3",
-      "durationSeconds": 43.032
+      "durationSeconds": 42.86
     },
     {
       "id": "tour_04_precession",
       "seconds": 43,
-      "text": "Şimdi kuzeye, gök kutbu çevresine bakın. Dünya’nın dönme ekseni uzayda çok yavaş yön değiştirir. Bu olaya presesyon denir. Yaklaşık yirmi altı bin yıllık bu hareket nedeniyle gök kutbunun yıldızlara göre konumu değişir. Kutup Yıldızı, bugün kuzey gök kutbuna çok yakın görünür; geçmişte aynı konumda değildi. Yıldızların kendi uzaysal hareketleri de konumlarını zamanla değiştirir. Bir yıldız seçip iki dönemi karşılaştırın. Uluğ Bey’in bilime katkısını değerlendirirken ölçümlerin koşullarını, kaynaklarını ve belirsizliklerini birlikte göz önünde bulundurun.",
+      "text": "Şimdi kuzeye, gök kutbu çevresine bakın. Dünya’nın dönme ekseninin yönü, uzayda çok yavaş değişir. Bu olaya presesyon denir. Yaklaşık yirmi altı bin yıllık bu döngü nedeniyle gök kutbunun yıldızlara göre konumu değişir. Kutup Yıldızı bugün kuzey gök kutbuna çok yakındır; geçmişte kutba olan uzaklığı farklıydı. Yıldızların uzaydaki kendi hareketleri de zamanla konumlarını değiştirir. Bir yıldız seçin ve iki dönemi karşılaştırın. Uluğ Bey’in bilime katkısını değerlendirirken gözlem koşullarını, kaynakları ve ölçüm belirsizliklerini birlikte düşünün.",
       "title": "Presesyon ve değerlendirme",
       "action": "polaris",
       "audio": "audio/tour_04_precession.mp3",
-      "durationSeconds": 43.032
+      "durationSeconds": 41.76
     }
   ],
   "instruments": [
     {
       "id": "instrument_astrolabe",
-      "text": "Usturlab, gök cisimlerinin konumları ve zamanla ilgili hesaplamalar için geliştirilmiş bir astronomi aracıdır. Modeldeki hareketli parçaları inceleyin. Ölçüm sonucunu gözlem koşullarıyla birlikte kaydedin.",
+      "text": "Usturlap, gök cisimlerinin konumları ve zamanla ilgili hesaplamalarda kullanılan bir astronomi aracıdır. Modelin hareketli parçalarını inceleyin. Ölçüm sonucunuzu gözlem koşullarıyla birlikte kaydedin.",
       "title": "Usturlap",
       "audio": "audio/instrument_astrolabe.mp3",
       "note": "Öğretim amaçlı açıklama. Sanal aracın aktif ölçüm yeteneği runtime doğrulamasına bağlıdır.",
-      "durationSeconds": 19.032
+      "durationSeconds": 15.26
     },
     {
       "id": "instrument_meridian",
-      "text": "Dev meridyen yayı kuzey güney düzleminde yer alır. Bir gök cismi meridyeni geçerken ölçülen yüksekliği, enlem ve göksel koordinat bilgisiyle ilişkilendirilebilir.",
+      "text": "Dev meridyen yayı kuzey-güney düzleminde yer alır. Bir gök cismi meridyen geçişi yaparken ölçülen yükseklik, gözlem yerinin enlemi ve gök cisminin koordinatlarıyla ilişkilendirilebilir.",
       "title": "Meridyen yayı",
       "audio": "audio/instrument_meridian.mp3",
       "note": "Öğretim amaçlı açıklama. Sanal aracın aktif ölçüm yeteneği runtime doğrulamasına bağlıdır.",
-      "durationSeconds": 19.032
+      "durationSeconds": 13.42
     },
     {
       "id": "instrument_armillary",
-      "text": "Halkalı küre, gök küresindeki temel düzlemleri ve çemberleri anlamamıza yardımcı olur. Ekvator, ekliptik ve meridyen kavramlarını gökyüzü üzerinde gösterin.",
+      "text": "Halkalı küre, gök küresindeki temel düzlemleri ve çemberleri anlamamıza yardımcı olur. Ekvator, ekliptik ve meridyen kavramlarını küre üzerinde inceleyin.",
       "title": "Halkalı küre",
       "audio": "audio/instrument_armillary.mp3",
       "note": "Öğretim amaçlı açıklama. Sanal aracın aktif ölçüm yeteneği runtime doğrulamasına bağlıdır.",
-      "durationSeconds": 19.032
+      "durationSeconds": 11.81
     },
     {
       "id": "instrument_quadrant",
-      "text": "Kadran, bir doğrultunun ufukla yaptığı açıyı okumaya yarayan araçlardan biridir. Bir yıldızın yüksekliğini tahmin edin ve hesaplanan açıyla karşılaştırın.",
+      "text": "Kadran, bir doğrultunun ufukla yaptığı açıyı ölçmeye yarayan araçlardan biridir. Bir yıldızın yüksekliğini tahmin edin ve hesaplanan açıyla karşılaştırın.",
       "title": "Kadran",
       "audio": "audio/instrument_quadrant.mp3",
       "note": "Öğretim amaçlı açıklama. Sanal aracın aktif ölçüm yeteneği runtime doğrulamasına bağlıdır.",
-      "durationSeconds": 19.032
+      "durationSeconds": 11.64
     }
   ],
   "experiments": [
@@ -360,11 +360,11 @@
       "title": "Yıldız yüksekliğini ölç",
       "instrument": "astrolabe",
       "instructions": [
-        "Tarih, site, saat ve gökyüzü katmanını kaydet.",
-        "Ufkun üzerinde bir yıldız seç.",
-        "Sanal kadran veya usturlapla ufuktan olan açıyı oku.",
-        "Tahmini ve hesaplanan geometrik yüksekliği karşılaştır.",
-        "En az üç tekrar yap, fark ve tekrarlanabilirliği yorumla."
+        "Tarihi, gözlem yerini, saati ve gökyüzü katmanını kaydedin.",
+        "Ufkun üzerinde görünen bir yıldız seçin.",
+        "Sanal kadran veya usturlap yardımıyla yıldızın ufuktan yüksekliğini ölçün.",
+        "Ölçtüğünüz açı ile hesaplanan geometrik yüksekliği karşılaştırın.",
+        "En az üç tekrar yapın; farkı ve ölçümlerin tekrarlanabilirliğini yorumlayın."
       ],
       "quantity": "altitude",
       "unit": "deg",

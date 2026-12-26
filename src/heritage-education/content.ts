@@ -80,37 +80,14 @@ export interface HeritageContent {
   };
 }
 
-export function asciiTr(value: string): string {
-  return value
-    .replaceAll('ç', 'c')
-    .replaceAll('Ç', 'C')
-    .replaceAll('ğ', 'g')
-    .replaceAll('Ğ', 'G')
-    .replaceAll('ı', 'i')
-    .replaceAll('İ', 'I')
-    .replaceAll('ö', 'o')
-    .replaceAll('Ö', 'O')
-    .replaceAll('ş', 's')
-    .replaceAll('Ş', 'S')
-    .replaceAll('ü', 'u')
-    .replaceAll('Ü', 'U')
-    .replaceAll('â', 'a')
-    .replaceAll('Â', 'A')
-    .replaceAll('î', 'i')
-    .replaceAll('Î', 'I')
-    .replaceAll('û', 'u')
-    .replaceAll('Û', 'U')
-    .replaceAll('’', "'")
-    .replaceAll('‘', "'")
-    .replaceAll('“', '"')
-    .replaceAll('”', '"')
-    .replaceAll('—', '-')
-    .replaceAll('–', '-');
+/** Preserve Turkish letters. Runtime text and narration must never be folded to ASCII. */
+export function preserveTurkish(value: string): string {
+  return value.normalize('NFC');
 }
 
 export async function loadHeritageContent(): Promise<HeritageContent> {
   const res = await fetch(`${import.meta.env.BASE_URL}data/heritage-education/content.tr.json`);
-  if (!res.ok) throw new Error('Egitim icerigi yuklenmedi.');
+  if (!res.ok) throw new Error('Eğitim içeriği yüklenmedi.');
   const data = (await res.json()) as HeritageContent;
   if (
     data.starCards.length !== 7 ||
@@ -119,7 +96,7 @@ export async function loadHeritageContent(): Promise<HeritageContent> {
     data.experiments.length !== 4 ||
     data.quiz.length !== 8
   ) {
-    throw new Error('Egitim paketi kart, tur, deney veya quiz sayisi gecersiz.');
+    throw new Error('Eğitim paketi kart, tur, deney veya quiz sayısı geçersiz.');
   }
   return data;
 }

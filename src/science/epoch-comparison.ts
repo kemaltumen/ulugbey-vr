@@ -39,13 +39,13 @@ function modernEpoch(y: number, m: number, d: number, label: string): Epoch {
  * It is a 22:00 observation that day, not the current clock instant. */
 export function todayEpoch(now: Date = new Date()): Epoch {
   const local = new Date(now.getTime() + M1_OBSERVATION.longitudeDeg / 15 * 3600_000);
-  return modernEpoch(local.getUTCFullYear(),local.getUTCMonth()+1,local.getUTCDate(),'Bugun');
+  return modernEpoch(local.getUTCFullYear(),local.getUTCMonth()+1,local.getUTCDate(),'Bugün');
 }
 /** Historical Julian July 5 corresponds to proleptic Gregorian July 14 in 1437.
  * Approximate same seasonal calendar day at the same local mean time; not exact same LST. */
 export function seasonalEpoch(now: Date = new Date()): Epoch {
   const local = new Date(now.getTime() + M1_OBSERVATION.longitudeDeg / 15 * 3600_000);
-  return modernEpoch(local.getUTCFullYear(),7,14,'Ayni mevsimsel tarih');
+  return modernEpoch(local.getUTCFullYear(),7,14,'Aynı mevsimsel tarih');
 }
 export function propagateAtEpoch(star: CatalogStar, epoch: Epoch): PropagatedStar {
   // Keep the validated historical implementation exactly unchanged.
@@ -99,5 +99,5 @@ export function sameSiderealEpoch(now: Date = new Date()): Epoch {
   const local = new Date((jdUt - 2440587.5) * 86400000 + M1_OBSERVATION.longitudeDeg / 15 * 3600000);
   const day = local.toISOString().slice(0,10);
   const clock = local.toISOString().slice(11,16);
-  return { ...base, jdUt, date: day, localMeanTime: clock, label: `Ayni yildiz zamani: ${day} ${clock} LMT` };
+  return { ...base, jdUt, date: day, localMeanTime: clock, label: `Aynı yıldız zamanı: ${day} ${clock} LMT` };
 }

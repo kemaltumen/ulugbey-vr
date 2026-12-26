@@ -19,7 +19,7 @@ import {
   type CollisionWorld,
   type Triangle,
 } from '../src/heritage-education/observatory-collision.js';
-import { asciiTr } from '../src/heritage-education/content.js';
+import { preserveTurkish } from '../src/heritage-education/content.js';
 
 function sha256(path: string): string {
   return createHash('sha256').update(readFileSync(path)).digest('hex');
@@ -60,6 +60,15 @@ describe('heritage education package', () => {
     expect(content.tour).toHaveLength(4);
     expect(content.quiz).toHaveLength(8);
     expect(content.experiments).toHaveLength(4);
+    const raw = readFileSync(resolve('public/data/heritage-education/content.tr.json'), 'utf8');
+    expect(raw.includes('Uluğ Bey')).toBe(true);
+    expect(raw.includes('gökyüzü')).toBe(true);
+    expect(raw.includes('usturlap')).toBe(true);
+    expect(raw.includes('Semerkant')).toBe(true);
+    expect(raw.includes('ölçüm')).toBe(true);
+    expect(raw.includes('aksam')).toBe(false);
+    expect(/\bgokyuzu\b/.test(raw)).toBe(false);
+    expect(raw.includes('Ulug Bey')).toBe(false);
   });
 
   it('computes wrap-around angles, polar distance, CSV injection, and epoch distinction', () => {
@@ -99,7 +108,10 @@ describe('heritage education package', () => {
     expect(() =>
       signedErrorDeg({ ...row, comparison: 'computed1437-vs-computedModern' }),
     ).toThrow();
-    expect(asciiTr('Uluğ Bey')).toBe('Ulug Bey');
+    expect(preserveTurkish('Uluğ Bey')).toBe('Uluğ Bey');
+    expect(preserveTurkish('akşam gökyüzü ölçüm usturlap Semerkant')).toBe(
+      'akşam gökyüzü ölçüm usturlap Semerkant',
+    );
   });
 
   it('rejects wall overlap, unsupported shaft poses, and unverified floor changes', () => {
